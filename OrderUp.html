@@ -6,7 +6,6 @@
     <title>OrderUp - Cafe de bish Command Center</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="icon" href="OrderUpFavcon.ico" type="image/x-icon">
-    <!-- PWA / Apple Touch Icon Meta Tags for OrderUp -->
     <link rel="manifest" href="/manifest-order.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -28,22 +27,21 @@
 </head>
 <body class="h-screen w-full flex flex-col overflow-hidden">
 
-<!-- Top Header Navigation (Forced Single Line / Flex-Nowrap) -->
+<!-- Top Header Navigation -->
 <header class="bg-[#005b45] text-white px-5 py-2.5 flex flex-nowrap items-center justify-between shadow-lg z-20 gap-3 shrink-0">
     <div class="flex items-center gap-4 shrink-0">
-        <!-- Large 2-Line High Splash Logo -->
         <div class="h-16 w-16 flex items-center justify-center shrink-0 -my-2">
-            <img src="OrderUpLogo.png" alt="OrderUp Logo" class="h-full w-full object-contain drop-shadow-md">
+            <img src="OrderUpLogo.png" alt="OrderUp Logo" class="h-full w-full object-contain drop-shadow-md" onerror="this.style.display='none'">
         </div>
-        
-        <!-- Cafe Status & Connection Indicator Row -->
+
         <div class="flex items-center gap-2.5 shrink-0">
             <div class="flex items-center gap-2 bg-white/10 px-2.5 py-1 rounded-xl border border-white/20">
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-300" id="statusLabel">Cafe Open</span>
-                <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="cafeToggle" onchange="toggleCafeStatus()" class="sr-only peer" checked>
-                    <div class="w-8 h-4.5 bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-500"></div>
-                </label>
+                <button type="button" id="cafeToggleBtn" onclick="toggleCafeStatus()" aria-pressed="true"
+                    style="width: 44px; height: 24px; border-radius: 9999px; background-color: #10b981; padding: 3px; display: inline-flex; align-items: center; justify-content: flex-end; border: none; cursor: pointer; transition: background-color 0.2s ease, justify-content 0.2s ease;">
+                    <span id="cafeToggleKnob"
+                        style="width: 18px; height: 18px; border-radius: 9999px; background-color: #ffffff; display: block; box-shadow: 0 1px 2px rgba(0,0,0,0.35); transition: transform 0.2s ease;"></span>
+                </button>
             </div>
             <div id="connectionIndicator" class="flex items-center gap-1.5 bg-slate-800/60 border border-slate-600 px-2.5 py-1 rounded-full text-[11px] font-semibold text-slate-300 transition-all">
                 <span id="connectionDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
@@ -52,33 +50,32 @@
         </div>
     </div>
 
-    <!-- Navigation Tabs -->
     <div class="flex gap-1 bg-[#004736] p-1 rounded-xl border border-white/10 shrink-0">
-        <button onclick="switchTab('live')" id="tab-live" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all bg-white text-[#005b45] shadow">Live (<span id="liveCount">0</span>)</button>
-        <button onclick="switchTab('neworder')" id="tab-neworder" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all text-white hover:bg-white/10">Walk-in</button>
-        <button onclick="switchTab('ledger')" id="tab-ledger" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all text-white hover:bg-white/10">Unpaid (<span id="ledgerCount">0</span>)</button>
-        <button onclick="switchTab('allorders')" id="tab-allorders" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all text-white hover:bg-white/10">All Orders</button>
-        <button onclick="switchTab('stock')" id="tab-stock" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all text-white hover:bg-white/10">86-List</button>
-        <button onclick="switchTab('menu')" id="tab-menu" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all text-white hover:bg-white/10">Products</button>
+        <button type="button" onclick="switchTab('live')" id="tab-live" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all bg-white text-[#005b45] shadow">Live (<span id="liveCount">0</span>)</button>
+        <button type="button" onclick="switchTab('neworder')" id="tab-neworder" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all text-white hover:bg-white/10">Walk-in</button>
+        <button type="button" onclick="switchTab('ledger')" id="tab-ledger" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all text-white hover:bg-white/10">Unpaid (<span id="ledgerCount">0</span>)</button>
+        <button type="button" onclick="switchTab('allorders')" id="tab-allorders" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all text-white hover:bg-white/10">All Orders</button>
+        <button type="button" onclick="switchTab('stock')" id="tab-stock" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all text-white hover:bg-white/10">86-List</button>
+        <button type="button" onclick="switchTab('menu')" id="tab-menu" class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all text-white hover:bg-white/10">Products</button>
     </div>
 
-    <!-- Right Controls (Export CSV on same line) -->
-    <div class="flex items-center gap-2 shrink-0">
-        <button onclick="exportOrders()" class="px-3 py-1.5 bg-[#ffb612] hover:bg-yellow-400 text-[#005b45] font-bold text-xs rounded-xl transition-all shadow">
+    <div class="flex items-center gap-3 shrink-0">
+        <button type="button" onclick="exportOrders()" class="px-3 py-1.5 bg-[#ffb612] hover:bg-yellow-400 text-[#005b45] font-bold text-xs rounded-xl transition-all shadow">
             Export CSV
         </button>
+        <img src="MAHS Logo.svg" alt="Mount Austin High School Logo" title="Mount Austin High School" class="h-12 w-auto object-contain shrink-0" onerror="this.style.display='none'">
     </div>
 </header>
 
 <!-- Main Content Area -->
 <main class="flex-1 overflow-y-auto p-6 relative">
-    
+
     <!-- TAB 1: Live Orders Feed -->
     <div id="section-live" class="space-y-8">
         <div class="space-y-4">
             <div class="flex justify-between items-center border-b pb-2">
                 <h2 class="text-base font-bold text-slate-800 uppercase tracking-wide">Active Kitchen Orders</h2>
-                <span class="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-bold">New & In Progress</span>
+                <span class="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-bold">New &amp; In Progress</span>
             </div>
             <div id="activeKitchenContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
         </div>
@@ -97,22 +94,22 @@
         <div class="flex flex-col md:flex-row h-[calc(100vh-140px)] gap-6">
             <div class="flex-1 flex flex-col bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="flex gap-2 p-3 bg-slate-50 border-b border-slate-200 overflow-x-auto shrink-0">
-                    <button onclick="switchCategory('coffee')" class="cat-btn px-4 py-2 bg-[#005b45] text-white rounded-xl text-sm font-bold shadow-sm transition shrink-0">Coffee</button>
-                    <button onclick="switchCategory('snacks')" class="cat-btn px-4 py-2 bg-white text-slate-700 hover:bg-slate-100 rounded-xl text-sm font-bold shadow-sm transition shrink-0 border border-slate-200">Snacks</button>
-                    <button onclick="switchCategory('drinks')" class="cat-btn px-4 py-2 bg-white text-slate-700 hover:bg-slate-100 rounded-xl text-sm font-bold shadow-sm transition shrink-0 border border-slate-200">Drinks</button>
-                    <button onclick="switchCategory('food')" class="cat-btn px-4 py-2 bg-white text-slate-700 hover:bg-slate-100 rounded-xl text-sm font-bold shadow-sm transition shrink-0 border border-slate-200">Food</button>
-                    <button onclick="switchCategory('all')" class="cat-btn px-4 py-2 bg-white text-slate-700 hover:bg-slate-100 rounded-xl text-sm font-bold shadow-sm transition shrink-0 border border-slate-200">All Items</button>
+                    <button type="button" data-cat="coffee" onclick="switchCategory('coffee', this)" class="cat-btn px-4 py-2 bg-[#005b45] text-white rounded-xl text-sm font-bold shadow-sm transition shrink-0">Coffee</button>
+                    <button type="button" data-cat="snacks" onclick="switchCategory('snacks', this)" class="cat-btn px-4 py-2 bg-white text-slate-700 hover:bg-slate-100 rounded-xl text-sm font-bold shadow-sm transition shrink-0 border border-slate-200">Snacks</button>
+                    <button type="button" data-cat="drinks" onclick="switchCategory('drinks', this)" class="cat-btn px-4 py-2 bg-white text-slate-700 hover:bg-slate-100 rounded-xl text-sm font-bold shadow-sm transition shrink-0 border border-slate-200">Drinks</button>
+                    <button type="button" data-cat="food" onclick="switchCategory('food', this)" class="cat-btn px-4 py-2 bg-white text-slate-700 hover:bg-slate-100 rounded-xl text-sm font-bold shadow-sm transition shrink-0 border border-slate-200">Food</button>
+                    <button type="button" data-cat="all" onclick="switchCategory('all', this)" class="cat-btn px-4 py-2 bg-white text-slate-700 hover:bg-slate-100 rounded-xl text-sm font-bold shadow-sm transition shrink-0 border border-slate-200">All Items</button>
                 </div>
                 <div class="flex-1 p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 content-start" id="walkInProductGrid"></div>
             </div>
 
             <div class="w-full md:w-[420px] bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col h-full overflow-hidden shrink-0">
                 <div class="p-4 bg-slate-50 border-b border-slate-200 space-y-3 shrink-0">
-                    <h2 class="text-sm font-bold text-[#005b45] uppercase tracking-wider">Walk-in Order & Checkout</h2>
+                    <h2 class="text-sm font-bold text-[#005b45] uppercase tracking-wider">Walk-in Order &amp; Checkout</h2>
                     <input type="text" id="walkInCustomerName" placeholder="Customer Name (e.g. Walk-in Student)" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#005b45] focus:outline-none shadow-sm">
                     <input type="text" id="walkInLocation" value="Cafe Counter / Pickup" placeholder="Pickup Location" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-600 focus:outline-none">
                 </div>
-                
+
                 <div class="flex-1 p-4 overflow-y-auto space-y-2.5 bg-white" id="walkInCartContainer">
                     <div class="text-center py-12 text-slate-400">
                         <p class="text-sm font-medium">Cart is empty</p>
@@ -126,21 +123,21 @@
                         <span id="walkInCartTotal" class="font-bold text-[#005b45] text-base">$0.00</span>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
-                        <button onclick="setWalkInPayment('cash')" id="walkInPayCash" class="py-2.5 px-2 bg-[#005b45] text-white rounded-xl text-xs font-bold shadow-sm transition">Cash</button>
-                        <button onclick="setWalkInPayment('eftpos')" id="walkInPayEftpos" class="py-2.5 px-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition">EFTPOS</button>
-                        <button onclick="setWalkInPayment('later')" id="walkInPayLater" class="py-2.5 px-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition">Pay Later</button>
+                        <button type="button" onclick="setWalkInPayment('cash')" id="walkInPayCash" class="py-2.5 px-2 bg-[#005b45] text-white rounded-xl text-xs font-bold shadow-sm transition">Cash</button>
+                        <button type="button" onclick="setWalkInPayment('eftpos')" id="walkInPayEftpos" class="py-2.5 px-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition">EFTPOS</button>
+                        <button type="button" onclick="setWalkInPayment('later')" id="walkInPayLater" class="py-2.5 px-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition">Pay Later</button>
                     </div>
                     <div id="walkInCashBox" class="bg-amber-50 p-3 rounded-xl border border-amber-200 space-y-2">
                         <div class="flex justify-between items-center text-xs font-bold text-amber-800">
-                            <span>Cash Given ($):</span>
-                            <input type="number" id="walkInCashGiven" oninput="calculateWalkInChange()" class="w-24 p-1 text-right bg-white border border-amber-300 rounded-lg text-sm font-bold text-slate-800 focus:outline-none" placeholder="0.00">
+                            <label for="walkInCashGiven">Cash Given ($):</label>
+                            <input type="number" step="0.05" min="0" id="walkInCashGiven" oninput="calculateWalkInChange()" class="w-24 p-1 text-right bg-white border border-amber-300 rounded-lg text-sm font-bold text-slate-800 focus:outline-none" placeholder="0.00">
                         </div>
                         <div class="flex justify-between items-center text-xs font-bold text-slate-700 pt-1 border-t border-amber-200">
                             <span>Change Due:</span>
                             <span id="walkInChangeDue" class="text-emerald-600 text-sm font-black">$0.00</span>
                         </div>
                     </div>
-                    <button onclick="submitWalkInOrder()" class="w-full py-3 bg-[#005b45] hover:bg-emerald-800 text-white rounded-xl text-sm font-bold shadow-lg transition">COMPLETE CAFE ORDER</button>
+                    <button type="button" onclick="submitWalkInOrder()" class="w-full py-3 bg-[#005b45] hover:bg-emerald-800 text-white rounded-xl text-sm font-bold shadow-lg transition">COMPLETE CAFE ORDER</button>
                 </div>
             </div>
         </div>
@@ -149,7 +146,7 @@
     <!-- TAB 3: Unpaid Orders -->
     <div id="section-ledger" class="space-y-6 hidden">
         <div>
-            <h2 class="text-lg font-bold text-slate-800 uppercase tracking-wide">Unpaid Orders & Pay Later Ledger</h2>
+            <h2 class="text-lg font-bold text-slate-800 uppercase tracking-wide">Unpaid Orders &amp; Pay Later Ledger</h2>
             <p class="text-xs text-slate-500">Track staff members who need to settle up. Take cash payments directly with change calculations.</p>
         </div>
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
@@ -175,7 +172,7 @@
                 <h2 class="text-lg font-bold text-slate-800 uppercase tracking-wide">Complete Order History</h2>
                 <p class="text-xs text-slate-500">Master log of all completed, delivered, and active orders.</p>
             </div>
-            <button onclick="clearCompletedOrders()" class="text-xs text-red-600 hover:text-red-800 font-bold bg-red-50 px-3 py-1.5 rounded-lg border border-red-200">Clear Finished Orders</button>
+            <button type="button" onclick="clearCompletedOrders()" class="text-xs text-red-600 hover:text-red-800 font-bold bg-red-50 px-3 py-1.5 rounded-lg border border-red-200">Clear Finished Orders</button>
         </div>
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <table class="w-full text-left border-collapse">
@@ -198,7 +195,7 @@
     <div id="section-stock" class="space-y-6 hidden">
         <div>
             <h2 class="text-lg font-bold text-slate-800 uppercase tracking-wide">Menu Stock Toggles (86-List)</h2>
-            <p class="text-xs text-slate-500">Uncheck an item to instantly mark it as sold out across all connected ordering apps.</p>
+            <p class="text-xs text-slate-500">Toggle an item off to instantly mark it as sold out across all connected ordering apps.</p>
         </div>
         <div id="stockGridContainer" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
     </div>
@@ -208,9 +205,9 @@
         <div class="flex justify-between items-center">
             <div>
                 <h2 class="text-lg font-bold text-slate-800 uppercase tracking-wide">Master Product Manager</h2>
-                <p class="text-xs text-slate-500">Add new items on the fly, edit prices, or upload local product images.</p>
+                <p class="text-xs text-slate-500">Add new items, edit prices, or set image filenames stored in the app folder.</p>
             </div>
-            <button onclick="openProductModal()" class="px-4 py-2 bg-[#005b45] hover:bg-[#004736] text-white font-bold text-sm rounded-xl shadow">+ Add New Product</button>
+            <button type="button" onclick="openProductModal()" class="px-4 py-2 bg-[#005b45] hover:bg-[#004736] text-white font-bold text-sm rounded-xl shadow">+ Add New Product</button>
         </div>
         <div id="productManagerGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </div>
@@ -226,16 +223,16 @@
             <div class="flex justify-between text-slate-600"><span>Total Owed:</span><span id="cashModalTotal" class="font-bold text-emerald-600"></span></div>
         </div>
         <div class="space-y-1 pt-2">
-            <label class="block text-xs font-bold text-slate-700 uppercase">Cash Given ($)</label>
-            <input type="number" id="cashModalGiven" oninput="calculateLedgerChange()" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#005b45]" placeholder="0.00">
+            <label for="cashModalGiven" class="block text-xs font-bold text-slate-700 uppercase">Cash Given ($)</label>
+            <input type="number" step="0.05" min="0" id="cashModalGiven" oninput="calculateLedgerChange()" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#005b45]" placeholder="0.00">
         </div>
         <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 flex justify-between items-center text-xs font-bold">
             <span class="text-amber-800">Change Due:</span>
             <span id="cashModalChange" class="text-emerald-600 text-base font-black">$0.00</span>
         </div>
         <div class="flex gap-2 pt-2">
-            <button onclick="closeCashModal()" class="flex-1 py-2.5 bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
-            <button onclick="completeCashPayment()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow">Complete & Mark Paid</button>
+            <button type="button" onclick="closeCashModal()" class="flex-1 py-2.5 bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
+            <button type="button" onclick="completeCashPayment()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow">Complete &amp; Mark Paid</button>
         </div>
     </div>
 </div>
@@ -247,45 +244,47 @@
         <input type="hidden" id="editOrderId">
         <div class="space-y-3">
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Customer Name</label>
+                <label for="editCustomerInput" class="block text-xs font-bold text-slate-700 uppercase mb-1">Customer Name</label>
                 <input type="text" id="editCustomerInput" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#005b45] focus:outline-none">
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Pickup Location</label>
+                <label for="editLocationInput" class="block text-xs font-bold text-slate-700 uppercase mb-1">Pickup / Delivery Location</label>
                 <input type="text" id="editLocationInput" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#005b45] focus:outline-none">
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Order Items & Notes</label>
+                <label for="editItemsInput" class="block text-xs font-bold text-slate-700 uppercase mb-1">Order Items &amp; Notes</label>
                 <textarea id="editItemsInput" rows="3" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#005b45] focus:outline-none"></textarea>
             </div>
         </div>
         <div class="flex gap-3 pt-2">
-            <button onclick="closeEditOrderModal()" class="flex-1 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-sm transition-colors">Cancel</button>
-            <button onclick="saveEditedOrder()" class="flex-1 py-2.5 bg-[#005b45] hover:bg-[#004736] text-white rounded-xl font-bold text-sm transition-colors shadow">Save Changes</button>
+            <button type="button" onclick="closeEditOrderModal()" class="flex-1 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-sm transition-colors">Cancel</button>
+            <button type="button" onclick="saveEditedOrder()" class="flex-1 py-2.5 bg-[#005b45] hover:bg-[#004736] text-white rounded-xl font-bold text-sm transition-colors shadow">Save Changes</button>
         </div>
     </div>
 </div>
 
+<!-- Drink / Coffee Customization Modal (Small, Medium, Large + No Milk) -->
 <div id="coffeeModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-slate-200 space-y-4">
-        <h3 class="text-lg font-bold text-[#005b45]" id="modalCoffeeTitle">Customize Coffee</h3>
-        <div class="space-y-3">
+    <div class="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-200 space-y-4">
+        <h3 class="text-lg font-bold text-[#005b45]" id="modalCoffeeTitle">Customize Drink</h3>
+        <div class="space-y-3 text-xs">
             <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Shot Type</label>
+                <label class="block font-bold text-slate-600 uppercase mb-1">Shot Type</label>
                 <div class="grid grid-cols-2 gap-2">
-                    <button onclick="selectShotType('Short')" id="shotShort" class="py-2 bg-[#005b45] text-white rounded-xl text-xs font-bold transition">Short</button>
-                    <button onclick="selectShotType('Long')" id="shotLong" class="py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition">Long</button>
+                    <button type="button" onclick="selectShotType('Short')" id="shotShort" class="py-2 bg-[#005b45] text-white rounded-xl font-bold transition">Short</button>
+                    <button type="button" onclick="selectShotType('Long')" id="shotLong" class="py-2 bg-slate-100 text-slate-700 rounded-xl font-bold transition">Long</button>
                 </div>
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Size & Price</label>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="selectCoffeeSize('Small', 2.50)" id="sizeSm" class="py-2 bg-[#005b45] text-white rounded-xl text-xs font-bold transition">Small ($2.50)</button>
-                    <button onclick="selectCoffeeSize('Med/Large', 3.50)" id="sizeMed" class="py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition">Med/Large ($3.50)</button>
+                <label class="block font-bold text-slate-600 uppercase mb-1">Size &amp; Price</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="selectCoffeeSize('Small', getSizePrice('Small'))" id="sizeSm" class="py-2 px-1.5 bg-[#005b45] text-white rounded-xl font-bold transition">Small ($2.50)</button>
+                    <button type="button" onclick="selectCoffeeSize('Medium', getSizePrice('Medium'))" id="sizeMed" class="py-2 px-1.5 bg-slate-100 text-slate-700 rounded-xl font-bold transition">Medium ($3.50)</button>
+                    <button type="button" onclick="selectCoffeeSize('Large', getSizePrice('Large'))" id="sizeLg" class="py-2 px-1.5 bg-slate-100 text-slate-700 rounded-xl font-bold transition">Large ($4.50)</button>
                 </div>
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Milk Choice</label>
+                <label for="coffeeMilk" class="block font-bold text-slate-600 uppercase mb-1">Milk Choice</label>
                 <select id="coffeeMilk" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium">
                     <option value="Full Cream">Full Cream</option>
                     <option value="Light Milk">Light Milk</option>
@@ -293,32 +292,34 @@
                     <option value="Oat">Oat</option>
                     <option value="Soy">Soy</option>
                     <option value="Almond">Almond</option>
+                    <option value="No Milk">No Milk</option>
                 </select>
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Notes</label>
+                <label for="coffeeNotes" class="block font-bold text-slate-600 uppercase mb-1">Notes</label>
                 <input type="text" id="coffeeNotes" placeholder="e.g. Extra hot" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
             </div>
         </div>
         <div class="flex gap-2 pt-2">
-            <button onclick="closeCoffeeModal()" class="flex-1 py-2.5 bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
-            <button onclick="confirmCoffeeAdd()" class="flex-1 py-2.5 bg-[#005b45] text-white rounded-xl text-xs font-bold shadow">Add to Cart</button>
+            <button type="button" onclick="closeCoffeeModal()" class="flex-1 py-2.5 bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
+            <button type="button" onclick="confirmCoffeeAdd()" class="flex-1 py-2.5 bg-[#005b45] text-white rounded-xl text-xs font-bold shadow">Add to Cart</button>
         </div>
     </div>
 </div>
 
+<!-- Product Modal (File/Path Reference Instead of Base64) -->
 <div id="productModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden p-4">
     <div class="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-200 space-y-4">
         <h3 id="modalTitle" class="text-xl font-bold text-[#005b45]">Add New Product</h3>
         <input type="hidden" id="editProductId">
         <div class="space-y-3">
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Product Name</label>
-                <input type="text" id="prodNameInput" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#005b45] focus:outline-none" placeholder="e.g. Special Berry Muffin">
+                <label for="prodNameInput" class="block text-xs font-bold text-slate-700 uppercase mb-1">Product Name</label>
+                <input type="text" id="prodNameInput" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#005b45] focus:outline-none" placeholder="e.g. Iced Latte">
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Category</label>
+                    <label for="prodCategoryInput" class="block text-xs font-bold text-slate-700 uppercase mb-1">Category</label>
                     <select id="prodCategoryInput" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#005b45] focus:outline-none">
                         <option value="coffee">Coffee</option>
                         <option value="snacks">Snacks</option>
@@ -327,27 +328,35 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Price ($)</label>
-                    <input type="number" step="0.50" id="prodPriceInput" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#005b45] focus:outline-none" placeholder="3.50">
+                    <label for="prodPriceInput" class="block text-xs font-bold text-slate-700 uppercase mb-1">Price ($)</label>
+                    <input type="number" step="0.50" min="0" id="prodPriceInput" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#005b45] focus:outline-none" placeholder="3.50">
                 </div>
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Product Image (JPG/PNG)</label>
-                <input type="file" id="prodImageFile" accept="image/*" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium">
+                <label for="prodImagePathInput" class="block text-xs font-bold text-slate-700 uppercase mb-1">Image File Name / Path (GitHub / Server)</label>
+                <input type="text" id="prodImagePathInput" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#005b45] focus:outline-none" placeholder="e.g. images/latte.png or latte.jpg">
+                <p class="text-[11px] text-slate-500 mt-1">Leave blank to use the default Cafe de Bish placeholder card.</p>
             </div>
         </div>
         <div class="flex gap-3 pt-2">
-            <button onclick="closeProductModal()" class="flex-1 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-sm transition-colors">Cancel</button>
-            <button onclick="saveProduct()" class="flex-1 py-2.5 bg-[#005b45] hover:bg-[#004736] text-white rounded-xl font-bold text-sm transition-colors shadow">Save Product</button>
+            <button type="button" onclick="closeProductModal()" class="flex-1 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-sm transition-colors">Cancel</button>
+            <button type="button" onclick="saveProduct()" class="flex-1 py-2.5 bg-[#005b45] hover:bg-[#004736] text-white rounded-xl font-bold text-sm transition-colors shadow">Save Product</button>
         </div>
     </div>
 </div>
 
 <script>
-    // Dynamic API Endpoint configuration for Local vs Cloud (Render)
     const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
         ? 'http://localhost:8000'
         : window.location.origin;
+
+    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+            <rect width="160" height="160" fill="#ecfdf5"/>
+            <circle cx="80" cy="68" r="26" fill="#005b45" opacity="0.14"/>
+            <text x="80" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#005b45">Cafe de Bish</text>
+        </svg>`
+    );
 
     function playAlertChime() {
         try {
@@ -376,7 +385,15 @@
                 osc2.start();
                 osc2.stop(ctx.currentTime + 0.5);
             }, 150);
-        } catch(e) {}
+        } catch (e) {}
+    }
+
+    function sanitizeImageSrc(imgVal) {
+        const clean = String(imgVal || '').trim();
+        if (!clean || clean.startsWith('data:image/')) {
+            return FALLBACK_IMG;
+        }
+        return clean;
     }
 
     let masterProducts = [
@@ -417,7 +434,6 @@
     ];
 
     let orders = [];
-    let lastKnownOrderCount = 0;
     let walkInCart = [];
     let walkInPayment = 'cash';
     let activeCategory = 'coffee';
@@ -425,30 +441,64 @@
     let selectedShotType = 'Short';
     let selectedCoffeeSizeName = 'Small';
     let selectedCoffeePrice = 2.50;
+    let isCafeOpen = true;
+    let isSyncing = false;
 
     window.onload = async function() {
+        setCafeToggleVisual(true);
         await loadFromServer();
         renderAll();
-        
+
         setInterval(pollUpdates, 1000);
         setInterval(checkHeartbeat, 2000);
     };
 
+    function setCafeToggleVisual(openState) {
+        isCafeOpen = Boolean(openState);
+        const btn = document.getElementById('cafeToggleBtn');
+        const knob = document.getElementById('cafeToggleKnob');
+        const label = document.getElementById('statusLabel');
+
+        if (label) {
+            label.innerText = isCafeOpen ? "Cafe Open" : "Cafe Closed";
+            label.className = isCafeOpen
+                ? "text-xs font-bold uppercase tracking-wider text-emerald-300"
+                : "text-xs font-bold uppercase tracking-wider text-rose-300";
+        }
+        if (btn) {
+            btn.setAttribute('aria-pressed', String(isCafeOpen));
+            btn.style.backgroundColor = isCafeOpen ? '#10b981' : '#475569';
+            btn.style.justifyContent = isCafeOpen ? 'flex-end' : 'flex-start';
+        }
+        if (knob) {
+            knob.style.transform = 'translateX(0px)';
+        }
+    }
+
+    async function toggleCafeStatus() {
+        const nextState = !isCafeOpen;
+        setCafeToggleVisual(nextState);
+        await saveAndSync();
+    }
+
     async function loadFromServer() {
         try {
             const res = await fetch(`${API_BASE}/api/orders`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
-            if (data.products && data.products.length > 0) {
-                masterProducts = data.products;
+            if (Array.isArray(data.products) && data.products.length > 0) {
+                masterProducts = data.products.map(p => ({
+                    ...p,
+                    image: sanitizeImageSrc(p.image) === FALLBACK_IMG && p.image && !String(p.image).startsWith('data:image/')
+                        ? String(p.image).trim()
+                        : (p.image && !String(p.image).startsWith('data:image/') ? String(p.image).trim() : '')
+                }));
             }
-            if (data.orders) {
+            if (Array.isArray(data.orders)) {
                 orders = data.orders;
-                lastKnownOrderCount = orders.length;
             }
             if (data.cafeOpen !== undefined) {
-                const toggle = document.getElementById('cafeToggle');
-                toggle.checked = data.cafeOpen;
-                document.getElementById('statusLabel').innerText = data.cafeOpen ? "Cafe Open" : "Cafe Closed";
+                setCafeToggleVisual(Boolean(data.cafeOpen));
             }
         } catch (e) {
             console.error("Failed to load from server:", e);
@@ -456,16 +506,27 @@
     }
 
     async function saveAndSync() {
+        isSyncing = true;
         try {
-            const isOpen = document.getElementById('cafeToggle').checked;
-            await fetch(`${API_BASE}/api/orders`, {
+            const cleanProducts = masterProducts.map(p => ({
+                ...p,
+                image: p.image && !String(p.image).startsWith('data:image/') ? String(p.image).trim() : ''
+            }));
+            const res = await fetch(`${API_BASE}/api/orders`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ orders: orders, products: masterProducts, cafeOpen: isOpen })
+                body: JSON.stringify({
+                    orders: orders,
+                    products: cleanProducts,
+                    cafeOpen: isCafeOpen
+                })
             });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             renderAll();
         } catch (e) {
             console.error("Failed to save to server:", e);
+        } finally {
+            isSyncing = false;
         }
     }
 
@@ -504,21 +565,23 @@
         if (tab === 'neworder') renderWalkInProducts(activeCategory);
     }
 
-    function switchCategory(cat) {
+    function switchCategory(cat, triggerBtn) {
         activeCategory = cat;
         document.querySelectorAll('.cat-btn').forEach(btn => {
-            btn.classList.remove('bg-[#005b45]', 'text-white');
-            btn.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+            btn.className = "cat-btn px-4 py-2 bg-white text-slate-700 hover:bg-slate-100 rounded-xl text-sm font-bold shadow-sm transition shrink-0 border border-slate-200";
         });
-        event.target.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
-        event.target.classList.add('bg-[#005b45]', 'text-white');
+        const targetBtn = triggerBtn || document.querySelector(`.cat-btn[data-cat="${cat}"]`);
+        if (targetBtn) {
+            targetBtn.className = "cat-btn px-4 py-2 bg-[#005b45] text-white rounded-xl text-sm font-bold shadow-sm transition shrink-0";
+        }
         renderWalkInProducts(cat);
     }
 
     function renderWalkInProducts(cat) {
         const grid = document.getElementById('walkInProductGrid');
         grid.innerHTML = '';
-        const filtered = (cat === 'all' ? masterProducts : masterProducts.filter(p => (p.category || '').toLowerCase() === cat)).filter(p => p.inStock !== false);
+        const filtered = (cat === 'all' ? masterProducts : masterProducts.filter(p => (p.category || '').toLowerCase() === cat))
+            .filter(p => p.inStock !== false);
 
         if (filtered.length === 0) {
             grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400">No items available in this category.</div>`;
@@ -529,15 +592,15 @@
             const card = document.createElement('div');
             card.className = 'bg-white rounded-2xl p-3 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between cursor-pointer group';
             card.onclick = () => handleWalkInProductClick(prod);
-            const imgSrc = prod.image ? prod.image : `https://placehold.co/150x150/005b45/ffffff?text=${encodeURIComponent(prod.name)}`;
+            const imgSrc = prod.image ? sanitizeImageSrc(prod.image) : FALLBACK_IMG;
 
             card.innerHTML = `
                 <div>
                     <div class="w-full h-24 bg-slate-100 rounded-xl overflow-hidden mb-2 relative">
-                        <img src="${imgSrc}" class="w-full h-full object-cover group-hover:scale-105 transition">
-                        <span class="absolute top-2 right-2 bg-[#005b45] text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">$${prod.price.toFixed(2)}</span>
+                        <img src="${imgSrc}" alt="${escapeHtml(prod.name)}" onerror="this.onerror=null;this.src=FALLBACK_IMG;" class="w-full h-full object-cover group-hover:scale-105 transition">
+                        <span class="absolute top-2 right-2 bg-[#005b45] text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">$${Number(prod.price).toFixed(2)}</span>
                     </div>
-                    <h4 class="font-bold text-slate-800 text-xs line-clamp-2">${prod.name}</h4>
+                    <h4 class="font-bold text-slate-800 text-xs line-clamp-2">${escapeHtml(prod.name)}</h4>
                 </div>
                 <div class="mt-2 text-right"><span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg">Tap to Add</span></div>
             `;
@@ -545,32 +608,81 @@
         });
     }
 
+    function isDrinkItem(prod) {
+        const name = String(prod.name || '').toLowerCase();
+        return prod.category === 'coffee'
+            || prod.category === 'drinks'
+            || name.includes('coffee')
+            || name.includes('latte')
+            || name.includes('cappuccino')
+            || name.includes('flat white')
+            || name.includes('milkshake')
+            || name.includes('lemonade')
+            || name.includes('sunrise');
+    }
+
+    function getSizePrice(size) {
+        const baseItemPrice = Number(currentCoffeeItem && currentCoffeeItem.price) || 2.50;
+        const isCoffeeItem = currentCoffeeItem && currentCoffeeItem.category === 'coffee';
+
+        if (!isCoffeeItem) {
+            if (size === 'Small') return baseItemPrice;
+            if (size === 'Medium') return baseItemPrice + 1.00;
+            if (size === 'Large') return baseItemPrice + 2.00;
+        }
+
+        if (size === 'Small') return 2.50;
+        if (size === 'Medium') return 3.50;
+        return 4.50;
+    }
+
+    function updateSizeButtonLabels() {
+        document.getElementById('sizeSm').innerText = `Small ($${getSizePrice('Small').toFixed(2)})`;
+        document.getElementById('sizeMed').innerText = `Medium ($${getSizePrice('Medium').toFixed(2)})`;
+        document.getElementById('sizeLg').innerText = `Large ($${getSizePrice('Large').toFixed(2)})`;
+    }
+
     function handleWalkInProductClick(prod) {
-        const isCoffee = prod.category === 'coffee' || prod.name.toLowerCase().includes('coffee') || prod.name.toLowerCase().includes('latte') || prod.name.toLowerCase().includes('cappuccino') || prod.name.toLowerCase().includes('flat white');
-        if (isCoffee) {
+        if (isDrinkItem(prod)) {
             currentCoffeeItem = prod;
             selectedShotType = 'Short';
             selectedCoffeeSizeName = 'Small';
-            selectedCoffeePrice = 2.50;
+            updateSizeButtonLabels();
+            selectedCoffeePrice = getSizePrice('Small');
+            selectShotType('Short');
+            selectCoffeeSize('Small', selectedCoffeePrice);
+            document.getElementById('coffeeMilk').value = 'Full Cream';
+            document.getElementById('coffeeNotes').value = '';
             document.getElementById('modalCoffeeTitle').innerText = `Customize: ${prod.name}`;
             document.getElementById('coffeeModal').classList.remove('hidden');
         } else {
-            walkInCart.push({ id: prod.id, name: prod.name, price: prod.price, details: '', notes: '' });
+            walkInCart.push({ id: prod.id, name: prod.name, price: Number(prod.price), details: '', notes: '' });
             updateWalkInCartUI();
         }
     }
 
     function selectShotType(shot) {
         selectedShotType = shot;
-        document.getElementById('shotShort').className = shot === 'Short' ? 'py-2 bg-[#005b45] text-white rounded-xl text-xs font-bold transition' : 'py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition';
-        document.getElementById('shotLong').className = shot === 'Long' ? 'py-2 bg-[#005b45] text-white rounded-xl text-xs font-bold transition' : 'py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition';
+        document.getElementById('shotShort').className = shot === 'Short'
+            ? 'py-2 bg-[#005b45] text-white rounded-xl font-bold transition'
+            : 'py-2 bg-slate-100 text-slate-700 rounded-xl font-bold transition';
+        document.getElementById('shotLong').className = shot === 'Long'
+            ? 'py-2 bg-[#005b45] text-white rounded-xl font-bold transition'
+            : 'py-2 bg-slate-100 text-slate-700 rounded-xl font-bold transition';
     }
 
     function selectCoffeeSize(size, price) {
         selectedCoffeeSizeName = size;
-        selectedCoffeePrice = price;
-        document.getElementById('sizeSm').className = size === 'Small' ? 'py-2 bg-[#005b45] text-white rounded-xl text-xs font-bold transition' : 'py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition';
-        document.getElementById('sizeMed').className = size !== 'Small' ? 'py-2 bg-[#005b45] text-white rounded-xl text-xs font-bold transition' : 'py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition';
+        selectedCoffeePrice = Number(price);
+        document.getElementById('sizeSm').className = size === 'Small'
+            ? 'py-2 px-1.5 bg-[#005b45] text-white rounded-xl font-bold transition'
+            : 'py-2 px-1.5 bg-slate-100 text-slate-700 rounded-xl font-bold transition';
+        document.getElementById('sizeMed').className = size === 'Medium'
+            ? 'py-2 px-1.5 bg-[#005b45] text-white rounded-xl font-bold transition'
+            : 'py-2 px-1.5 bg-slate-100 text-slate-700 rounded-xl font-bold transition';
+        document.getElementById('sizeLg').className = size === 'Large'
+            ? 'py-2 px-1.5 bg-[#005b45] text-white rounded-xl font-bold transition'
+            : 'py-2 px-1.5 bg-slate-100 text-slate-700 rounded-xl font-bold transition';
     }
 
     function closeCoffeeModal() {
@@ -581,12 +693,13 @@
     function confirmCoffeeAdd() {
         if (!currentCoffeeItem) return;
         const milk = document.getElementById('coffeeMilk').value;
-        const notes = document.getElementById('coffeeNotes').value;
+        const notes = document.getElementById('coffeeNotes').value.trim();
+        const milkLabel = milk === 'No Milk' ? 'No Milk' : `${milk} Milk`;
         walkInCart.push({
             id: currentCoffeeItem.id + '-' + Date.now(),
             name: currentCoffeeItem.name,
             price: selectedCoffeePrice,
-            details: `${selectedShotType} Shot, ${selectedCoffeeSizeName}, ${milk} Milk`,
+            details: `${selectedShotType} Shot, ${selectedCoffeeSizeName}, ${milkLabel}`,
             notes: notes
         });
         closeCoffeeModal();
@@ -607,9 +720,13 @@
             const div = document.createElement('div');
             div.className = 'flex items-center justify-between p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs';
             div.innerHTML = `
-                <div class="flex-1 pr-2"><div class="font-bold text-slate-800">${item.name}</div>${item.details ? `<div class="text-slate-500">${item.details}</div>` : ''}</div>
+                <div class="flex-1 pr-2">
+                    <div class="font-bold text-slate-800">${escapeHtml(item.name)}</div>
+                    ${item.details ? `<div class="text-slate-500">${escapeHtml(item.details)}</div>` : ''}
+                    ${item.notes ? `<div class="text-amber-800 font-medium">Note: ${escapeHtml(item.notes)}</div>` : ''}
+                </div>
                 <div class="font-bold text-slate-700 mr-2">$${item.price.toFixed(2)}</div>
-                <button onclick="walkInCart.splice(${idx},1); updateWalkInCartUI();" class="text-red-400 font-bold">&times;</button>
+                <button type="button" onclick="walkInCart.splice(${idx},1); updateWalkInCartUI();" class="text-red-400 font-bold">&times;</button>
             `;
             container.appendChild(div);
         });
@@ -621,10 +738,13 @@
         walkInPayment = method;
         ['cash', 'eftpos', 'later'].forEach(m => {
             const btn = document.getElementById(`walkInPay${m.charAt(0).toUpperCase() + m.slice(1)}`);
-            btn.className = m === method ? 'py-2.5 px-2 bg-[#005b45] text-white rounded-xl text-xs font-bold shadow-sm transition' : 'py-2.5 px-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition';
+            btn.className = m === method
+                ? 'py-2.5 px-2 bg-[#005b45] text-white rounded-xl text-xs font-bold shadow-sm transition'
+                : 'py-2.5 px-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition';
         });
         const cashBox = document.getElementById('walkInCashBox');
-        if (method === 'cash') { cashBox.classList.remove('hidden'); calculateWalkInChange(); } else { cashBox.classList.add('hidden'); }
+        if (method === 'cash') { cashBox.classList.remove('hidden'); calculateWalkInChange(); }
+        else { cashBox.classList.add('hidden'); }
     }
 
     function calculateWalkInChange() {
@@ -632,11 +752,16 @@
         const given = parseFloat(document.getElementById('walkInCashGiven').value) || 0;
         const change = given - total;
         const changeEl = document.getElementById('walkInChangeDue');
-        if (change >= 0) { changeEl.innerText = `$${change.toFixed(2)}`; changeEl.className = 'text-emerald-600 text-sm font-black'; }
-        else { changeEl.innerText = `Short $${Math.abs(change).toFixed(2)}`; changeEl.className = 'text-red-500 text-sm font-black'; }
+        if (change >= 0) {
+            changeEl.innerText = `$${change.toFixed(2)}`;
+            changeEl.className = 'text-emerald-600 text-sm font-black';
+        } else {
+            changeEl.innerText = `Short $${Math.abs(change).toFixed(2)}`;
+            changeEl.className = 'text-red-500 text-sm font-black';
+        }
     }
 
-    function submitWalkInOrder() {
+    async function submitWalkInOrder() {
         const name = document.getElementById('walkInCustomerName').value.trim() || 'Walk-in Customer';
         if (walkInCart.length === 0) { alert("Cart is empty."); return; }
         const total = walkInCart.reduce((sum, item) => sum + item.price, 0);
@@ -646,19 +771,21 @@
             id: Date.now(),
             customer: name,
             location: document.getElementById('walkInLocation').value || 'Cafe Counter',
-            items: walkInCart.map(i => `${i.name} ${i.details ? '('+i.details+')' : ''}`).join(', '),
+            items: walkInCart.map(i => `${i.name}${i.details ? ' (' + i.details + ')' : ''}${i.notes ? ' [' + i.notes + ']' : ''}`).join(', '),
             total: total,
             payment: paymentStr,
             status: 'New',
-            date: new Date().toLocaleDateString(),
+            updatedAt: Date.now(),
+            date: new Date().toLocaleDateString('en-AU'),
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
 
         orders.unshift(newOrder);
         walkInCart = [];
         document.getElementById('walkInCustomerName').value = '';
+        document.getElementById('walkInCashGiven').value = '';
         updateWalkInCartUI();
-        saveAndSync();
+        await saveAndSync();
         switchTab('live');
         alert("Walk-in order created successfully!");
     }
@@ -674,7 +801,11 @@
 
     function updateCounts() {
         document.getElementById('liveCount').innerText = orders.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled').length;
-        document.getElementById('ledgerCount').innerText = orders.filter(o => o.payment.includes('Unpaid') && o.status !== 'Cancelled').length;
+        document.getElementById('ledgerCount').innerText = orders.filter(o => String(o.payment || '').includes('Unpaid') && o.status !== 'Cancelled').length;
+    }
+
+    function findOrderById(id) {
+        return orders.find(o => String(o.id) === String(id));
     }
 
     function renderLiveOrders() {
@@ -684,81 +815,90 @@
         const activeOrders = orders.filter(o => (o.status === 'New' || o.status === 'In Progress') && o.status !== 'Cancelled');
         const outForDeliveryOrders = orders.filter(o => o.status === 'Out for Delivery' && o.status !== 'Cancelled');
 
-        activeContainer.innerHTML = activeOrders.length === 0 ? `<div class="col-span-full py-10 text-center text-slate-400 font-medium bg-white rounded-2xl border border-slate-200">No active kitchen orders right now.</div>` : activeOrders.map(o => `
-            <div class="bg-white rounded-2xl p-5 shadow-md border-2 ${o.status === 'New' ? 'border-emerald-500 new-order-flash' : 'border-slate-200'} flex flex-col justify-between gap-4">
-                <div class="flex justify-between items-start">
-                    <div>
-                        <span class="text-xs font-bold px-2.5 py-1 rounded-full ${o.status === 'New' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">${o.status}</span>
-                        <h3 class="text-xl font-bold text-slate-800 mt-2">${o.customer}</h3>
-                        <p class="text-xs font-bold text-[#005b45] bg-[#005b45]/10 px-2 py-0.5 rounded inline-block mt-1">Location: ${o.location}</p>
+        activeContainer.innerHTML = activeOrders.length === 0
+            ? `<div class="col-span-full py-10 text-center text-slate-400 font-medium bg-white rounded-2xl border border-slate-200">No active kitchen orders right now.</div>`
+            : activeOrders.map(o => {
+                const safeId = escapeJs(o.id);
+                return `
+                    <div class="bg-white rounded-2xl p-5 shadow-md border-2 ${o.status === 'New' ? 'border-emerald-500 new-order-flash' : 'border-slate-200'} flex flex-col justify-between gap-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${o.status === 'New' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">${escapeHtml(o.status)}</span>
+                                <h3 class="text-xl font-bold text-slate-800 mt-2">${escapeHtml(o.customer)}</h3>
+                                <p class="text-xs font-bold text-[#005b45] bg-[#005b45]/10 px-2 py-0.5 rounded inline-block mt-1">Location: ${escapeHtml(o.location)}</p>
+                            </div>
+                            <span class="text-xs font-mono text-slate-400">${escapeHtml(o.time || '')}</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-sm font-medium text-slate-700">${escapeHtml(o.items)}</div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 flex-wrap gap-2">
+                            <span class="text-xs font-bold text-slate-500">Payment: <span class="text-slate-800">${escapeHtml(o.payment)}</span></span>
+                            <div class="flex gap-1.5 flex-wrap">
+                                <button type="button" onclick="openEditOrderModal('${safeId}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg shadow">Edit</button>
+                                <button type="button" onclick="cancelOrder('${safeId}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs rounded-lg shadow">Cancel</button>
+                                ${o.status === 'New' ? `<button type="button" onclick="updateOrderStatus('${safeId}', 'In Progress')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg shadow">Start Cooking</button>` : ''}
+                                <button type="button" onclick="updateOrderStatus('${safeId}', 'Out for Delivery')" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-lg shadow">Send Out</button>
+                                <button type="button" onclick="updateOrderStatus('${safeId}', 'Delivered')" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg shadow">Complete Order</button>
+                            </div>
+                        </div>
                     </div>
-                    <span class="text-xs font-mono text-slate-400">${o.time}</span>
-                </div>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-sm font-medium text-slate-700">${o.items}</div>
-                <div class="flex items-center justify-between pt-2 border-t border-slate-100 flex-wrap gap-2">
-                    <span class="text-xs font-bold text-slate-500">Payment: <span class="text-slate-800">${o.payment}</span></span>
-                    <div class="flex gap-1.5 flex-wrap">
-                        <button onclick="openEditOrderModal(${o.id})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg shadow">Edit</button>
-                        <button onclick="cancelOrder(${o.id})" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs rounded-lg shadow">Cancel</button>
-                        ${o.status === 'New' ? `<button onclick="updateOrderStatus(${o.id}, 'In Progress')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg shadow">Start Cooking</button>` : ''}
-                        <button onclick="updateOrderStatus(${o.id}, 'Out for Delivery')" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-lg shadow">Send Out</button>
-                        <button onclick="updateOrderStatus(${o.id}, 'Delivered')" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg shadow">Complete Order</button>
-                    </div>
-                </div>
-            </div>
-        `).join('');
+                `;
+            }).join('');
 
-        deliveryContainer.innerHTML = outForDeliveryOrders.length === 0 ? `<div class="col-span-full py-10 text-center text-slate-400 font-medium bg-white rounded-2xl border border-slate-200">No orders currently out for delivery.</div>` : outForDeliveryOrders.map(o => `
-            <div class="bg-white rounded-2xl p-5 shadow-md border-2 border-blue-300 flex flex-col justify-between gap-4">
-                <div class="flex justify-between items-start">
-                    <div>
-                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">Out for Delivery</span>
-                        <h3 class="text-xl font-bold text-slate-800 mt-2">${o.customer}</h3>
-                        <p class="text-xs font-bold text-[#005b45] bg-[#005b45]/10 px-2 py-0.5 rounded inline-block mt-1">Location: ${o.location}</p>
+        deliveryContainer.innerHTML = outForDeliveryOrders.length === 0
+            ? `<div class="col-span-full py-10 text-center text-slate-400 font-medium bg-white rounded-2xl border border-slate-200">No orders currently out for delivery.</div>`
+            : outForDeliveryOrders.map(o => {
+                const safeId = escapeJs(o.id);
+                return `
+                    <div class="bg-white rounded-2xl p-5 shadow-md border-2 border-blue-300 flex flex-col justify-between gap-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">Out for Delivery</span>
+                                <h3 class="text-xl font-bold text-slate-800 mt-2">${escapeHtml(o.customer)}</h3>
+                                <p class="text-xs font-bold text-[#005b45] bg-[#005b45]/10 px-2 py-0.5 rounded inline-block mt-1">Location: ${escapeHtml(o.location)}</p>
+                            </div>
+                            <span class="text-xs font-mono text-slate-400">${escapeHtml(o.time || '')}</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-sm font-medium text-slate-700">${escapeHtml(o.items)}</div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500 font-bold flex-wrap gap-2">
+                            <span>Waiting for Runner Confirmation...</span>
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="openEditOrderModal('${safeId}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg shadow">Edit</button>
+                                <button type="button" onclick="cancelOrder('${safeId}')" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg shadow">Cancel</button>
+                                <button type="button" onclick="updateOrderStatus('${safeId}', 'Delivered')" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg shadow">Complete Order</button>
+                                <span class="text-emerald-600 ml-1 self-center">$${Number(o.total).toFixed(2)}</span>
+                            </div>
+                        </div>
                     </div>
-                    <span class="text-xs font-mono text-slate-400">${o.time}</span>
-                </div>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-sm font-medium text-slate-700">${o.items}</div>
-                <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500 font-bold flex-wrap gap-2">
-                    <span>Waiting for Runner Confirmation...</span>
-                    <div class="flex gap-1.5">
-                        <button onclick="openEditOrderModal(${o.id})" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg shadow">Edit</button>
-                        <button onclick="cancelOrder(${o.id})" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg shadow">Cancel</button>
-                        <button onclick="updateOrderStatus(${o.id}, 'Delivered')" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg shadow">Complete Order</button>
-                        <span class="text-emerald-600 ml-1 self-center">$${o.total.toFixed(2)}</span>
-                    </div>
-                </div>
-            </div>
-        `).join('');
+                `;
+            }).join('');
     }
 
-    function cancelOrder(id) {
-        if (confirm("Are you sure you want to cancel this order?")) {
-            const order = orders.find(o => o.id === id);
-            if (order) {
-                order.status = "Cancelled";
-                saveAndSync();
-            }
+    async function cancelOrder(id) {
+        if (!confirm("Are you sure you want to cancel this order?")) return;
+        const order = findOrderById(id);
+        if (order) {
+            order.status = "Cancelled";
+            order.updatedAt = Date.now();
+            await saveAndSync();
         }
     }
 
     function openEditOrderModal(id) {
-        const order = orders.find(o => o.id === id);
-        if (order) {
-            document.getElementById('editOrderId').value = order.id;
-            document.getElementById('editCustomerInput').value = order.customer;
-            document.getElementById('editLocationInput').value = order.location;
-            document.getElementById('editItemsInput').value = order.items;
-            document.getElementById('editOrderModal').classList.remove('hidden');
-        }
+        const order = findOrderById(id);
+        if (!order) return;
+        document.getElementById('editOrderId').value = String(order.id);
+        document.getElementById('editCustomerInput').value = order.customer || '';
+        document.getElementById('editLocationInput').value = order.location || '';
+        document.getElementById('editItemsInput').value = order.items || '';
+        document.getElementById('editOrderModal').classList.remove('hidden');
     }
 
     function closeEditOrderModal() {
         document.getElementById('editOrderModal').classList.add('hidden');
     }
 
-    function saveEditedOrder() {
-        const id = parseInt(document.getElementById('editOrderId').value);
+    async function saveEditedOrder() {
+        const id = document.getElementById('editOrderId').value;
         const customer = document.getElementById('editCustomerInput').value.trim();
         const location = document.getElementById('editLocationInput').value.trim();
         const items = document.getElementById('editItemsInput').value.trim();
@@ -768,253 +908,277 @@
             return;
         }
 
-        const order = orders.find(o => o.id === id);
+        const order = findOrderById(id);
         if (order) {
             order.customer = customer;
             order.location = location;
             order.items = items;
-            saveAndSync();
+            order.updatedAt = Date.now();
             closeEditOrderModal();
+            await saveAndSync();
         }
     }
 
     function renderLedger() {
         const tbody = document.getElementById('ledgerTableBody');
-        const unpaidOrders = orders.filter(o => o.payment.includes('Unpaid') && o.status !== 'Cancelled');
-        if (unpaidOrders.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400 font-medium">No outstanding unpaid orders. All clear!</td></tr>`; return; }
-        tbody.innerHTML = unpaidOrders.map(o => `
-            <tr class="hover:bg-slate-50">
-                <td class="p-4 font-bold text-slate-800">${o.customer}</td>
-                <td class="p-4 text-slate-600">${o.location}</td>
-                <td class="p-4 text-slate-600 text-xs">${o.items}</td>
-                <td class="p-4 font-bold text-emerald-600">$${o.total.toFixed(2)}</td>
-                <td class="p-4 flex gap-2">
-                    <button onclick="markOrderPaid(${o.id})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow">Mark Paid (EFTPOS)</button>
-                    <button onclick="openCashModal(${o.id})" class="px-3 py-1.5 bg-[#ffb612] hover:bg-amber-400 text-[#005b45] font-bold text-xs rounded-lg shadow">Take Cash</button>
-                    <button onclick="cancelOrder(${o.id})" class="px-2.5 py-1.5 bg-red-50 text-red-600 font-bold text-xs rounded-lg">Cancel</button>
-                </td>
-            </tr>
-        `).join('');
+        const unpaidOrders = orders.filter(o => String(o.payment || '').includes('Unpaid') && o.status !== 'Cancelled');
+        if (unpaidOrders.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400 font-medium">No outstanding unpaid orders. All clear!</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = unpaidOrders.map(o => {
+            const safeId = escapeJs(o.id);
+            return `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-4 font-bold text-slate-800">${escapeHtml(o.customer)}</td>
+                    <td class="p-4 text-slate-600">${escapeHtml(o.location)}</td>
+                    <td class="p-4 text-slate-600 text-xs">${escapeHtml(o.items)}</td>
+                    <td class="p-4 font-bold text-emerald-600">$${Number(o.total).toFixed(2)}</td>
+                    <td class="p-4 flex gap-2">
+                        <button type="button" onclick="markOrderPaid('${safeId}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow">Mark Paid (EFTPOS)</button>
+                        <button type="button" onclick="openCashModal('${safeId}')" class="px-3 py-1.5 bg-[#ffb612] hover:bg-amber-400 text-[#005b45] font-bold text-xs rounded-lg shadow">Take Cash</button>
+                        <button type="button" onclick="cancelOrder('${safeId}')" class="px-2.5 py-1.5 bg-red-50 text-red-600 font-bold text-xs rounded-lg">Cancel</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
     }
 
     function openCashModal(id) {
-        const order = orders.find(o => o.id === id);
-        if (order) {
-            document.getElementById('cashModalOrderId').value = order.id;
-            document.getElementById('cashModalCustomer').innerText = order.customer;
-            document.getElementById('cashModalTotal').innerText = `$${order.total.toFixed(2)}`;
-            document.getElementById('cashModalGiven').value = '';
-            document.getElementById('cashModalChange').innerText = '$0.00';
-            document.getElementById('cashModal').classList.remove('hidden');
-        }
+        const order = findOrderById(id);
+        if (!order) return;
+        document.getElementById('cashModalOrderId').value = String(order.id);
+        document.getElementById('cashModalCustomer').innerText = order.customer;
+        document.getElementById('cashModalTotal').innerText = `$${Number(order.total).toFixed(2)}`;
+        document.getElementById('cashModalGiven').value = '';
+        document.getElementById('cashModalChange').innerText = '$0.00';
+        document.getElementById('cashModal').classList.remove('hidden');
     }
 
     function closeCashModal() { document.getElementById('cashModal').classList.add('hidden'); }
 
     function calculateLedgerChange() {
-        const id = parseInt(document.getElementById('cashModalOrderId').value);
-        const order = orders.find(o => o.id === id);
+        const id = document.getElementById('cashModalOrderId').value;
+        const order = findOrderById(id);
         if (!order) return;
         const given = parseFloat(document.getElementById('cashModalGiven').value) || 0;
-        const change = given - order.total;
+        const change = given - Number(order.total);
         const changeEl = document.getElementById('cashModalChange');
-        if (change >= 0) { changeEl.innerText = `$${change.toFixed(2)}`; changeEl.className = 'text-emerald-600 text-base font-black'; }
-        else { changeEl.innerText = `Short $${Math.abs(change).toFixed(2)}`; changeEl.className = 'text-red-500 text-base font-black'; }
+        if (change >= 0) {
+            changeEl.innerText = `$${change.toFixed(2)}`;
+            changeEl.className = 'text-emerald-600 text-base font-black';
+        } else {
+            changeEl.innerText = `Short $${Math.abs(change).toFixed(2)}`;
+            changeEl.className = 'text-red-500 text-base font-black';
+        }
     }
 
-    function completeCashPayment() {
-        const id = parseInt(document.getElementById('cashModalOrderId').value);
+    async function completeCashPayment() {
+        const id = document.getElementById('cashModalOrderId').value;
         const given = parseFloat(document.getElementById('cashModalGiven').value) || 0;
-        const order = orders.find(o => o.id === id);
-        if (order && given >= order.total) { order.payment = "Paid (Cash)"; saveAndSync(); closeCashModal(); }
-        else { alert("Insufficient cash given."); }
+        const order = findOrderById(id);
+        if (order && given >= Number(order.total)) {
+            order.payment = "Paid (Cash)";
+            order.updatedAt = Date.now();
+            closeCashModal();
+            await saveAndSync();
+        } else {
+            alert("Insufficient cash given.");
+        }
     }
 
     function renderAllOrdersTable() {
         const tbody = document.getElementById('allOrdersTableBody');
         if (!tbody) return;
-        tbody.innerHTML = orders.length === 0 ? `<tr><td colspan="6" class="p-8 text-center text-slate-400 font-medium">No orders recorded yet.</td></tr>` : orders.map(o => `
-            <tr class="hover:bg-slate-50">
-                <td class="p-4 text-slate-500 text-xs">${o.date || 'Today'} - ${o.time}</td>
-                <td class="p-4 font-bold text-slate-800">${o.customer}</td>
-                <td class="p-4 text-slate-600">${o.location}</td>
-                <td class="p-4 text-slate-600 text-xs">${o.items}</td>
-                <td class="p-4 font-bold text-emerald-600">$${o.total.toFixed(2)}</td>
-                <td class="p-4"><span class="px-2 py-1 rounded text-xs font-bold ${o.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' : o.status === 'Cancelled' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${o.status}</span></td>
-            </tr>
-        `).join('');
+        tbody.innerHTML = orders.length === 0
+            ? `<tr><td colspan="6" class="p-8 text-center text-slate-400 font-medium">No orders recorded yet.</td></tr>`
+            : orders.map(o => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-4 text-slate-500 text-xs">${escapeHtml(o.date || 'Today')} - ${escapeHtml(o.time || '')}</td>
+                    <td class="p-4 font-bold text-slate-800">${escapeHtml(o.customer)}</td>
+                    <td class="p-4 text-slate-600">${escapeHtml(o.location)}</td>
+                    <td class="p-4 text-slate-600 text-xs">${escapeHtml(o.items)}</td>
+                    <td class="p-4 font-bold text-emerald-600">$${Number(o.total).toFixed(2)}</td>
+                    <td class="p-4"><span class="px-2 py-1 rounded text-xs font-bold ${o.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' : o.status === 'Cancelled' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(o.status)}</span></td>
+                </tr>
+            `).join('');
     }
 
     function renderStockGrid() {
         const container = document.getElementById('stockGridContainer');
-        container.innerHTML = masterProducts.map(p => `
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
-                <div>
-                    <h4 class="font-bold text-slate-800 text-sm">${p.name}</h4>
-                    <span class="text-xs text-slate-400">${p.category} • $${p.price.toFixed(2)}</span>
+        container.innerHTML = masterProducts.map(p => {
+            const inStock = p.inStock !== false;
+            return `
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between gap-3">
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm">${escapeHtml(p.name)}</h4>
+                        <span class="text-xs text-slate-400">${escapeHtml(p.category)} &bull; $${Number(p.price).toFixed(2)}</span>
+                    </div>
+                    <button type="button" onclick="toggleStock('${escapeJs(p.id)}')" aria-pressed="${inStock}"
+                        style="width: 44px; height: 24px; border-radius: 9999px; background-color: ${inStock ? '#10b981' : '#cbd5e1'}; padding: 3px; display: inline-flex; align-items: center; justify-content: ${inStock ? 'flex-end' : 'flex-start'}; border: none; cursor: pointer; transition: background-color 0.2s ease, justify-content 0.2s ease; flex-shrink: 0;">
+                        <span style="width: 18px; height: 18px; border-radius: 9999px; background-color: #ffffff; display: block; box-shadow: 0 1px 2px rgba(0,0,0,0.35);"></span>
+                    </button>
                 </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" ${p.inStock ? 'checked' : ''} onchange="toggleStock('${p.id}')" class="sr-only peer">
-                    <div class="w-11 h-6 bg-red-400 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
-                </label>
-            </div>
-        `).join('');
+            `;
+        }).join('');
     }
 
     function renderProductManager() {
         const container = document.getElementById('productManagerGrid');
-        container.innerHTML = masterProducts.map(p => `
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between gap-3">
-                <div>
-                    <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${p.category}</span>
-                    <h4 class="font-bold text-slate-800 text-sm mt-1">${p.name}</h4>
-                    <p class="text-xs font-bold text-[#005b45] mt-0.5">$${p.price.toFixed(2)}</p>
+        container.innerHTML = masterProducts.map(p => {
+            const imgSrc = p.image ? sanitizeImageSrc(p.image) : FALLBACK_IMG;
+            return `
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="w-full h-24 bg-slate-100 rounded-xl overflow-hidden mb-2.5">
+                            <img src="${imgSrc}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src=FALLBACK_IMG;" class="w-full h-full object-cover">
+                        </div>
+                        <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${escapeHtml(p.category)}</span>
+                        <h4 class="font-bold text-slate-800 text-sm mt-1">${escapeHtml(p.name)}</h4>
+                        <p class="text-xs font-bold text-[#005b45] mt-0.5">$${Number(p.price).toFixed(2)}</p>
+                        ${p.image ? `<p class="text-[11px] text-slate-400 truncate mt-1">${escapeHtml(p.image)}</p>` : ''}
+                    </div>
+                    <div class="flex gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="editProduct('${escapeJs(p.id)}')" class="flex-1 py-1 bg-slate-100 text-slate-700 text-xs font-bold rounded-lg">Edit</button>
+                        <button type="button" onclick="deleteProduct('${escapeJs(p.id)}')" class="py-1 px-2.5 bg-red-50 text-red-600 text-xs font-bold rounded-lg">Delete</button>
+                    </div>
                 </div>
-                <div class="flex gap-2 pt-2 border-t border-slate-100">
-                    <button onclick="editProduct('${p.id}')" class="flex-1 py-1 bg-slate-100 text-slate-700 text-xs font-bold rounded-lg">Edit</button>
-                    <button onclick="deleteProduct('${p.id}')" class="py-1 px-2.5 bg-red-50 text-red-600 text-xs font-bold rounded-lg">Delete</button>
-                </div>
-            </div>
-        `).join('');
+            `;
+        }).join('');
     }
 
-    function updateOrderStatus(id, newStatus) {
-        const order = orders.find(o => o.id === id);
-        if (order) { order.status = newStatus; saveAndSync(); }
-    }
-
-    function markOrderPaid(id) {
-        const order = orders.find(o => o.id === id);
-        if (order) { order.payment = "Paid (EFTPOS)"; saveAndSync(); }
-    }
-
-    function toggleStock(id) {
-        const product = masterProducts.find(p => p.id === id);
-        if (product) { product.inStock = !product.inStock; saveAndSync(); }
-    }
-
-    async function toggleCafeStatus() {
-        const isOpen = document.getElementById('cafeToggle').checked;
-        document.getElementById('statusLabel').innerText = isOpen ? "Cafe Open" : "Cafe Closed";
-        
-        try {
-            const res = await fetch(`${API_BASE}/api/orders`);
-            const data = await res.json();
-            
-            await fetch(`${API_BASE}/api/orders`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    orders: data.orders || orders, 
-                    products: masterProducts, 
-                    cafeOpen: isOpen 
-                })
-            });
-        } catch (e) {
-            console.error("Failed to update cafe status on server:", e);
+    async function updateOrderStatus(id, newStatus) {
+        const order = findOrderById(id);
+        if (order) {
+            order.status = newStatus;
+            order.updatedAt = Date.now();
+            await saveAndSync();
         }
     }
 
-    function clearCompletedOrders() {
+    async function markOrderPaid(id) {
+        const order = findOrderById(id);
+        if (order) {
+            order.payment = "Paid (EFTPOS)";
+            order.updatedAt = Date.now();
+            await saveAndSync();
+        }
+    }
+
+    async function toggleStock(id) {
+        const product = masterProducts.find(p => String(p.id) === String(id));
+        if (product) {
+            product.inStock = product.inStock === false ? true : !product.inStock;
+            await saveAndSync();
+        }
+    }
+
+    async function clearCompletedOrders() {
         orders = orders.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled');
-        saveAndSync();
+        await saveAndSync();
     }
 
     function openProductModal() {
         document.getElementById('modalTitle').innerText = "Add New Product";
         document.getElementById('editProductId').value = "";
         document.getElementById('prodNameInput').value = "";
+        document.getElementById('prodCategoryInput').value = "coffee";
         document.getElementById('prodPriceInput').value = "";
-        document.getElementById('prodImageFile').value = "";
+        document.getElementById('prodImagePathInput').value = "";
         document.getElementById('productModal').classList.remove('hidden');
     }
 
     function editProduct(id) {
-        const p = masterProducts.find(prod => prod.id == id);
+        const p = masterProducts.find(prod => String(prod.id) === String(id));
         if (p) {
             document.getElementById('modalTitle').innerText = "Edit Product";
-            document.getElementById('editProductId').value = p.id;
+            document.getElementById('editProductId').value = String(p.id);
             document.getElementById('prodNameInput').value = p.name;
             document.getElementById('prodCategoryInput').value = p.category;
             document.getElementById('prodPriceInput').value = p.price;
-            document.getElementById('prodImageFile').value = "";
+            document.getElementById('prodImagePathInput').value = p.image && !String(p.image).startsWith('data:image/') ? p.image : '';
             document.getElementById('productModal').classList.remove('hidden');
         }
     }
 
     function closeProductModal() { document.getElementById('productModal').classList.add('hidden'); }
 
-    function saveProduct() {
+    async function saveProduct() {
         const editId = document.getElementById('editProductId').value;
         const name = document.getElementById('prodNameInput').value.trim();
         const category = document.getElementById('prodCategoryInput').value;
         const price = parseFloat(document.getElementById('prodPriceInput').value);
-        const imageFileInput = document.getElementById('prodImageFile');
+        const rawImagePath = document.getElementById('prodImagePathInput').value.trim();
+        const cleanImagePath = rawImagePath.startsWith('data:image/') ? '' : rawImagePath;
 
         if (!name || isNaN(price)) { alert("Provide a valid name and price."); return; }
 
-        const finishSave = (base64Image) => {
-            if (editId) {
-                const p = masterProducts.find(prod => prod.id == editId);
-                if (p) {
-                    p.name = name;
-                    p.category = category;
-                    p.price = price;
-                    if (base64Image) p.image = base64Image;
-                }
-            } else {
-                masterProducts.push({
-                    id: 'prod-' + Date.now(),
-                    name,
-                    category,
-                    price,
-                    inStock: true,
-                    image: base64Image || ''
-                });
+        if (editId) {
+            const p = masterProducts.find(prod => String(prod.id) === String(editId));
+            if (p) {
+                p.name = name;
+                p.category = category;
+                p.price = price;
+                p.image = cleanImagePath;
             }
-            closeProductModal();
-            saveAndSync();
-        };
-
-        if (imageFileInput.files && imageFileInput.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) { finishSave(e.target.result); };
-            reader.readAsDataURL(imageFileInput.files[0]);
         } else {
-            finishSave(null);
+            masterProducts.push({
+                id: 'prod-' + Date.now(),
+                name,
+                category,
+                price,
+                inStock: true,
+                image: cleanImagePath
+            });
         }
+
+        closeProductModal();
+        await saveAndSync();
     }
 
-    function deleteProduct(id) {
-        if (confirm("Delete product?")) {
-            masterProducts = masterProducts.filter(p => p.id !== id);
-            saveAndSync();
-        }
+    async function deleteProduct(id) {
+        if (!confirm("Delete product?")) return;
+        masterProducts = masterProducts.filter(p => String(p.id) !== String(id));
+        await saveAndSync();
     }
 
     async function pollUpdates() {
+        if (isSyncing) return;
         try {
             const res = await fetch(`${API_BASE}/api/orders`);
+            if (!res.ok) return;
             const data = await res.json();
-            const parsedOrders = data.orders || [];
-            
-            if (parsedOrders.length > lastKnownOrderCount) {
-                playAlertChime();
-                lastKnownOrderCount = parsedOrders.length;
-                orders = parsedOrders;
-                if (data.products) masterProducts = data.products;
-                if (data.cafeOpen !== undefined) {
-                    const toggle = document.getElementById('cafeToggle');
-                    if(toggle.checked !== data.cafeOpen) {
-                        toggle.checked = data.cafeOpen;
-                        document.getElementById('statusLabel').innerText = data.cafeOpen ? "Cafe Open" : "Cafe Closed";
-                    }
+            const parsedOrders = Array.isArray(data.orders) ? data.orders : [];
+            let stateChanged = false;
+
+            const prevActiveCount = orders.filter(o => o.status === 'New' || o.status === 'In Progress').length;
+            const nextActiveCount = parsedOrders.filter(o => o.status === 'New' || o.status === 'In Progress').length;
+
+            if (JSON.stringify(parsedOrders) !== JSON.stringify(orders)) {
+                if (nextActiveCount > prevActiveCount) {
+                    playAlertChime();
                 }
-                renderAll();
-            } else if (JSON.stringify(parsedOrders) !== JSON.stringify(orders)) {
                 orders = parsedOrders;
-                lastKnownOrderCount = parsedOrders.length;
-                if (data.products) masterProducts = data.products;
+                stateChanged = true;
+            }
+
+            if (Array.isArray(data.products) && data.products.length > 0) {
+                const cleanedIncoming = data.products.map(p => ({
+                    ...p,
+                    image: p.image && !String(p.image).startsWith('data:image/') ? String(p.image).trim() : ''
+                }));
+                if (JSON.stringify(cleanedIncoming) !== JSON.stringify(masterProducts)) {
+                    masterProducts = cleanedIncoming;
+                    stateChanged = true;
+                }
+            }
+
+            if (data.cafeOpen !== undefined && Boolean(data.cafeOpen) !== isCafeOpen) {
+                setCafeToggleVisual(Boolean(data.cafeOpen));
+                stateChanged = true;
+            }
+
+            if (stateChanged) {
                 renderAll();
             }
         } catch (e) {
@@ -1025,14 +1189,37 @@
     function exportOrders() {
         let csv = "Date,Time,Customer,Location,Items,Total,Payment,Status\n";
         orders.forEach(o => {
-            csv += `"${o.date || 'Today'}","${o.time}","${o.customer}","${o.location}","${o.items}",${o.total},"${o.payment}","${o.status}"\n`;
+            const safeDate = String(o.date || new Date().toLocaleDateString('en-AU')).replace(/"/g, '""');
+            const safeTime = String(o.time || '').replace(/"/g, '""');
+            const safeCustomer = String(o.customer || '').replace(/"/g, '""');
+            const safeLocation = String(o.location || '').replace(/"/g, '""');
+            const safeItems = String(o.items || '').replace(/"/g, '""');
+            const safeTotal = Number(o.total || 0).toFixed(2);
+            const safePayment = String(o.payment || '').replace(/"/g, '""');
+            const safeStatus = String(o.status || '').replace(/"/g, '""');
+
+            csv += `"${safeDate}","${safeTime}","${safeCustomer}","${safeLocation}","${safeItems}","${safeTotal}","${safePayment}","${safeStatus}"\n`;
         });
-        const blob = new Blob([csv], { type: 'text/csv' });
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.setAttribute('href', url);
         a.setAttribute('download', 'orderup_sales_export.csv');
         a.click();
+        window.URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function escapeJs(str) {
+        return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 </script>
 </body>

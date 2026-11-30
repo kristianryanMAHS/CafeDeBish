@@ -463,6 +463,12 @@
         let selectedQuickBlock = null;
         let syncTimerId = null;
 
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                fetchServerData();
+            }
+        });
+
         function scheduleNextSync() {
             if (syncTimerId) {
                 clearTimeout(syncTimerId);
@@ -483,7 +489,7 @@
         };
 
         async function fetchServerData() {
-            if (isPushing) return;
+            if (isPushing || document.hidden) return;
             try {
                 const res = await fetch(`${API_BASE}/api/orders`, { cache: 'no-store' });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);

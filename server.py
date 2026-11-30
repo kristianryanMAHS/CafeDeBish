@@ -19,7 +19,36 @@ def build_default_state():
     }
 
 
-def save_state(state):
+def _read_state_unlocked():
+    if not os.path.exists(ORDERS_FILE):
+        initial = build_default_state()
+        _write_state_unlocked(initial)
+        return initial
+
+    with open(ORDERS_FILE, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+
+    state = build_default_state()
+
+    if isinstance(raw, list):
+        state["orders"] = raw
+        return state
+
+    if isinstance(raw, dict):
+        if "cafeOpen" in raw:
+            state["cafeOpen"] = bool(raw["cafeOpen"])
+        elif "isOpen" in raw:
+            state["cafeOpen"] = bool(raw["isOpen"])
+        elif "paused" in raw:
+            state["cafeOpen"] = not bool(raw["paused"])
+        state["lastUpdated"] = raw.get("lastUpdated", state["lastUpdated"])
+        state["orders"] = raw.get("orders", []) if isinstance(raw.get("orders"), list) else []
+        state["products"] = raw.get("products", []) if isinstance(raw.get("products"), list) else []
+
+    return state
+
+
+def _write_state_unlocked(state):
     state["lastUpdated"] = datetime.now(timezone.utc).isoformat()
     tmp_file = f"{ORDERS_FILE}.tmp"
     with open(tmp_file, "w", encoding="utf-8") as f:
@@ -29,32 +58,12 @@ def save_state(state):
 
 def load_state():
     with FILE_LOCK:
-        if not os.path.exists(ORDERS_FILE):
-            initial = build_default_state()
-            save_state(initial)
-            return initial
+        return _read_state_unlocked()
 
-        with open(ORDERS_FILE, "r", encoding="utf-8") as f:
-            raw = json.load(f)
 
-        state = build_default_state()
-
-        if isinstance(raw, list):
-            state["orders"] = raw
-            return state
-
-        if isinstance(raw, dict):
-            if "cafeOpen" in raw:
-                state["cafeOpen"] = bool(raw["cafeOpen"])
-            elif "isOpen" in raw:
-                state["cafeOpen"] = bool(raw["isOpen"])
-            elif "paused" in raw:
-                state["cafeOpen"] = not bool(raw["paused"])
-            state["lastUpdated"] = raw.get("lastUpdated", state["lastUpdated"])
-            state["orders"] = raw.get("orders", []) if isinstance(raw.get("orders"), list) else []
-            state["products"] = raw.get("products", []) if isinstance(raw.get("products"), list) else []
-
-        return state
+def save_state(state):
+    with FILE_LOCK:
+        _write_state_unlocked(state)
 
 
 class ThreadingTCPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
@@ -87,6 +96,15 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json(200, load_state())
             except Exception as e:
                 self._send_json(500, {"error": str(e)})
+        elif clean_path == "/api/poll":
+            try:
+                state = load_state()
+                self._send_json(200, {
+                    "cafeOpen": bool(state.get("cafeOpen", True)),
+                    "lastUpdated": state.get("lastUpdated", ""),
+                })
+            except Exception as e:
+                self._send_json(500, {"error": str(e)})
         elif clean_path == "/health":
             self._send_json(200, {"status": "ok"})
         else:
@@ -105,20 +123,20 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
 
         if clean_path == "/api/status":
             with FILE_LOCK:
-                state = load_state()
+                state = _read_state_unlocked()
                 if "cafeOpen" in payload:
                     state["cafeOpen"] = bool(payload["cafeOpen"])
                 elif "isOpen" in payload:
                     state["cafeOpen"] = bool(payload["isOpen"])
                 else:
                     state["cafeOpen"] = not bool(state.get("cafeOpen", True))
-                save_state(state)
+                _write_state_unlocked(state)
             self._send_json(200, {"status": "success", "cafeOpen": state["cafeOpen"], "state": state})
             return
 
         if clean_path in ("/api/orders", "/api/state"):
             with FILE_LOCK:
-                current = load_state()
+                current = _read_state_unlocked()
                 is_open = bool(current.get("cafeOpen", True))
 
                 if isinstance(payload, dict):
@@ -167,7 +185,7 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                         return
                     current["orders"] = payload
 
-                save_state(current)
+                _write_state_unlocked(current)
             self._send_json(200, {"status": "success", "state": current})
             return
 

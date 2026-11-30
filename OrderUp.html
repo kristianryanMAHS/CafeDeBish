@@ -447,6 +447,13 @@
     let isCafeOpen = true;
     let isSyncing = false;
     let pollTimerId = null;
+    let lastSeenUpdated = '';
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            pollUpdates();
+        }
+    });
 
     function setConnectionStatus(connected) {
         const indicator = document.getElementById('connectionIndicator');
@@ -526,6 +533,9 @@
             if (Array.isArray(data.orders)) {
                 orders = data.orders;
             }
+            if (data.lastUpdated) {
+                lastSeenUpdated = String(data.lastUpdated);
+            }
             const openFlag = data.cafeOpen !== undefined ? data.cafeOpen : data.isOpen;
             if (openFlag !== undefined) {
                 setCafeToggleVisual(Boolean(openFlag));
@@ -554,6 +564,11 @@
                 })
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const savedData = await res.json().catch(() => ({}));
+            const nextUpdated = savedData.lastUpdated || (savedData.state && savedData.state.lastUpdated);
+            if (nextUpdated) {
+                lastSeenUpdated = String(nextUpdated);
+            }
             setConnectionStatus(true);
             renderAll();
         } catch (e) {
@@ -1155,48 +1170,34 @@
     }
 
     async function pollUpdates() {
-        if (isSyncing) return;
+        if (document.hidden || isSyncing) return;
         try {
-            const res = await fetch(`${API_BASE}/api/orders`, { cache: 'no-store' });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
+            const pollRes = await fetch(`${API_BASE}/api/poll`, { cache: 'no-store' });
+            if (!pollRes.ok) throw new Error(`HTTP ${pollRes.status}`);
+            const meta = await pollRes.json();
             setConnectionStatus(true);
 
-            const parsedOrders = Array.isArray(data.orders) ? data.orders : [];
-            let stateChanged = false;
+            const openChanged = typeof meta.cafeOpen === 'boolean' && meta.cafeOpen !== isCafeOpen;
+            const dataChanged = Boolean(meta.lastUpdated) && String(meta.lastUpdated) !== lastSeenUpdated;
+
+            if (openChanged) {
+                setCafeToggleVisual(meta.cafeOpen);
+                scheduleNextPoll();
+            }
+
+            if (!dataChanged) {
+                return;
+            }
 
             const prevActiveCount = orders.filter(o => o.status === 'New' || o.status === 'In Progress').length;
-            const nextActiveCount = parsedOrders.filter(o => o.status === 'New' || o.status === 'In Progress').length;
+            await loadFromServer();
+            const nextActiveCount = orders.filter(o => o.status === 'New' || o.status === 'In Progress').length;
 
-            if (JSON.stringify(parsedOrders) !== JSON.stringify(orders)) {
-                if (nextActiveCount > prevActiveCount) {
-                    playAlertChime();
-                }
-                orders = parsedOrders;
-                stateChanged = true;
+            if (nextActiveCount > prevActiveCount) {
+                playAlertChime();
             }
 
-            if (Array.isArray(data.products) && data.products.length > 0) {
-                const cleanedIncoming = data.products.map(p => ({
-                    ...p,
-                    image: p.image && !String(p.image).startsWith('data:image/') ? String(p.image).trim() : ''
-                }));
-                if (JSON.stringify(cleanedIncoming) !== JSON.stringify(masterProducts)) {
-                    masterProducts = cleanedIncoming;
-                    stateChanged = true;
-                }
-            }
-
-            const openFlag = data.cafeOpen !== undefined ? data.cafeOpen : data.isOpen;
-            if (openFlag !== undefined && Boolean(openFlag) !== isCafeOpen) {
-                setCafeToggleVisual(Boolean(openFlag));
-                scheduleNextPoll();
-                stateChanged = true;
-            }
-
-            if (stateChanged) {
-                renderAll();
-            }
+            renderAll();
         } catch (e) {
             console.error("Polling error:", e);
             setConnectionStatus(false);
@@ -1241,3 +1242,4 @@
 </script>
 </body>
 </html>
+```[cite: 17]

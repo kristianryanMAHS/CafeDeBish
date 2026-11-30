@@ -358,6 +358,9 @@
         </svg>`
     );
 
+    const POLL_OPEN_MS = 5000;
+    const POLL_CLOSED_MS = 30000;
+
     function playAlertChime() {
         try {
             const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -443,14 +446,41 @@
     let selectedCoffeePrice = 2.50;
     let isCafeOpen = true;
     let isSyncing = false;
+    let pollTimerId = null;
+
+    function setConnectionStatus(connected) {
+        const indicator = document.getElementById('connectionIndicator');
+        const dot = document.getElementById('connectionDot');
+        const text = document.getElementById('connectionText');
+        if (!indicator || !dot || !text) return;
+
+        if (connected) {
+            indicator.className = "flex items-center gap-1.5 bg-emerald-900/60 border border-emerald-500/50 px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-200 transition-all";
+            dot.className = isCafeOpen ? "w-2 h-2 rounded-full bg-emerald-400 animate-pulse" : "w-2 h-2 rounded-full bg-amber-400";
+            text.innerText = isCafeOpen ? "Connected" : "Standby (Closed)";
+        } else {
+            indicator.className = "flex items-center gap-1.5 bg-red-900/60 border border-red-500/50 px-2.5 py-1 rounded-full text-[11px] font-semibold text-red-200 transition-all";
+            dot.className = "w-2 h-2 rounded-full bg-red-400";
+            text.innerText = "Disconnected";
+        }
+    }
+
+    function scheduleNextPoll() {
+        if (pollTimerId) {
+            clearTimeout(pollTimerId);
+        }
+        const delay = isCafeOpen ? POLL_OPEN_MS : POLL_CLOSED_MS;
+        pollTimerId = setTimeout(async () => {
+            await pollUpdates();
+            scheduleNextPoll();
+        }, delay);
+    }
 
     window.onload = async function() {
         setCafeToggleVisual(true);
         await loadFromServer();
         renderAll();
-
-        setInterval(pollUpdates, 1000);
-        setInterval(checkHeartbeat, 2000);
+        scheduleNextPoll();
     };
 
     function setCafeToggleVisual(openState) {
@@ -478,30 +508,32 @@
     async function toggleCafeStatus() {
         const nextState = !isCafeOpen;
         setCafeToggleVisual(nextState);
+        scheduleNextPoll();
         await saveAndSync();
     }
 
     async function loadFromServer() {
         try {
-            const res = await fetch(`${API_BASE}/api/orders`);
+            const res = await fetch(`${API_BASE}/api/orders`, { cache: 'no-store' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             if (Array.isArray(data.products) && data.products.length > 0) {
                 masterProducts = data.products.map(p => ({
                     ...p,
-                    image: sanitizeImageSrc(p.image) === FALLBACK_IMG && p.image && !String(p.image).startsWith('data:image/')
-                        ? String(p.image).trim()
-                        : (p.image && !String(p.image).startsWith('data:image/') ? String(p.image).trim() : '')
+                    image: p.image && !String(p.image).startsWith('data:image/') ? String(p.image).trim() : ''
                 }));
             }
             if (Array.isArray(data.orders)) {
                 orders = data.orders;
             }
-            if (data.cafeOpen !== undefined) {
-                setCafeToggleVisual(Boolean(data.cafeOpen));
+            const openFlag = data.cafeOpen !== undefined ? data.cafeOpen : data.isOpen;
+            if (openFlag !== undefined) {
+                setCafeToggleVisual(Boolean(openFlag));
             }
+            setConnectionStatus(true);
         } catch (e) {
             console.error("Failed to load from server:", e);
+            setConnectionStatus(false);
         }
     }
 
@@ -522,34 +554,14 @@
                 })
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            setConnectionStatus(true);
             renderAll();
         } catch (e) {
             console.error("Failed to save to server:", e);
+            setConnectionStatus(false);
         } finally {
             isSyncing = false;
         }
-    }
-
-    function checkHeartbeat() {
-        const indicator = document.getElementById('connectionIndicator');
-        const dot = document.getElementById('connectionDot');
-        const text = document.getElementById('connectionText');
-
-        fetch(`${API_BASE}/api/orders`)
-            .then(res => {
-                if (res.ok) {
-                    indicator.className = "flex items-center gap-1.5 bg-emerald-900/60 border border-emerald-500/50 px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-200 transition-all";
-                    dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-                    text.innerText = "Connected";
-                } else {
-                    throw new Error();
-                }
-            })
-            .catch(() => {
-                indicator.className = "flex items-center gap-1.5 bg-red-900/60 border border-red-500/50 px-2.5 py-1 rounded-full text-[11px] font-semibold text-red-200 transition-all";
-                dot.className = "w-2 h-2 rounded-full bg-red-400";
-                text.innerText = "Disconnected";
-            });
     }
 
     function switchTab(tab) {
@@ -1145,9 +1157,11 @@
     async function pollUpdates() {
         if (isSyncing) return;
         try {
-            const res = await fetch(`${API_BASE}/api/orders`);
-            if (!res.ok) return;
+            const res = await fetch(`${API_BASE}/api/orders`, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
+            setConnectionStatus(true);
+
             const parsedOrders = Array.isArray(data.orders) ? data.orders : [];
             let stateChanged = false;
 
@@ -1173,8 +1187,10 @@
                 }
             }
 
-            if (data.cafeOpen !== undefined && Boolean(data.cafeOpen) !== isCafeOpen) {
-                setCafeToggleVisual(Boolean(data.cafeOpen));
+            const openFlag = data.cafeOpen !== undefined ? data.cafeOpen : data.isOpen;
+            if (openFlag !== undefined && Boolean(openFlag) !== isCafeOpen) {
+                setCafeToggleVisual(Boolean(openFlag));
+                scheduleNextPoll();
                 stateChanged = true;
             }
 
@@ -1183,6 +1199,7 @@
             }
         } catch (e) {
             console.error("Polling error:", e);
+            setConnectionStatus(false);
         }
     }
 

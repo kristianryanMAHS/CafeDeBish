@@ -28,7 +28,7 @@
                 <img src="POSpadLogo.png" alt="POSpad Logo" class="h-full w-full object-contain drop-shadow-sm" onerror="this.style.display='none'">
             </div>
 
-            <!-- Cafe de Bish Logo in place of Cafe de bish - iPad Register text -->
+            <!-- Cafe de Bish Logo -->
             <div class="h-12 flex items-center justify-center shrink-0">
                 <img src="CafedeBishLogo.png" alt="Cafe de Bish" class="h-full w-auto max-w-[180px] object-contain" onerror="this.style.display='none'">
             </div>
@@ -51,7 +51,7 @@
                 Orders &amp; Deliveries
             </button>
 
-            <!-- Mount Austin High School Logo without white square behind it -->
+            <!-- Mount Austin High School Logo -->
             <div class="h-11 w-11 flex items-center justify-center shrink-0" title="Mount Austin High School">
                 <img src="MAHS Logo.svg" alt="Mount Austin High School Logo" class="h-full w-full object-contain" onerror="this.style.display='none'">
             </div>
@@ -78,7 +78,7 @@
 
         <!-- Right Column: Cart & Checkout -->
         <section class="flex flex-col bg-white border border-amber-200/70 rounded-3xl overflow-hidden shadow-sm min-h-0">
-            <!-- Compact Customer & Delivery Controls (No "Current Order" Heading) -->
+            <!-- Compact Customer & Delivery Controls -->
             <div class="px-4 py-3 bg-amber-50/60 border-b border-amber-100 space-y-2 shrink-0">
                 <div class="flex items-center gap-2">
                     <input type="text" id="customerName" placeholder="Customer Name (e.g. John Doe)" class="flex-1 min-w-0 px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#ffb612] focus:outline-none shadow-sm">
@@ -99,7 +99,7 @@
                 <input type="text" id="customerLocation" oninput="updateOrderModePill()" placeholder="Specific location / notes (e.g. basketball courts)" class="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#ffb612] focus:outline-none shadow-sm">
             </div>
 
-            <!-- Cart Items List (Maximized Vertical Space) -->
+            <!-- Cart Items List -->
             <div class="flex-1 min-h-[140px] px-4 py-3 overflow-y-auto space-y-2" id="cartContainer">
                 <div class="text-center py-10 text-slate-400">
                     <p class="text-sm font-medium">Cart is empty</p>
@@ -143,7 +143,7 @@
 
     </main>
 
-    <!-- Drink / Coffee Customization Modal (Separate Small, Medium, Large) -->
+    <!-- Drink / Coffee Customization Modal -->
     <div id="coffeeModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
         <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-amber-200 space-y-4">
             <h3 class="text-base font-bold text-slate-900" id="modalCoffeeTitle">Customize Drink</h3>
@@ -158,13 +158,13 @@
                 <div>
                     <label class="block font-bold text-slate-600 uppercase mb-1">Size &amp; Price</label>
                     <div class="grid grid-cols-3 gap-2">
-                        <button type="button" onclick="selectCoffeeSize('Small', 2.50)" id="sizeSm" class="py-2 px-1.5 bg-[#ffb612] text-slate-950 rounded-xl font-bold transition">Small ($2.50)</button>
-                        <button type="button" onclick="selectCoffeeSize('Medium', 3.50)" id="sizeMed" class="py-2 px-1.5 bg-slate-100 text-slate-700 rounded-xl font-bold transition">Medium ($3.50)</button>
-                        <button type="button" onclick="selectCoffeeSize('Large', 4.50)" id="sizeLg" class="py-2 px-1.5 bg-slate-100 text-slate-700 rounded-xl font-bold transition">Large ($4.50)</button>
+                        <button type="button" onclick="selectCoffeeSize('Small', getSizePrice('Small'))" id="sizeSm" class="py-2 px-1.5 bg-[#ffb612] text-slate-950 rounded-xl font-bold transition">Small ($2.50)</button>
+                        <button type="button" onclick="selectCoffeeSize('Medium', getSizePrice('Medium'))" id="sizeMed" class="py-2 px-1.5 bg-slate-100 text-slate-700 rounded-xl font-bold transition">Medium ($3.50)</button>
+                        <button type="button" onclick="selectCoffeeSize('Large', getSizePrice('Large'))" id="sizeLg" class="py-2 px-1.5 bg-slate-100 text-slate-700 rounded-xl font-bold transition">Large ($4.50)</button>
                     </div>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-600 uppercase mb-1">Milk Choice</label>
+                    <label for="coffeeMilk" class="block font-bold text-slate-600 uppercase mb-1">Milk Choice</label>
                     <select id="coffeeMilk" class="w-full p-2.5 bg-slate-50 border border-amber-200 rounded-xl text-xs font-medium">
                         <option value="Full Cream">Full Cream</option>
                         <option value="Light Milk">Light Milk</option>
@@ -172,10 +172,11 @@
                         <option value="Oat">Oat</option>
                         <option value="Soy">Soy</option>
                         <option value="Almond">Almond</option>
+                        <option value="No Milk">No Milk</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-600 uppercase mb-1">Notes</label>
+                    <label for="coffeeNotes" class="block font-bold text-slate-600 uppercase mb-1">Notes</label>
                     <input type="text" id="coffeeNotes" placeholder="e.g. Extra hot" class="w-full p-2.5 bg-slate-50 border border-amber-200 rounded-xl text-xs">
                 </div>
             </div>
@@ -237,7 +238,7 @@
         </div>
     </div>
 
-    <!-- Quick Text Location Selector Modal (Staffrooms first -> Blocks -> All Rooms) -->
+    <!-- Quick Text Location Selector Modal -->
     <div id="quickLocationModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
         <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[84vh] flex flex-col overflow-hidden shadow-2xl border border-amber-200">
             <div class="p-5 bg-amber-50/70 border-b border-amber-200/70 flex items-center justify-between shrink-0">
@@ -259,7 +260,7 @@
         </div>
     </div>
 
-    <!-- Map View Placeholder Modal (Ready for external SVG maps) -->
+    <!-- Map View Placeholder Modal -->
     <div id="mapViewModal" class="fixed inset-0 bg-black/65 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
         <div class="bg-white rounded-3xl max-w-2xl w-full flex flex-col overflow-hidden shadow-2xl border border-amber-200">
             <div class="p-4 bg-amber-50/70 border-b border-amber-200/70 flex items-center justify-between gap-3 shrink-0">
@@ -304,6 +305,24 @@
             </svg>`
         );
 
+        const POLL_OPEN_MS = 5000;
+        const POLL_CLOSED_MS = 30000;
+
+        function sanitizeImageSrc(imgVal) {
+            const clean = String(imgVal || '').trim();
+            if (!clean || clean.startsWith('data:image/')) {
+                return FALLBACK_IMG;
+            }
+            return clean;
+        }
+
+        function cleanProductList(rawList) {
+            return rawList.map(p => ({
+                ...p,
+                image: p.image && !String(p.image).startsWith('data:image/') ? String(p.image).trim() : ''
+            }));
+        }
+
         let masterProducts = [
             { id: 'c1', name: 'Long Black Coffee', category: 'coffee', price: 2.50, inStock: true, image: '' },
             { id: 'c2', name: 'Short Black Coffee', category: 'coffee', price: 2.50, inStock: true, image: '' },
@@ -341,7 +360,6 @@
             { id: 'ds4', name: 'Thai Chicken and Pumpkin Soup', category: 'food', price: 5.00, inStock: true, image: '' }
         ];
 
-        // Staffrooms placed first for fast selection, followed by school blocks
         const LOCATION_BLOCKS = [
             {
                 key: 'staffrooms',
@@ -365,23 +383,10 @@
                 key: 'admin',
                 label: 'Admin',
                 rooms: [
-                    'TREATMENT ROOM',
-                    'CLINIC 1',
-                    'WAITING AREA',
-                    'INTERVIEW ROOM',
-                    'ADMIN OFFICE',
-                    'MEETING ROOM',
-                    'DEPUTY PRINCIPAL 01',
-                    'PRINT ROOM',
-                    'CONFERENCE ROOM',
-                    'DEPUTY PRINCIPAL 02',
-                    'DEPUTY PRINCIPAL 03',
-                    'STAFF COMMON ROOM',
-                    'TEAMROOM 1',
-                    'TEAMROOM 2',
-                    'TEAMROOM 3',
-                    'KITCHEN',
-                    'PRINCIPAL'
+                    'TREATMENT ROOM', 'CLINIC 1', 'WAITING AREA', 'INTERVIEW ROOM', 'ADMIN OFFICE',
+                    'MEETING ROOM', 'DEPUTY PRINCIPAL 01', 'PRINT ROOM', 'CONFERENCE ROOM',
+                    'DEPUTY PRINCIPAL 02', 'DEPUTY PRINCIPAL 03', 'STAFF COMMON ROOM', 'TEAMROOM 1',
+                    'TEAMROOM 2', 'TEAMROOM 3', 'KITCHEN', 'PRINCIPAL'
                 ]
             },
             {
@@ -393,13 +398,8 @@
                 key: 'wellbeing',
                 label: 'Wellbeing Hub',
                 rooms: [
-                    'WELLBEING OFFICE',
-                    'CANTEEN',
-                    'CLONTARF',
-                    'CLONTARF OFFICE',
-                    'G@TC OFFICE',
-                    'Girls at the Centre',
-                    'GA OFFICE'
+                    'WELLBEING OFFICE', 'CANTEEN', 'CLONTARF', 'CLONTARF OFFICE',
+                    'G@TC OFFICE', 'Girls at the Centre', 'GA OFFICE'
                 ]
             },
             {
@@ -461,43 +461,60 @@
         let lastProductsSignature = '';
         let cafeOpenState = true;
         let selectedQuickBlock = null;
+        let syncTimerId = null;
+
+        function scheduleNextSync() {
+            if (syncTimerId) {
+                clearTimeout(syncTimerId);
+            }
+            const delay = cafeOpenState ? POLL_OPEN_MS : POLL_CLOSED_MS;
+            syncTimerId = setTimeout(async () => {
+                await fetchServerData();
+                scheduleNextSync();
+            }, delay);
+        }
 
         window.onload = async function() {
             renderProducts(activeCategory);
             updateCafeStatusUI();
             updateOrderModePill();
             await fetchServerData();
-            setInterval(fetchServerData, 1500);
+            scheduleNextSync();
         };
 
         async function fetchServerData() {
             if (isPushing) return;
             try {
-                const res = await fetch(`${API_BASE}/api/orders`);
+                const res = await fetch(`${API_BASE}/api/orders`, { cache: 'no-store' });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
 
+                const prevOpenState = cafeOpenState;
                 if (typeof data.cafeOpen === 'boolean') {
                     cafeOpenState = data.cafeOpen;
-                    updateCafeStatusUI();
+                } else if (typeof data.isOpen === 'boolean') {
+                    cafeOpenState = data.isOpen;
                 } else if (data.cafeStatus === 'closed' || data.isCafeOpen === false) {
                     cafeOpenState = false;
-                    updateCafeStatusUI();
                 } else if (data.cafeStatus === 'open' || data.isCafeOpen === true) {
                     cafeOpenState = true;
-                    updateCafeStatusUI();
+                }
+                updateCafeStatusUI();
+                if (cafeOpenState !== prevOpenState) {
+                    scheduleNextSync();
                 }
 
-                if (data.products && data.products.length > 0) {
-                    const sig = JSON.stringify(data.products);
-                    masterProducts = data.products;
+                if (Array.isArray(data.products) && data.products.length > 0) {
+                    const cleaned = cleanProductList(data.products);
+                    const sig = JSON.stringify(cleaned);
+                    masterProducts = cleaned;
                     if (sig !== lastProductsSignature) {
                         lastProductsSignature = sig;
                         renderProducts(activeCategory);
                     }
                 }
 
-                if (data.orders) {
+                if (Array.isArray(data.orders)) {
                     orders = data.orders.map(normalizeOrder);
                     if (ordersDeliveriesModalOpen) {
                         renderOrdersDeliveriesList();
@@ -514,28 +531,32 @@
         function updateCafeStatusUI() {
             const dot = document.getElementById('cafeStatusDot');
             const text = document.getElementById('cafeStatusText');
+            const submitBtn = document.getElementById('submitOrderBtn');
             if (!dot || !text) return;
             if (cafeOpenState) {
                 dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
                 text.innerText = "Cafe Open";
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.className = "w-full py-2.5 bg-[#ffb612] hover:bg-amber-400 text-slate-950 rounded-xl text-xs font-extrabold shadow-sm transition";
+                    submitBtn.innerText = "SUBMIT ORDER TO KITCHEN";
+                }
             } else {
                 dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
                 text.innerText = "Cafe Closed";
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.className = "w-full py-2.5 bg-slate-200 text-slate-500 rounded-xl text-xs font-extrabold cursor-not-allowed transition";
+                    submitBtn.innerText = "CAFE CLOSED - ORDERS PAUSED";
+                }
             }
         }
 
         async function toggleCafeOpenStatus() {
             cafeOpenState = !cafeOpenState;
             updateCafeStatusUI();
-            try {
-                await fetch(`${API_BASE}/api/orders`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ orders: orders, products: masterProducts, cafeOpen: cafeOpenState })
-                });
-            } catch (e) {
-                console.error("Cafe status sync error:", e);
-            }
+            scheduleNextSync();
+            await pushToServer();
         }
 
         function setSyncStatus(connected) {
@@ -543,8 +564,8 @@
             const text = document.getElementById('syncText');
             if (!dot || !text) return;
             if (connected) {
-                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
-                text.innerText = "Live Sync Active";
+                dot.className = cafeOpenState ? "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" : "w-2.5 h-2.5 rounded-full bg-amber-500";
+                text.innerText = cafeOpenState ? "Live Sync Active" : "Standby (Closed)";
             } else {
                 dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
                 text.innerText = "Sync Paused";
@@ -571,13 +592,24 @@
                 const res = await fetch(`${API_BASE}/api/orders`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ orders: orders, products: masterProducts, cafeOpen: cafeOpenState })
+                    body: JSON.stringify({
+                        orders: orders,
+                        products: cleanProductList(masterProducts),
+                        cafeOpen: cafeOpenState
+                    })
                 });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    const err = new Error(errData.error || `HTTP ${res.status}`);
+                    err.status = res.status;
+                    throw err;
+                }
                 setSyncStatus(true);
+                return true;
             } catch (e) {
                 setSyncStatus(false);
                 console.error("Push error:", e);
+                throw e;
             } finally {
                 isPushing = false;
             }
@@ -623,12 +655,12 @@
                 const card = document.createElement('div');
                 card.className = 'bg-white rounded-2xl p-3 border border-amber-200/70 shadow-sm hover:shadow-md transition flex flex-col justify-between cursor-pointer group';
                 card.onclick = () => handleProductClick(prod);
-                const imgSrc = prod.image || FALLBACK_IMG;
+                const imgSrc = sanitizeImageSrc(prod.image);
 
                 card.innerHTML = `
                     <div>
                         <div class="w-full h-24 bg-amber-50 rounded-xl overflow-hidden mb-2 relative">
-                            <img src="${imgSrc}" alt="${escapeHtml(prod.name)}" class="w-full h-full object-cover group-hover:scale-105 transition">
+                            <img src="${imgSrc}" alt="${escapeHtml(prod.name)}" onerror="this.onerror=null;this.src=FALLBACK_IMG;" class="w-full h-full object-cover group-hover:scale-105 transition">
                             <span class="absolute top-2 right-2 bg-[#ffb612] text-slate-950 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">$${Number(prod.price).toFixed(2)}</span>
                         </div>
                         <h4 class="font-bold text-slate-800 text-xs line-clamp-2">${escapeHtml(prod.name)}</h4>
@@ -638,21 +670,47 @@
             });
         }
 
-        function handleProductClick(prod) {
-            const isDrink = prod.category === 'coffee'
+        function isDrinkItem(prod) {
+            const name = String(prod.name || '').toLowerCase();
+            return prod.category === 'coffee'
                 || prod.category === 'drinks'
-                || prod.name.toLowerCase().includes('coffee')
-                || prod.name.toLowerCase().includes('latte')
-                || prod.name.toLowerCase().includes('cappuccino')
-                || prod.name.toLowerCase().includes('flat white')
-                || prod.name.toLowerCase().includes('milkshake')
-                || prod.name.toLowerCase().includes('lemonade')
-                || prod.name.toLowerCase().includes('sunrise');
-            if (isDrink) {
+                || name.includes('coffee')
+                || name.includes('latte')
+                || name.includes('cappuccino')
+                || name.includes('flat white')
+                || name.includes('milkshake')
+                || name.includes('lemonade')
+                || name.includes('sunrise');
+        }
+
+        function getSizePrice(size) {
+            const baseItemPrice = Number(currentCoffeeItem && currentCoffeeItem.price) || 2.50;
+            const isCoffeeItem = currentCoffeeItem && currentCoffeeItem.category === 'coffee';
+
+            if (!isCoffeeItem) {
+                if (size === 'Small') return baseItemPrice;
+                if (size === 'Medium') return baseItemPrice + 1.00;
+                if (size === 'Large') return baseItemPrice + 2.00;
+            }
+
+            if (size === 'Small') return 2.50;
+            if (size === 'Medium') return 3.50;
+            return 4.50;
+        }
+
+        function updateSizeButtonLabels() {
+            document.getElementById('sizeSm').innerText = `Small ($${getSizePrice('Small').toFixed(2)})`;
+            document.getElementById('sizeMed').innerText = `Medium ($${getSizePrice('Medium').toFixed(2)})`;
+            document.getElementById('sizeLg').innerText = `Large ($${getSizePrice('Large').toFixed(2)})`;
+        }
+
+        function handleProductClick(prod) {
+            if (isDrinkItem(prod)) {
                 currentCoffeeItem = prod;
                 selectedShotType = 'Short';
                 selectedCoffeeSizeName = 'Small';
-                selectedCoffeePrice = Number(prod.price) || 2.50;
+                updateSizeButtonLabels();
+                selectedCoffeePrice = getSizePrice('Small');
                 selectShotType('Short');
                 selectCoffeeSize('Small', selectedCoffeePrice);
                 document.getElementById('coffeeMilk').value = 'Full Cream';
@@ -677,7 +735,7 @@
 
         function selectCoffeeSize(size, price) {
             selectedCoffeeSizeName = size;
-            selectedCoffeePrice = price;
+            selectedCoffeePrice = Number(price);
             document.getElementById('sizeSm').className = size === 'Small'
                 ? 'py-2 px-1.5 bg-[#ffb612] text-slate-950 rounded-xl font-bold transition'
                 : 'py-2 px-1.5 bg-slate-100 text-slate-700 rounded-xl font-bold transition';
@@ -698,11 +756,12 @@
             if (!currentCoffeeItem) return;
             const milk = document.getElementById('coffeeMilk').value;
             const notes = document.getElementById('coffeeNotes').value.trim();
+            const milkLabel = milk === 'No Milk' ? 'No Milk' : `${milk} Milk`;
             cart.push({
                 id: currentCoffeeItem.id + '-' + Date.now(),
                 name: currentCoffeeItem.name,
                 price: selectedCoffeePrice,
-                details: `${selectedShotType} Shot, ${selectedCoffeeSizeName}, ${milk} Milk`,
+                details: `${selectedShotType} Shot, ${selectedCoffeeSizeName}, ${milkLabel}`,
                 notes: notes
             });
             closeCoffeeModal();
@@ -774,16 +833,20 @@
         }
 
         async function submitOrder() {
-            const name = document.getElementById('customerName').value.trim() || 'Student Customer';
-            const rawLoc = document.getElementById('customerLocation').value.trim();
-            const location = rawLoc || 'Pickup / Counter';
-            const orderType = rawLoc ? 'Delivery' : 'Pickup';
-
+            if (!cafeOpenState) {
+                alert("Cafe is currently closed. Toggle Cafe Open to submit orders.");
+                return;
+            }
             if (cart.length === 0) {
                 alert("Cart is empty.");
                 return;
             }
 
+            const previousOrders = orders.slice();
+            const name = document.getElementById('customerName').value.trim() || 'Student Customer';
+            const rawLoc = document.getElementById('customerLocation').value.trim();
+            const location = rawLoc || 'Pickup / Counter';
+            const orderType = rawLoc ? 'Delivery' : 'Pickup';
             const total = cart.reduce((sum, item) => sum + item.price, 0);
             const paymentStr = paymentMethod === 'cash' ? 'Paid (Cash)' : paymentMethod === 'eftpos' ? 'Paid (EFTPOS)' : 'Unpaid (Pay Later)';
 
@@ -802,15 +865,27 @@
             });
 
             orders.unshift(newOrder);
-            cart = [];
-            document.getElementById('customerName').value = '';
-            document.getElementById('customerLocation').value = '';
-            document.getElementById('cashGiven').value = '';
-            updateCartUI();
-            updateOrderModePill();
-            await pushToServer();
-            if (ordersDeliveriesModalOpen) renderOrdersDeliveriesList();
-            alert("Order sent successfully to OrderUp kitchen!");
+            try {
+                await pushToServer();
+                cart = [];
+                document.getElementById('customerName').value = '';
+                document.getElementById('customerLocation').value = '';
+                document.getElementById('cashGiven').value = '';
+                updateCartUI();
+                updateOrderModePill();
+                if (ordersDeliveriesModalOpen) renderOrdersDeliveriesList();
+                alert("Order sent successfully to OrderUp kitchen!");
+            } catch (e) {
+                orders = previousOrders;
+                if (e.status === 409) {
+                    cafeOpenState = false;
+                    updateCafeStatusUI();
+                    scheduleNextSync();
+                    alert("Cafe is currently closed. Order was not sent.");
+                } else {
+                    alert("Failed to send order. Please check connection and try again.");
+                }
+            }
         }
 
         // --- Orders & Deliveries Modal + Edit / Cancel ---
@@ -938,7 +1013,7 @@
             await pushToServer();
         }
 
-        // --- Left Button: Quick Location Text Menu (Staffrooms first -> Blocks -> Rooms) ---
+        // --- Left Button: Quick Location Text Menu ---
         function openQuickLocationModal() {
             selectedQuickBlock = null;
             renderQuickLocationMenu();

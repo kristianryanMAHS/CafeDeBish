@@ -2,6 +2,7 @@
   "name": "POSpad - Cafe de bish Register",
   "short_name": "POSpad",
   "start_url": "/POSpad.html",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#fdfbf7",
   "theme_color": "#ffb612",
@@ -9,6 +10,11 @@
     {
       "src": "crest-icon.png",
       "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "POSpadLogo.png",
+      "sizes": "512x512",
       "type": "image/png"
     }
   ]

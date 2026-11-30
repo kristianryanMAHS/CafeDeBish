@@ -1,111 +1,181 @@
 import http.server
 import json
 import os
-import urllib.parse
+import socketserver
 import threading
-import time
-import urllib.request
+from datetime import datetime, timezone
 
-# Bind to Render's dynamic port, defaulting to 8000 for local testing
 PORT = int(os.environ.get("PORT", 8000))
-DATA_FILE = "orders.json"
+ORDERS_FILE = os.environ.get("ORDERS_FILE", "orders.json")
+FILE_LOCK = threading.Lock()
 
-# Ensure orders.json exists on startup
-if not os.path.exists(DATA_FILE):
-    with open(DATA_FILE, "w") as f:
-        json.dump({"orders": [], "products": []}, f)
+
+def build_default_state():
+    return {
+        "cafeOpen": True,
+        "lastUpdated": datetime.now(timezone.utc).isoformat(),
+        "orders": [],
+        "products": [],
+    }
+
+
+def save_state(state):
+    state["lastUpdated"] = datetime.now(timezone.utc).isoformat()
+    tmp_file = f"{ORDERS_FILE}.tmp"
+    with open(tmp_file, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=4)
+    os.replace(tmp_file, ORDERS_FILE)
+
+
+def load_state():
+    with FILE_LOCK:
+        if not os.path.exists(ORDERS_FILE):
+            initial = build_default_state()
+            save_state(initial)
+            return initial
+
+        with open(ORDERS_FILE, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+
+        state = build_default_state()
+
+        if isinstance(raw, list):
+            state["orders"] = raw
+            return state
+
+        if isinstance(raw, dict):
+            if "cafeOpen" in raw:
+                state["cafeOpen"] = bool(raw["cafeOpen"])
+            elif "isOpen" in raw:
+                state["cafeOpen"] = bool(raw["isOpen"])
+            elif "paused" in raw:
+                state["cafeOpen"] = not bool(raw["paused"])
+            state["lastUpdated"] = raw.get("lastUpdated", state["lastUpdated"])
+            state["orders"] = raw.get("orders", []) if isinstance(raw.get("orders"), list) else []
+            state["products"] = raw.get("products", []) if isinstance(raw.get("products"), list) else []
+
+        return state
+
+
+class ThreadingTCPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+
 
 class CafeHandler(http.server.SimpleHTTPRequestHandler):
-    def do_GET(self):
-        parsed_path = urllib.parse.urlparse(self.path)
-        
-        # API endpoint to fetch orders and products
-        if parsed_path.path == "/api/orders":
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.end_headers()
-            
-            if os.path.exists(DATA_FILE):
-                with open(DATA_FILE, "r") as f:
-                    data = f.read()
-            else:
-                data = json.dumps({"orders": [], "products": []})
-            self.wfile.write(data.encode("utf-8"))
-            return
-            
-        # Default root URL loads OrderUp.html automatically
-        elif parsed_path.path == "/" or parsed_path.path == "":
-            self.path = "/OrderUp.html"
-            return super().do_GET()
-            
-        # Explicit route for POSpad to prevent mobile timeout/routing issues
-        elif parsed_path.path.lower() == "/pospad.html":
-            self.path = "/POSpad.html"
-            return super().do_GET()
-            
-        # Serve static HTML/JS/CSS files normally
-        else:
-            return super().do_GET()
-
-    def do_POST(self):
-        parsed_path = urllib.parse.urlparse(self.path)
-        
-        if parsed_path.path == "/api/orders":
-            content_length = int(self.headers.get("Content-Length", 0))
-            post_data = self.rfile.read(content_length)
-            
-            try:
-                payload = json.loads(post_data.decode("utf-8"))
-                with open(DATA_FILE, "w") as f:
-                    json.dump(payload, f, indent=4)
-                
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Access-Control-Allow-Origin", "*")
-                self.end_headers()
-                self.wfile.write(json.dumps({"status": "success"}).encode("utf-8"))
-            except Exception as e:
-                self.send_response(500)
-                self.send_header("Content-Type", "application/json")
-                self.end_headers()
-                self.wfile.write(json.dumps({"status": "error", "message": str(e)}).encode("utf-8"))
-        else:
-            self.send_response(404)
-            self.end_headers()
+    def _send_json(self, status_code, payload):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_OPTIONS(self):
-        self.send_response(200)
+        self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
 
-# Keep-Alive Background Pinger to prevent Render free-tier spin down
-def self_ping():
-    # Wait 30 seconds for the server to fully boot up initially
-    time.sleep(30)
-    while True:
+    def do_GET(self):
+        clean_path = self.path.split("?", 1)[0]
+        if clean_path in ("/api/orders", "/api/state"):
+            try:
+                self._send_json(200, load_state())
+            except Exception as e:
+                self._send_json(500, {"error": str(e)})
+        elif clean_path == "/health":
+            self._send_json(200, {"status": "ok"})
+        else:
+            super().do_GET()
+
+    def do_POST(self):
+        clean_path = self.path.split("?", 1)[0]
+        content_length = int(self.headers.get("Content-Length", 0))
+        raw_body = self.rfile.read(content_length)
+
         try:
-            # Determine target URL (uses Render environment URL if available, otherwise local loopback)
-            render_url = os.environ.get("RENDER_EXTERNAL_URL")
-            target = f"{render_url}/api/orders" if render_url else f"http://localhost:{PORT}/api/orders"
-            
-            req = urllib.request.Request(target, headers={'User-Agent': 'KeepAlivePinger'})
-            with urllib.request.urlopen(req, timeout=10) as response:
-                print(f"[KeepAlive] Self-ping successful: {response.status}")
+            payload = json.loads(raw_body.decode("utf-8")) if raw_body else {}
         except Exception as e:
-            print(f"[KeepAlive] Ping exception: {e}")
-        
-        # Sleep for 10 minutes (600 seconds) before the next ping
-        time.sleep(600)
+            self._send_json(400, {"error": f"Invalid JSON: {e}"})
+            return
+
+        if clean_path == "/api/status":
+            with FILE_LOCK:
+                state = load_state()
+                if "cafeOpen" in payload:
+                    state["cafeOpen"] = bool(payload["cafeOpen"])
+                elif "isOpen" in payload:
+                    state["cafeOpen"] = bool(payload["isOpen"])
+                else:
+                    state["cafeOpen"] = not bool(state.get("cafeOpen", True))
+                save_state(state)
+            self._send_json(200, {"status": "success", "cafeOpen": state["cafeOpen"], "state": state})
+            return
+
+        if clean_path in ("/api/orders", "/api/state"):
+            with FILE_LOCK:
+                current = load_state()
+                is_open = bool(current.get("cafeOpen", True))
+
+                if isinstance(payload, dict):
+                    if "cafeOpen" in payload:
+                        current["cafeOpen"] = bool(payload["cafeOpen"])
+                        is_open = current["cafeOpen"]
+                    elif "isOpen" in payload:
+                        current["cafeOpen"] = bool(payload["isOpen"])
+                        is_open = current["cafeOpen"]
+
+                    if "newOrder" in payload and isinstance(payload["newOrder"], dict):
+                        if not is_open:
+                            self._send_json(409, {
+                                "status": "closed",
+                                "error": "Cafe is currently closed. Open the cafe to accept new orders."
+                            })
+                            return
+                        current["orders"].append(payload["newOrder"])
+
+                    if "orders" in payload and isinstance(payload["orders"], list):
+                        incoming_orders = payload["orders"]
+                        existing_ids = {
+                            o.get("id") for o in current.get("orders", []) if isinstance(o, dict)
+                        }
+                        has_new_order = any(
+                            isinstance(o, dict) and o.get("id") not in existing_ids
+                            for o in incoming_orders
+                        )
+                        if not is_open and has_new_order:
+                            self._send_json(409, {
+                                "status": "closed",
+                                "error": "Cafe is currently closed. New orders cannot be placed while closed."
+                            })
+                            return
+                        current["orders"] = incoming_orders
+
+                    if "products" in payload and isinstance(payload["products"], list):
+                        current["products"] = payload["products"]
+
+                elif isinstance(payload, list):
+                    if not is_open:
+                        self._send_json(409, {
+                            "status": "closed",
+                            "error": "Cafe is currently closed. New orders cannot be placed while closed."
+                        })
+                        return
+                    current["orders"] = payload
+
+                save_state(current)
+            self._send_json(200, {"status": "success", "state": current})
+            return
+
+        self._send_json(404, {"error": "Endpoint not found"})
+
 
 if __name__ == "__main__":
-    # Start the keep-alive background daemon thread
-    ping_thread = threading.Thread(target=self_ping, daemon=True)
-    ping_thread.start()
-
-    server_address = ("", PORT)
-    httpd = http.server.HTTPServer(server_address, CafeHandler)
-    print(f"Starting Cafe de Bish Server on port {PORT}...")
-    httpd.serve_forever()
+    load_state()
+    print(f"Starting Cafe de Bish Server on 0.0.0.0:{PORT}...")
+    with ThreadingTCPServer(("0.0.0.0", PORT), CafeHandler) as httpd:
+        httpd.serve_forever()

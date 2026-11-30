@@ -2,6 +2,7 @@
   "name": "OrderUp - Cafe de bish Command Center",
   "short_name": "OrderUp",
   "start_url": "/OrderUp.html",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#005b45",

@@ -107,6 +107,9 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json(500, {"error": str(e)})
         elif clean_path == "/health":
             self._send_json(200, {"status": "ok"})
+        elif clean_path == "/":
+            self.path = "/POSpad.html"
+            super().do_GET()
         else:
             super().do_GET()
 

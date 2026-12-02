@@ -25,8 +25,12 @@ def _read_state_unlocked():
         _write_state_unlocked(initial)
         return initial
 
-    with open(ORDERS_FILE, "r", encoding="utf-8") as f:
-        raw = json.load(f)
+    try:
+        with open(ORDERS_FILE, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+    except json.JSONDecodeError as e:
+        print(f"Warning: {ORDERS_FILE} had invalid JSON ({e}). Using fallback state.")
+        return build_default_state()
 
     state = build_default_state()
 

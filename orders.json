@@ -22,7 +22,7 @@
             "price": 2.5,
             "isCoffee": true,
             "inStock": true,
-            "image": ""
+            "image": "images/blackcoffee.jpg"
         },
         {
             "id": "c2",
@@ -31,7 +31,7 @@
             "price": 2.5,
             "isCoffee": true,
             "inStock": true,
-            "image": ""
+            "image": "images/blackcoffee.jpg"
         },
         {
             "id": "c3",
@@ -40,7 +40,7 @@
             "price": 2.5,
             "isCoffee": true,
             "inStock": true,
-            "image": ""
+            "image": "images/flatwhite.jpg"
         },
         {
             "id": "c4",
@@ -49,7 +49,7 @@
             "price": 2.5,
             "isCoffee": true,
             "inStock": true,
-            "image": ""
+            "image": "images/macchiato.jpg"
         },
         {
             "id": "c5",
@@ -58,7 +58,7 @@
             "price": 2.5,
             "isCoffee": true,
             "inStock": true,
-            "image": ""
+            "image": "images/macchiato.jpg"
         },
         {
             "id": "c6",
@@ -67,7 +67,7 @@
             "price": 2.5,
             "isCoffee": true,
             "inStock": true,
-            "image": ""
+            "image": "images/latte.jpg"
         },
         {
             "id": "c7",
@@ -76,7 +76,7 @@
             "price": 2.5,
             "isCoffee": true,
             "inStock": true,
-            "image": ""
+            "image": "images/cappuccino.jpg"
         },
         {
             "id": "c8",
@@ -85,7 +85,7 @@
             "price": 2.5,
             "isCoffee": true,
             "inStock": true,
-            "image": ""
+            "image": "images/mocha.jpg"
         },
         {
             "id": "c9",
@@ -94,7 +94,7 @@
             "price": 2.5,
             "isCoffee": true,
             "inStock": true,
-            "image": ""
+            "image": "images/icedcoffee.jpg"
         },
         {
             "id": "c10",
@@ -103,7 +103,7 @@
             "price": 2.5,
             "isCoffee": true,
             "inStock": true,
-            "image": ""
+            "image": "images/affogato.jpg"
         },
         {
             "id": "c11",
@@ -112,7 +112,7 @@
             "price": 2.5,
             "isCoffee": true,
             "inStock": true,
-            "image": ""
+            "image": "images/piccolo.jpg"
         },
         {
             "id": "t1",
@@ -121,7 +121,7 @@
             "price": 3,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/carmslice.jpg"
         },
         {
             "id": "t2",
@@ -130,7 +130,7 @@
             "price": 3,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/lemonslice.jpg"
         },
         {
             "id": "t3",
@@ -139,7 +139,7 @@
             "price": 3,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/hedgehog.jpg"
         },
         {
             "id": "t4",
@@ -148,7 +148,7 @@
             "price": 3,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/meltingmoment.jpg"
         },
         {
             "id": "t5",
@@ -157,7 +157,7 @@
             "price": 4,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/yogurtpot.jpg"
         },
         {
             "id": "d1",
@@ -166,7 +166,7 @@
             "price": 2.5,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/hudson.jpg"
         },
         {
             "id": "d2",
@@ -175,7 +175,7 @@
             "price": 2.5,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/orangesunrise.jpg"
         },
         {
             "id": "m1",
@@ -184,7 +184,7 @@
             "price": 3.5,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/chocmilk.jpg"
         },
         {
             "id": "m2",
@@ -193,7 +193,7 @@
             "price": 3.5,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/caramelmilk.jpg"
         },
         {
             "id": "m3",
@@ -202,7 +202,7 @@
             "price": 3.5,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/strawmilk.jpg"
         },
         {
             "id": "s1",
@@ -211,7 +211,7 @@
             "price": 7,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/bahnmichick.jpg"
         },
         {
             "id": "s2",
@@ -220,7 +220,7 @@
             "price": 7,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/bahnmipork.jpg"
         },
         {
             "id": "s3",
@@ -229,7 +229,7 @@
             "price": 7,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/reuben.jpg"
         },
         {
             "id": "s4",
@@ -238,7 +238,7 @@
             "price": 7,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/cuban.jpg"
         },
         {
             "id": "s5",
@@ -247,7 +247,7 @@
             "price": 7,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/bellinghamclubsandwich.jpg"
         },
         {
             "id": "s6",
@@ -256,7 +256,7 @@
             "price": 7,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/mbappecroquemonsieur.jpg"
         },
         {
             "id": "s7",
@@ -265,7 +265,7 @@
             "price": 7,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/eggsand.jpg"
         },
         {
             "id": "w1",
@@ -274,7 +274,7 @@
             "price": 7,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/chickcaesarwrap.jpg"
         },
         {
             "id": "w2",
@@ -283,7 +283,7 @@
             "price": 7,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/chicktandooriwrap.jpg"
         },
         {
             "id": "ds1",
@@ -292,7 +292,7 @@
             "price": 7,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/butterchicken.jpg"
         },
         {
             "id": "ds2",
@@ -301,7 +301,7 @@
             "price": 7,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/chickenbiryani.jpg"
         },
         {
             "id": "ds3",
@@ -310,7 +310,7 @@
             "price": 5,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/pumpkinsoup.jpg"
         },
         {
             "id": "ds4",
@@ -319,7 +319,10 @@
             "price": 5,
             "isCoffee": false,
             "inStock": true,
-            "image": ""
+            "image": "images/thaipumpsoup.jpg"
         }
     ]
 }
+```[cite: 10]
+
+Would you like to paste your server file so we can review it before deploying, or push `orders.json`, `OrderUp.html`, and `POSpad.html` to test first?

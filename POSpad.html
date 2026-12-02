@@ -35,11 +35,11 @@
         </div>
 
         <div class="flex items-center gap-2.5">
-            <!-- Cafe Open / Closed Status (Synced with OrderUp state) -->
-            <button type="button" id="cafeStatusBadge" onclick="toggleCafeOpenStatus()" title="Click to toggle Cafe Open / Closed (synced with OrderUp)" class="flex items-center gap-2 bg-white/90 hover:bg-white border border-amber-300 px-3 py-1.5 rounded-xl text-xs font-extrabold text-slate-900 shadow-sm transition cursor-pointer">
+            <!-- Read-Only Cafe Open / Closed Status (Controlled via OrderUp) -->
+            <div id="cafeStatusBadge" title="Cafe open/closed status is controlled from OrderUp" class="flex items-center gap-2 bg-white/90 border border-amber-300 px-3 py-1.5 rounded-xl text-xs font-extrabold text-slate-900 shadow-sm select-none">
                 <span id="cafeStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                 <span id="cafeStatusText">Cafe Open</span>
-            </button>
+            </div>
 
             <!-- Connection / Polling Sync Status -->
             <div id="connectionIndicator" class="flex items-center gap-2 bg-white/85 border border-amber-300 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-800 shadow-sm">
@@ -120,18 +120,18 @@
                     <button type="button" onclick="setPayment('later')" id="payLater" class="py-1.5 px-2 bg-white hover:bg-amber-50 text-slate-700 border border-amber-200 rounded-xl text-xs font-bold transition">Pay Later</button>
                 </div>
 
-                <!-- Cash Given & Change Due on a Single Row -->
-                <div id="cashBox" class="bg-amber-100/60 px-3 py-2 rounded-xl border border-amber-200 flex items-center justify-between gap-3 text-xs">
-                    <div class="flex items-center gap-1.5 font-bold text-amber-950 shrink-0">
-                        <label for="cashGiven">Cash Given:</label>
-                        <div class="relative flex items-center">
-                            <span class="text-slate-500 font-bold mr-1">$</span>
-                            <input type="number" step="0.05" min="0" id="cashGiven" oninput="calculateChange()" class="w-20 px-2 py-1 text-right bg-white border border-amber-300 rounded-lg text-xs font-bold text-slate-800 focus:outline-none" placeholder="0.00">
+                <!-- Cash Given & Change Due Grid (Prevents Right-Edge Overflow) -->
+                <div id="cashBox" class="bg-amber-100/60 px-3 py-2 rounded-xl border border-amber-200 grid grid-cols-2 items-center gap-2 text-xs">
+                    <div class="flex items-center gap-1 font-bold text-amber-950 min-w-0">
+                        <label for="cashGiven" class="shrink-0">Cash:</label>
+                        <div class="relative flex items-center min-w-0 flex-1">
+                            <span class="text-slate-500 font-bold mr-0.5 shrink-0">$</span>
+                            <input type="number" step="0.05" min="0" id="cashGiven" oninput="calculateChange()" class="w-full min-w-0 px-1.5 py-1 text-right bg-white border border-amber-300 rounded-lg text-xs font-bold text-slate-800 focus:outline-none" placeholder="0.00">
                         </div>
                     </div>
-                    <div class="flex items-center gap-1.5 font-bold text-slate-700 shrink-0">
-                        <span>Change Due:</span>
-                        <span id="changeDue" class="text-emerald-600 text-xs font-black">$0.00</span>
+                    <div class="flex items-center justify-end gap-1 font-bold text-slate-700 min-w-0">
+                        <span class="shrink-0">Change:</span>
+                        <span id="changeDue" class="text-emerald-600 text-xs font-black truncate">$0.00</span>
                     </div>
                 </div>
 
@@ -305,8 +305,8 @@
             </svg>`
         );
 
-        const POLL_OPEN_MS = 5000;
-        const POLL_CLOSED_MS = 30000;
+        const POLL_OPEN_MS = 2500;
+        const POLL_CLOSED_MS = 10000;
 
         function sanitizeImageSrc(imgVal) {
             const clean = String(imgVal || '').trim();
@@ -319,6 +319,7 @@
         function cleanProductList(rawList) {
             return rawList.map(p => ({
                 ...p,
+                inStock: p.inStock !== false,
                 image: p.image && !String(p.image).startsWith('data:image/') ? String(p.image).trim() : ''
             }));
         }
@@ -459,13 +460,14 @@
         let isPushing = false;
         let ordersDeliveriesModalOpen = false;
         let lastProductsSignature = '';
+        let lastSeenUpdated = '';
         let cafeOpenState = true;
         let selectedQuickBlock = null;
         let syncTimerId = null;
 
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) {
-                fetchServerData();
+                fetchServerData({ forceFull: true });
             }
         });
 
@@ -484,16 +486,40 @@
             renderProducts(activeCategory);
             updateCafeStatusUI();
             updateOrderModePill();
-            await fetchServerData();
+            await fetchServerData({ forceFull: true });
             scheduleNextSync();
         };
 
-        async function fetchServerData() {
+        async function fetchServerData(options = {}) {
+            const forceFull = Boolean(options.forceFull);
             if (isPushing || document.hidden) return;
             try {
+                if (!forceFull) {
+                    const pollRes = await fetch(`${API_BASE}/api/poll`, { cache: 'no-store' });
+                    if (pollRes.ok) {
+                        const meta = await pollRes.json();
+                        setSyncStatus(true);
+                        const prevOpenState = cafeOpenState;
+                        if (typeof meta.cafeOpen === 'boolean') {
+                            cafeOpenState = meta.cafeOpen;
+                        }
+                        updateCafeStatusUI();
+                        if (cafeOpenState !== prevOpenState) {
+                            scheduleNextSync();
+                        }
+                        if (meta.lastUpdated && String(meta.lastUpdated) === lastSeenUpdated && lastProductsSignature) {
+                            return;
+                        }
+                    }
+                }
+
                 const res = await fetch(`${API_BASE}/api/orders`, { cache: 'no-store' });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
+
+                if (data.lastUpdated) {
+                    lastSeenUpdated = String(data.lastUpdated);
+                }
 
                 const prevOpenState = cafeOpenState;
                 if (typeof data.cafeOpen === 'boolean') {
@@ -558,13 +584,6 @@
             }
         }
 
-        async function toggleCafeOpenStatus() {
-            cafeOpenState = !cafeOpenState;
-            updateCafeStatusUI();
-            scheduleNextSync();
-            await pushToServer();
-        }
-
         function setSyncStatus(connected) {
             const dot = document.getElementById('syncDot');
             const text = document.getElementById('syncText');
@@ -609,6 +628,11 @@
                     const err = new Error(errData.error || `HTTP ${res.status}`);
                     err.status = res.status;
                     throw err;
+                }
+                const savedData = await res.json().catch(() => ({}));
+                const nextUpdated = savedData.lastUpdated || (savedData.state && savedData.state.lastUpdated);
+                if (nextUpdated) {
+                    lastSeenUpdated = String(nextUpdated);
                 }
                 setSyncStatus(true);
                 return true;
@@ -831,16 +855,16 @@
             const changeEl = document.getElementById('changeDue');
             if (change >= 0) {
                 changeEl.innerText = `$${change.toFixed(2)}`;
-                changeEl.className = 'text-emerald-600 text-xs font-black';
+                changeEl.className = 'text-emerald-600 text-xs font-black truncate';
             } else {
                 changeEl.innerText = `Short $${Math.abs(change).toFixed(2)}`;
-                changeEl.className = 'text-red-500 text-xs font-black';
+                changeEl.className = 'text-red-500 text-xs font-black truncate';
             }
         }
 
         async function submitOrder() {
             if (!cafeOpenState) {
-                alert("Cafe is currently closed. Toggle Cafe Open to submit orders.");
+                alert("Cafe is currently closed. Orders can only be submitted when the cafe is open.");
                 return;
             }
             if (cart.length === 0) {

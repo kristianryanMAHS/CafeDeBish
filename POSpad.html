@@ -23,8 +23,8 @@
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
         }
         .tab-active {
-            background-color: #ffb612;
-            color: #022c22;
+            background-color: #005b45;
+            color: #ffffff;
             font-weight: 800;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         }
@@ -32,8 +32,8 @@
 </head>
 <body class="h-screen w-full flex flex-col overflow-hidden bg-[#fdfbf7] text-slate-800 select-none">
 
-    <!-- Top Header Bar matching OrderUp MAHS Deep Green Theme -->
-    <header class="h-16 bg-[#ffb612] text-white px-5 flex items-center justify-between shrink-0 shadow-md z-20">
+    <!-- Top Header Bar with POSpad Gold/Amber Theme -->
+    <header class="h-16 bg-[#ffb612] text-slate-950 px-5 flex items-center justify-between shrink-0 shadow-md z-20">
         <div class="flex items-center gap-3">
             <div class="h-11 w-11 flex items-center justify-center shrink-0">
                 <img src="POSpadLogo.png" alt="POSpad Logo" class="h-full w-full object-contain drop-shadow-sm" onerror="this.style.display='none'">
@@ -44,25 +44,25 @@
         </div>
 
         <!-- View Switcher: Register vs Active Orders Tracker -->
-        <nav class="flex items-center gap-2 bg-[#004635] p-1.5 rounded-2xl border border-emerald-700/60">
+        <nav class="flex items-center gap-2 bg-amber-500/40 p-1.5 rounded-2xl border border-amber-700/20">
             <button onclick="switchPosView('register')" id="pos-tab-register" class="tab-active px-4 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">
                 Point of Sale
             </button>
-            <button onclick="switchPosView('tracker')" id="pos-tab-tracker" class="text-emerald-100 hover:text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
+            <button onclick="switchPosView('tracker')" id="pos-tab-tracker" class="text-slate-900 hover:bg-amber-400/60 px-4 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
                 Live Orders
-                <span id="posLiveBadge" class="bg-emerald-900 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+                <span id="posLiveBadge" class="bg-[#005b45] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
             </button>
         </nav>
 
         <div class="flex items-center gap-2.5">
             <!-- Cafe Open / Closed Status Badge (synced from OrderUp) -->
-            <div id="cafeStatusPill" class="flex items-center gap-2 bg-emerald-600/90 border border-emerald-300/60 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm shrink-0">
+            <div id="cafeStatusPill" class="flex items-center gap-2 bg-emerald-700 text-white border border-emerald-400/60 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm shrink-0">
                 <span id="cafeStatusDot" class="w-2.5 h-2.5 rounded-full bg-white"></span>
                 <span id="cafeStatusText">Cafe Open</span>
             </div>
 
             <!-- Live Sync Status -->
-            <div class="flex items-center gap-2 bg-[#004635] px-3 py-1.5 rounded-xl border border-emerald-700 text-xs font-medium shrink-0">
+            <div class="flex items-center gap-2 bg-[#005b45] text-white px-3 py-1.5 rounded-xl border border-emerald-800 text-xs font-medium shrink-0">
                 <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span id="syncText" class="hidden sm:inline">Synced</span>
             </div>
@@ -112,36 +112,36 @@
                         <button type="button" onclick="clearCart()" class="text-xs font-bold text-rose-600 hover:underline">Clear</button>
                     </div>
 
-                    <!-- Customer & Pickup/Delivery Controls -->
+                    <!-- Customer & Delivery / Pickup Controls -->
                     <div class="space-y-2 mb-3 shrink-0">
                         <input type="text" id="posCustomerName" placeholder="Customer Name (e.g. Mr Smith)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#005b45]">
 
-                        <!-- Order Type Visible Buttons -->
+                        <!-- Top Row: Locations (Primary) & Map View (Coming Soon) -->
                         <div class="grid grid-cols-2 gap-2">
-                            <button type="button" id="btnTypePickup" onclick="setOrderType('Pickup')" class="py-2 px-3 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow-sm transition">
-                                Counter Pickup
+                            <button type="button" id="btnTypeLocations" onclick="openLocationModal()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                                <span>Locations</span>
                             </button>
-                            <button type="button" id="btnTypeDelivery" onclick="setOrderType('Delivery')" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition">
-                                Room Delivery
+                            <button type="button" id="btnMapView" onclick="openMapComingSoon()" class="py-2.5 px-3 bg-slate-100 hover:bg-amber-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                                <span>Map View</span>
                             </button>
                         </div>
 
-                        <!-- Delivery Room / Block Selector (visible only when Room Delivery is chosen) -->
-                        <div id="deliveryLocationBox" class="hidden grid grid-cols-3 gap-2">
-                            <select id="posBlockSelect" onchange="syncLocationField()" class="col-span-1 p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700">
-                                <option value="">Block...</option>
-                                <option value="A Block">A Block</option>
-                                <option value="B Block">B Block</option>
-                                <option value="C Block">C Block</option>
-                                <option value="D Block">D Block</option>
-                                <option value="E Block">E Block</option>
-                                <option value="F Block">F Block</option>
-                                <option value="G Block">G Block</option>
-                                <option value="Front Office">Front Office</option>
-                                <option value="Staffroom">Staffroom</option>
-                                <option value="Library">Library</option>
-                            </select>
-                            <input type="text" id="posRoomInput" placeholder="Room / Staffroom (e.g. D12)" class="col-span-2 p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+                        <!-- Second Row: Cafe Pickup -->
+                        <div>
+                            <button type="button" id="btnTypePickup" onclick="setCafePickup()" class="w-full py-2 px-3 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow-sm transition">
+                                Cafe Pickup
+                            </button>
+                        </div>
+
+                        <!-- Selected Destination Summary Bar -->
+                        <div id="selectedLocationDisplay" class="flex items-center justify-between bg-emerald-50/80 border border-emerald-200 px-3 py-2 rounded-xl text-xs">
+                            <div class="min-w-0 flex-1">
+                                <span class="text-[10px] font-bold uppercase text-emerald-700 block">Selected Destination</span>
+                                <span id="selectedLocationText" class="font-extrabold text-slate-900 truncate block">Cafe Pickup</span>
+                            </div>
+                            <button type="button" id="changeLocationBtn" onclick="openLocationModal()" class="text-[11px] font-extrabold text-[#005b45] hover:underline shrink-0 ml-2">
+                                Select Room
+                            </button>
                         </div>
 
                         <!-- Visible Payment Method Buttons -->
@@ -217,6 +217,77 @@
 
     </main>
 
+    <!-- Location Selection Popup Modal (Blocks -> Classrooms & Staffrooms) -->
+    <div id="locationModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-emerald-200">
+            <!-- Header -->
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 shrink-0">
+                <div>
+                    <h3 id="locationModalTitle" class="text-lg font-black text-slate-900">Select Campus Block</h3>
+                    <p id="locationModalSubtitle" class="text-xs text-slate-500">Choose a block to view its staffrooms and classrooms</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="locationBackBtn" onclick="showBlockGrid()" class="hidden px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-extrabold transition">
+                        &larr; All Blocks
+                    </button>
+                    <button type="button" onclick="closeLocationModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 font-black text-base flex items-center justify-center">
+                        &times;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div class="flex-1 overflow-y-auto py-4 pr-1">
+                <!-- Step 1: All Blocks Grid -->
+                <div id="blockGridContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+                <!-- Step 2: Rooms & Staffrooms inside Selected Block -->
+                <div id="roomListContainer" class="hidden space-y-4">
+                    <div id="staffroomSection" class="hidden">
+                        <h4 class="text-[11px] font-black uppercase tracking-wider text-[#005b45] mb-2">Staffrooms &amp; Offices</h4>
+                        <div id="staffroomGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                    </div>
+                    <div id="classroomSection" class="hidden">
+                        <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-500 mb-2">Classrooms &amp; Spaces</h4>
+                        <div id="classroomGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Room Override Footer -->
+            <div class="pt-3 border-t border-slate-200 shrink-0 flex flex-wrap items-center gap-2">
+                <input type="text" id="customLocationInput" placeholder="Or type custom room / spot (e.g. Oval, Hall, Front Gate)" class="flex-1 min-w-[200px] p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#005b45]">
+                <button type="button" onclick="applyCustomLocation()" class="px-4 py-2.5 bg-[#ffb612] hover:bg-amber-400 text-slate-950 rounded-xl text-xs font-extrabold shadow-sm transition">
+                    Use Custom Location
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map View Coming Soon Popup Modal -->
+    <div id="mapComingSoonModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-amber-200 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center font-black text-2xl">
+                🗺️
+            </div>
+            <div>
+                <h3 class="text-lg font-black text-slate-900">Campus Map View</h3>
+                <p class="text-xs font-bold text-[#005b45] uppercase tracking-wider mt-0.5">Coming Soon</p>
+                <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                    Interactive MAHS campus floorplans (Admin &amp; Blocks A&ndash;G) are being linked for tap-on-map room selection. Use <strong>Locations</strong> for instant block and room selection in the meantime.
+                </p>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeMapComingSoon()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                    Close
+                </button>
+                <button type="button" onclick="closeMapComingSoon(); openLocationModal();" class="flex-1 py-2.5 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold shadow transition">
+                    Open Locations
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Drink / Coffee Customization Modal (Shot Type shown ONLY for Coffee) -->
     <div id="drinkModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
         <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-emerald-200 space-y-4">
@@ -261,7 +332,7 @@
         </div>
     </div>
 
-    <!-- Food / Snack Note Modal (Optional Quick Notes when tapping item note icon) -->
+    <!-- Food / Snack Note Modal -->
     <div id="foodNoteModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
         <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-200 space-y-4">
             <h3 class="text-base font-extrabold text-slate-900" id="foodNoteTitle">Item Note</h3>
@@ -290,6 +361,90 @@
                 <text x="80" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#005b45">Cafe de Bish</text>
             </svg>`
         );
+
+        // MAHS Campus Blocks, Staffrooms (sorted alphabetically at top), and Classrooms
+        const CAMPUS_LOCATIONS = [
+            {
+                block: 'Admin',
+                subtitle: 'Offices, Staff Common Room & Clinic',
+                staffrooms: [
+                    'Conference Room',
+                    'Deputy Principal Office',
+                    'Front Office',
+                    'Kitchen',
+                    'Meeting Room',
+                    'Principal Office',
+                    'Print Room',
+                    'Staff Common Room',
+                    'Teamrooms'
+                ],
+                rooms: [
+                    'Clinic',
+                    'Interview Room',
+                    'Treatment Room',
+                    'Waiting Area'
+                ]
+            },
+            {
+                block: 'B Block',
+                subtitle: 'B1–B10 & Salon',
+                staffrooms: [],
+                rooms: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'Salon']
+            },
+            {
+                block: 'C Block',
+                subtitle: 'English, PDHPE, ALEC & C1–C8',
+                staffrooms: [
+                    'English Staffroom',
+                    'PDHPE Staffroom',
+                    'School Counsellor'
+                ],
+                rooms: ['ALEC', 'C1', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8']
+            },
+            {
+                block: 'D Block',
+                subtitle: 'Maths, TAS & D1–D13',
+                staffrooms: [
+                    'Maths Staffroom',
+                    'TAS Staffroom'
+                ],
+                rooms: ['D1', 'D2', 'D3', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13']
+            },
+            {
+                block: 'E Block',
+                subtitle: 'CAPA, Science, Cafe de Bish & E1–E8',
+                staffrooms: [
+                    'CAPA Staffroom',
+                    'Science Staffroom'
+                ],
+                rooms: ['Cafe de Bish Dining', 'Cafe de Bish Kitchen', 'E1', 'E4', 'E5', 'E6', 'E7', 'E8']
+            },
+            {
+                block: 'F Block',
+                subtitle: 'Trade Centre, Dark Room & F1–F5',
+                staffrooms: [],
+                rooms: ['Dark Room', 'F1', 'F2', 'F3', 'F4', 'F5', 'Trade Centre']
+            },
+            {
+                block: 'G Block',
+                subtitle: 'Support, Studio, RP & G2–G15',
+                staffrooms: [
+                    'HSIE Staffroom',
+                    'Learning & Support Staffroom',
+                    'Special Ed Staffroom'
+                ],
+                rooms: ['G2', 'G3', 'G4', 'G6', 'G7', 'G8', 'G9', 'G10', 'G11', 'G12', 'G13', 'G14', 'G15', 'RP', 'Studio']
+            },
+            {
+                block: 'Other Spaces',
+                subtitle: 'Hall, Library, Wellbeing Hub & K Block',
+                staffrooms: [
+                    'Library',
+                    'Wellbeing Hub'
+                ],
+                rooms: ['Hall', 'K Block']
+            }
+        ];
 
         const POLL_INTERVAL_MS = 2500;
 
@@ -335,6 +490,7 @@
         let activeCategory = 'all';
         let cart = [];
         let orderType = 'Pickup';
+        let selectedLocation = 'Cafe Pickup';
         let paymentMethod = 'Paid (Cash)';
         let currentDrinkItem = null;
         let selectedShotType = 'Short';
@@ -411,7 +567,7 @@
             updateCafeStatusUI();
             renderProductGrid();
             renderCart();
-            setOrderType('Pickup');
+            setCafePickup();
             setPosPayment('Paid (Cash)');
             await loadFromServer({ forceFull: true });
             scheduleNextSync();
@@ -494,12 +650,12 @@
             if (!pill || !dot || !text || !banner) return;
 
             if (cafeOpenState) {
-                pill.className = "flex items-center gap-2 bg-emerald-600/90 border border-emerald-300/60 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm shrink-0";
+                pill.className = "flex items-center gap-2 bg-emerald-700 text-white border border-emerald-400/60 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm shrink-0";
                 dot.className = "w-2.5 h-2.5 rounded-full bg-white";
                 text.innerText = "Cafe Open";
                 banner.classList.add('hidden');
             } else {
-                pill.className = "flex items-center gap-2 bg-rose-600 border border-rose-300/70 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm shrink-0";
+                pill.className = "flex items-center gap-2 bg-rose-600 text-white border border-rose-300/70 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm shrink-0";
                 dot.className = "w-2.5 h-2.5 rounded-full bg-amber-200 animate-pulse";
                 text.innerText = "Cafe Closed";
                 banner.classList.remove('hidden');
@@ -507,7 +663,7 @@
         }
 
         function normalizeOrder(raw) {
-            const location = String(raw.location || 'Pickup / Counter').trim();
+            const location = String(raw.location || 'Cafe Pickup').trim();
             const isPickup = location.toLowerCase().includes('pickup') || location.toLowerCase().includes('counter');
             return {
                 ...raw,
@@ -556,7 +712,7 @@
                 sec.classList.add('hidden');
                 sec.classList.remove('grid', 'flex');
                 tab.classList.remove('tab-active');
-                tab.classList.add('text-emerald-100');
+                tab.classList.add('text-slate-900');
             });
 
             const targetSec = document.getElementById(`pos-view-${view}`);
@@ -565,11 +721,146 @@
 
             const targetTab = document.getElementById(`pos-tab-${view}`);
             targetTab.classList.add('tab-active');
-            targetTab.classList.remove('text-emerald-100');
+            targetTab.classList.remove('text-slate-900');
 
             if (view === 'tracker') {
                 renderLiveTracker();
             }
+        }
+
+        // --- Locations Popup (Blocks -> Staffrooms & Classrooms) & Cafe Pickup ---
+        function updateLocationButtonsUI() {
+            const locBtn = document.getElementById('btnTypeLocations');
+            const pickupBtn = document.getElementById('btnTypePickup');
+            const displayBox = document.getElementById('selectedLocationDisplay');
+            const displayText = document.getElementById('selectedLocationText');
+            const changeBtn = document.getElementById('changeLocationBtn');
+
+            displayText.innerText = selectedLocation;
+
+            if (orderType === 'Delivery') {
+                locBtn.className = "py-2.5 px-3 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5";
+                pickupBtn.className = "w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition";
+                displayBox.className = "flex items-center justify-between bg-emerald-50 border border-emerald-300 px-3 py-2 rounded-xl text-xs";
+                changeBtn.innerText = "Change Room";
+            } else {
+                locBtn.className = "py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5";
+                pickupBtn.className = "w-full py-2 px-3 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow-sm transition";
+                displayBox.className = "flex items-center justify-between bg-amber-50/70 border border-amber-200 px-3 py-2 rounded-xl text-xs";
+                changeBtn.innerText = "Pick Room";
+            }
+        }
+
+        function setCafePickup() {
+            orderType = 'Pickup';
+            selectedLocation = 'Cafe Pickup';
+            updateLocationButtonsUI();
+        }
+
+        function selectCampusLocation(blockName, roomName) {
+            orderType = 'Delivery';
+            const roomLower = roomName.toLowerCase();
+            const blockLower = blockName.toLowerCase();
+            if (blockName === 'Other Spaces' || roomLower.includes(blockLower)) {
+                selectedLocation = roomName;
+            } else {
+                selectedLocation = `${blockName} - ${roomName}`;
+            }
+            updateLocationButtonsUI();
+            closeLocationModal();
+        }
+
+        function openLocationModal() {
+            showBlockGrid();
+            document.getElementById('customLocationInput').value = '';
+            document.getElementById('locationModal').classList.remove('hidden');
+        }
+
+        function closeLocationModal() {
+            document.getElementById('locationModal').classList.add('hidden');
+        }
+
+        function showBlockGrid() {
+            document.getElementById('locationModalTitle').innerText = 'Select Campus Block';
+            document.getElementById('locationModalSubtitle').innerText = 'Tap a block to view its staffrooms and classrooms';
+            document.getElementById('locationBackBtn').classList.add('hidden');
+            document.getElementById('roomListContainer').classList.add('hidden');
+
+            const blockGrid = document.getElementById('blockGridContainer');
+            blockGrid.classList.remove('hidden');
+            blockGrid.innerHTML = CAMPUS_LOCATIONS.map((entry, idx) => {
+                const totalCount = entry.staffrooms.length + entry.rooms.length;
+                return `
+                    <button type="button" onclick="openBlockRooms(${idx})" class="p-4 bg-slate-50 hover:bg-emerald-50 active:scale-[0.98] border-2 border-slate-200 hover:border-[#005b45] rounded-2xl text-left transition flex flex-col justify-between gap-2 shadow-2xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-black text-sm text-slate-900">${escapeHtml(entry.block)}</span>
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">${totalCount}</span>
+                        </div>
+                        <span class="text-[11px] text-slate-500 leading-snug">${escapeHtml(entry.subtitle)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openBlockRooms(blockIdx) {
+            const entry = CAMPUS_LOCATIONS[blockIdx];
+            if (!entry) return;
+
+            document.getElementById('locationModalTitle').innerText = `${entry.block} — Select Room`;
+            document.getElementById('locationModalSubtitle').innerText = 'Staffrooms are listed first alphabetically, followed by classrooms';
+            document.getElementById('locationBackBtn').classList.remove('hidden');
+            document.getElementById('blockGridContainer').classList.add('hidden');
+            document.getElementById('roomListContainer').classList.remove('hidden');
+
+            const staffSec = document.getElementById('staffroomSection');
+            const staffGrid = document.getElementById('staffroomGrid');
+            const sortedStaffrooms = [...entry.staffrooms].sort((a, b) => a.localeCompare(b));
+
+            if (sortedStaffrooms.length > 0) {
+                staffSec.classList.remove('hidden');
+                staffGrid.innerHTML = sortedStaffrooms.map(sr => `
+                    <button type="button" onclick="selectCampusLocation('${escapeJs(entry.block)}', '${escapeJs(sr)}')" class="p-3 bg-emerald-50 hover:bg-[#005b45] text-emerald-950 hover:text-white border border-emerald-300 rounded-2xl text-xs font-extrabold text-left transition shadow-2xs">
+                        ${escapeHtml(sr)}
+                    </button>
+                `).join('');
+            } else {
+                staffSec.classList.add('hidden');
+                staffGrid.innerHTML = '';
+            }
+
+            const classSec = document.getElementById('classroomSection');
+            const classGrid = document.getElementById('classroomGrid');
+            if (entry.rooms.length > 0) {
+                classSec.classList.remove('hidden');
+                classGrid.innerHTML = entry.rooms.map(rm => `
+                    <button type="button" onclick="selectCampusLocation('${escapeJs(entry.block)}', '${escapeJs(rm)}')" class="p-3 bg-slate-50 hover:bg-[#ffb612] text-slate-900 border border-slate-200 hover:border-amber-400 rounded-2xl text-xs font-extrabold text-center transition shadow-2xs">
+                        ${escapeHtml(rm)}
+                    </button>
+                `).join('');
+            } else {
+                classSec.classList.add('hidden');
+                classGrid.innerHTML = '';
+            }
+        }
+
+        function applyCustomLocation() {
+            const val = document.getElementById('customLocationInput').value.trim();
+            if (!val) {
+                alert('Please type a room or campus location first.');
+                return;
+            }
+            orderType = 'Delivery';
+            selectedLocation = val;
+            updateLocationButtonsUI();
+            closeLocationModal();
+        }
+
+        function openMapComingSoon() {
+            document.getElementById('mapComingSoonModal').classList.remove('hidden');
+        }
+
+        function closeMapComingSoon() {
+            document.getElementById('mapComingSoonModal').classList.add('hidden');
         }
 
         // --- Product Grid & Category Selection ---
@@ -831,32 +1122,7 @@
             calculatePosChange();
         }
 
-        // --- Order Type & Visible Payment Method Buttons ---
-        function setOrderType(type) {
-            orderType = type;
-            const pickupBtn = document.getElementById('btnTypePickup');
-            const deliveryBtn = document.getElementById('btnTypeDelivery');
-            const locBox = document.getElementById('deliveryLocationBox');
-
-            if (type === 'Pickup') {
-                pickupBtn.className = "py-2 px-3 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow-sm transition";
-                deliveryBtn.className = "py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition";
-                locBox.classList.add('hidden');
-            } else {
-                deliveryBtn.className = "py-2 px-3 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow-sm transition";
-                pickupBtn.className = "py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition";
-                locBox.classList.remove('hidden');
-            }
-        }
-
-        function syncLocationField() {
-            const block = document.getElementById('posBlockSelect').value;
-            const roomInput = document.getElementById('posRoomInput');
-            if (block && !roomInput.value.trim()) {
-                roomInput.value = block;
-            }
-        }
-
+        // --- Visible Payment Method Buttons ---
         function setPosPayment(method) {
             paymentMethod = method;
             const buttons = [
@@ -936,21 +1202,6 @@
                 return;
             }
 
-            let resolvedLocation = 'Pickup / Counter';
-            if (orderType === 'Delivery') {
-                const blockVal = document.getElementById('posBlockSelect').value.trim();
-                const roomVal = document.getElementById('posRoomInput').value.trim();
-                if (!blockVal && !roomVal) {
-                    alert('Please enter a room or block for Room Delivery.');
-                    return;
-                }
-                if (blockVal && roomVal && !roomVal.toLowerCase().includes(blockVal.toLowerCase())) {
-                    resolvedLocation = `${blockVal} - ${roomVal}`;
-                } else {
-                    resolvedLocation = roomVal || blockVal;
-                }
-            }
-
             const now = Date.now();
             const formattedItems = cart.map(i =>
                 `${i.name}${i.details ? ' (' + i.details + ')' : ''}${i.notes ? ' [' + i.notes + ']' : ''}`
@@ -960,7 +1211,7 @@
                 id: now,
                 createdAt: now,
                 customer: document.getElementById('posCustomerName').value.trim() || 'Counter Customer',
-                location: resolvedLocation,
+                location: selectedLocation || 'Cafe Pickup',
                 orderType: orderType,
                 items: formattedItems,
                 total: cart.reduce((s, i) => s + Number(i.price || 0), 0),
@@ -973,14 +1224,12 @@
             orders.unshift(newOrder);
             cart = [];
             document.getElementById('posCustomerName').value = '';
-            document.getElementById('posBlockSelect').value = '';
-            document.getElementById('posRoomInput').value = '';
             document.getElementById('posCashGiven').value = '';
-            setOrderType('Pickup');
+            setCafePickup();
             renderCart();
             renderLiveTracker();
             await syncToServer();
-            showToast(`Order for ${newOrder.customer} sent to kitchen!`);
+            showToast(`Order for ${newOrder.customer} (${newOrder.location}) sent!`);
         }
 
         // --- Live Orders Tracker & Quick Payment Settlement ---

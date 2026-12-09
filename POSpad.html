@@ -86,9 +86,9 @@
         <!-- VIEW 1: REGISTER (LEFT MENU + RIGHT ORDER & PAYMENT PANEL) -->
         <section id="pos-view-register" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden">
 
-            <!-- Left 7 Cols: Category Tabs + Product Grid -->
+            <!-- Left 7 Cols: Category Tabs + Quantity + Product Grid -->
             <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 flex flex-col overflow-hidden">
-                <!-- Category Filter Pills + Search -->
+                <!-- Category Filter Pills + Quantity + Search -->
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
                     <div class="flex gap-1.5 overflow-x-auto pb-1" id="posCategoryTabs">
                         <button onclick="selectCategory('all', this)" class="pos-cat-btn cat-active px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">All</button>
@@ -97,7 +97,15 @@
                         <button onclick="selectCategory('food', this)" class="pos-cat-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">Food</button>
                         <button onclick="selectCategory('snacks', this)" class="pos-cat-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">Snacks</button>
                     </div>
-                    <input type="text" id="menuSearchInput" oninput="renderProductGrid()" placeholder="Search menu..." class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs w-40 sm:w-48 focus:outline-none focus:border-[#005b45]">
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-xl">
+                            <span class="text-[10px] font-extrabold uppercase text-slate-600">Qty</span>
+                            <button type="button" onclick="stepPosQty(-1)" class="w-5 h-5 rounded-md bg-white border border-slate-200 font-black text-xs hover:bg-slate-100">&minus;</button>
+                            <input type="number" id="posItemQty" min="1" max="50" value="1" oninput="sanitizePosQty()" class="w-9 text-center font-black text-xs bg-transparent focus:outline-none">
+                            <button type="button" onclick="stepPosQty(1)" class="w-5 h-5 rounded-md bg-white border border-slate-200 font-black text-xs hover:bg-slate-100">+</button>
+                        </div>
+                        <input type="text" id="menuSearchInput" oninput="renderProductGrid()" placeholder="Search menu..." class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs w-36 sm:w-44 focus:outline-none focus:border-[#005b45]">
+                    </div>
                 </div>
 
                 <!-- Product Grid -->
@@ -109,16 +117,16 @@
                 <div class="flex flex-col flex-1 overflow-hidden">
                     <div class="flex items-center justify-between mb-2.5 shrink-0">
                         <h2 class="font-extrabold text-base text-slate-900">Current Order</h2>
-                        <button type="button" onclick="clearCart()" class="text-xs font-bold text-rose-600 hover:underline">Clear</button>
+                        <button type="button" id="clearCartBtn" onclick="clearCart()" class="text-xs font-bold text-rose-600 hover:underline">Clear</button>
                     </div>
 
-                    <!-- Customer & Delivery / Pickup Controls -->
+                    <!-- Customer & Delivery / Pickup Controls (Locations is Default on POSpad) -->
                     <div class="space-y-2 mb-3 shrink-0">
-                        <input type="text" id="posCustomerName" placeholder="Customer Name (e.g. Mr Smith)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#005b45]">
+                        <input type="text" id="posCustomerName" placeholder="Customer Name (Required)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#005b45]">
 
-                        <!-- Top Row: Locations (Primary) & Map View (Coming Soon) -->
+                        <!-- Top Row: Locations (Default on POSpad) & Map View (Coming Soon) -->
                         <div class="grid grid-cols-2 gap-2">
-                            <button type="button" id="btnTypeLocations" onclick="openLocationModal()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                            <button type="button" id="btnTypeLocations" onclick="openLocationModal()" class="py-2.5 px-3 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5">
                                 <span>Locations</span>
                             </button>
                             <button type="button" id="btnMapView" onclick="openMapComingSoon()" class="py-2.5 px-3 bg-slate-100 hover:bg-amber-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5">
@@ -128,16 +136,16 @@
 
                         <!-- Second Row: Cafe Pickup -->
                         <div>
-                            <button type="button" id="btnTypePickup" onclick="setCafePickup()" class="w-full py-2 px-3 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow-sm transition">
+                            <button type="button" id="btnTypePickup" onclick="setCafePickup()" class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition">
                                 Cafe Pickup
                             </button>
                         </div>
 
                         <!-- Selected Destination Summary Bar -->
-                        <div id="selectedLocationDisplay" class="flex items-center justify-between bg-emerald-50/80 border border-emerald-200 px-3 py-2 rounded-xl text-xs">
+                        <div id="selectedLocationDisplay" class="flex items-center justify-between bg-emerald-50 border border-emerald-300 px-3 py-2 rounded-xl text-xs">
                             <div class="min-w-0 flex-1">
                                 <span class="text-[10px] font-bold uppercase text-emerald-700 block">Selected Destination</span>
-                                <span id="selectedLocationText" class="font-extrabold text-slate-900 truncate block">Cafe Pickup</span>
+                                <span id="selectedLocationText" class="font-extrabold text-slate-900 truncate block">Select Campus Room</span>
                             </div>
                             <button type="button" id="changeLocationBtn" onclick="openLocationModal()" class="text-[11px] font-extrabold text-[#005b45] hover:underline shrink-0 ml-2">
                                 Select Room
@@ -175,12 +183,12 @@
             </div>
         </section>
 
-        <!-- VIEW 2: LIVE ORDERS TRACKER (Read-Only / Payment Update View for Front Counter) -->
+        <!-- VIEW 2: LIVE ORDERS TRACKER (Edit/Cancel, Payment Settlement & Confirm Delivery) -->
         <section id="pos-view-tracker" class="flex-1 hidden flex-col gap-4 overflow-y-auto pr-1">
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-900">Active &amp; Ready Orders</h2>
-                    <p class="text-xs text-slate-500">Live status synced from OrderUp &mdash; tap a payment button on any unpaid order to mark it paid</p>
+                    <p class="text-xs text-slate-500">Live status synced from OrderUp &mdash; edit/cancel orders, mark unpaid orders paid, or confirm delivery</p>
                 </div>
                 <span id="trackerCountBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-950 border border-emerald-300">0 Active</span>
             </div>
@@ -260,16 +268,19 @@
         </div>
     </div>
 
-    <!-- Drink / Coffee Customization Modal (Shot Type shown ONLY for Coffee) -->
+    <!-- Drink / Coffee Customization Modal (Long Shot default, Half Strength lower, Extras) -->
     <div id="drinkModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-emerald-200 space-y-4">
-            <h3 class="text-base font-extrabold text-slate-900" id="modalDrinkTitle">Customize Drink</h3>
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-emerald-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-extrabold text-slate-900" id="modalDrinkTitle">Customize Drink</h3>
+                <span id="modalDrinkQtyLabel" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-950">Qty: 1</span>
+            </div>
             <div class="space-y-3 text-xs">
                 <div id="shotTypeSection">
-                    <label class="block font-bold text-slate-600 uppercase mb-1">Shot Type</label>
+                    <label class="block font-bold text-slate-600 uppercase mb-1">Shot Type (2 Shots / Long Default)</label>
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="selectShotType('Short')" id="shotShort" class="py-2.5 bg-[#ffb612] text-slate-950 rounded-xl font-extrabold transition">Short</button>
-                        <button type="button" onclick="selectShotType('Long')" id="shotLong" class="py-2.5 bg-slate-100 text-slate-700 rounded-xl font-extrabold transition">Long</button>
+                        <button type="button" onclick="selectShotType('Long')" id="shotLong" class="py-2.5 bg-[#ffb612] text-slate-950 rounded-xl font-extrabold transition">Long (Default)</button>
+                        <button type="button" onclick="selectShotType('Short')" id="shotShort" class="py-2.5 bg-slate-100 text-slate-700 rounded-xl font-extrabold transition">Short</button>
                     </div>
                 </div>
                 <div>
@@ -292,6 +303,34 @@
                         <button type="button" onclick="selectMilkChoice('No Milk', this)" class="milk-btn col-span-3 py-2 px-2 bg-slate-100 text-slate-700 rounded-xl font-bold transition">No Milk</button>
                     </div>
                 </div>
+
+                <!-- Extras: Whipped Cream & Flavoured Shots -->
+                <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3 space-y-2.5">
+                    <div class="text-[11px] font-extrabold uppercase text-amber-950">Extras</div>
+                    <label class="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                        <input type="checkbox" id="extraWhippedCream" class="w-4 h-4 rounded accent-[#005b45]">
+                        <span>Whipped Cream</span>
+                    </label>
+                    <div>
+                        <label for="extraFlavouredShot" class="block font-bold text-slate-700 mb-1">Flavoured Shot</label>
+                        <select id="extraFlavouredShot" class="w-full p-2 bg-white border border-amber-300 rounded-xl text-xs font-medium">
+                            <option value="">None</option>
+                            <option value="Butterscotch Shot">Butterscotch</option>
+                            <option value="Hazelnut Shot">Hazelnut</option>
+                            <option value="Vanilla Shot">Vanilla</option>
+                            <option value="Caramel Shot">Caramel</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Lower Order Option: Half Strength -->
+                <div id="halfStrengthSection" class="pt-0.5">
+                    <label class="flex items-center gap-2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 cursor-pointer">
+                        <input type="checkbox" id="optionHalfStrength" class="w-4 h-4 rounded accent-[#005b45]">
+                        <span>Half Strength</span>
+                    </label>
+                </div>
+
                 <div>
                     <label for="drinkNotes" class="block font-bold text-slate-600 uppercase mb-1">Notes / Sugars</label>
                     <input type="text" id="drinkNotes" placeholder="e.g. 1 sugar, extra hot, marshmallows" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
@@ -304,6 +343,30 @@
         </div>
     </div>
 
+    <!-- Missing Customer Details Pop-up Modal -->
+    <div id="missingDetailsModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-amber-300 space-y-4">
+            <h3 class="text-base font-black text-slate-900">Missing Customer Details</h3>
+            <p id="missingDetailsMessage" class="text-xs text-slate-600 leading-relaxed">
+                Please enter both a <strong>Customer Name</strong> and a <strong>Location</strong> before sending the order.
+            </p>
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label for="popupCustomerInput" class="block font-bold text-slate-600 uppercase mb-1">Customer Name</label>
+                    <input type="text" id="popupCustomerInput" placeholder="e.g. Mr Smith" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label for="popupLocationInput" class="block font-bold text-slate-600 uppercase mb-1">Location</label>
+                    <input type="text" id="popupLocationInput" placeholder="e.g. D Block - D4 or Cafe Pickup" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeMissingDetailsModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
+                <button type="button" onclick="applyMissingDetailsAndSend()" class="flex-1 py-2.5 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow">Save &amp; Send Order</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Food / Snack Note Modal -->
     <div id="foodNoteModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
         <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-200 space-y-4">
@@ -312,6 +375,50 @@
             <div class="flex gap-2">
                 <button type="button" onclick="closeFoodNoteModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
                 <button type="button" onclick="saveFoodNote()" class="flex-1 py-2.5 bg-[#005b45] text-white rounded-xl text-xs font-bold shadow">Save Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Order Modal (in POSpad Live Orders) -->
+    <div id="editOrderModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">Edit Order</h3>
+            <input type="hidden" id="editOrderId">
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-600 uppercase mb-1">Customer Name</label>
+                    <input type="text" id="editOrderCustomer" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 uppercase mb-1">Location</label>
+                    <input type="text" id="editOrderLocation" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 uppercase mb-1">Items</label>
+                    <textarea id="editOrderItems" rows="3" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl"></textarea>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 uppercase mb-1">Payment Status</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="editPayEftpos" onclick="setEditOrderPayment('Paid (EFTPOS)')" class="py-2 px-3 bg-slate-100 text-slate-700 rounded-xl font-bold transition">Paid (EFTPOS)</button>
+                        <button type="button" id="editPayLater" onclick="setEditOrderPayment('Unpaid (Pay Later)')" class="py-2 px-3 bg-slate-100 text-slate-700 rounded-xl font-bold transition">Unpaid (Pay Later)</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 uppercase mb-1">Order Status</label>
+                    <select id="editOrderStatus" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+                        <option value="New">New</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Ready for Delivery">Ready for Delivery</option>
+                        <option value="Out for Delivery">Out for Delivery</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="closeEditOrderModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
+                <button type="button" onclick="saveOrderEdits()" class="flex-1 py-2.5 bg-[#ffb612] text-slate-950 rounded-xl text-xs font-extrabold shadow">Save Changes</button>
             </div>
         </div>
     </div>
@@ -422,28 +529,29 @@
 
         let orders = [];
         let products = [
-            { id: 'c1', name: 'Long Black Coffee', category: 'coffee', price: 2.50, inStock: true, image: 'images/blackcoffee.jpg' },
-            { id: 'c2', name: 'Short Black Coffee', category: 'coffee', price: 2.50, inStock: true, image: 'images/blackcoffee.jpg' },
-            { id: 'c3', name: 'Flat White', category: 'coffee', price: 2.50, inStock: true, image: 'images/flatwhite.jpg' },
-            { id: 'c4', name: 'Long Macchiato', category: 'coffee', price: 2.50, inStock: true, image: 'images/macchiato.jpg' },
-            { id: 'c5', name: 'Short Macchiato', category: 'coffee', price: 2.50, inStock: true, image: 'images/macchiato.jpg' },
-            { id: 'c6', name: 'Latte', category: 'coffee', price: 2.50, inStock: true, image: 'images/latte.jpg' },
-            { id: 'c7', name: 'Cappuccino', category: 'coffee', price: 2.50, inStock: true, image: 'images/cappuccino.jpg' },
-            { id: 'c8', name: 'Mocha', category: 'coffee', price: 2.50, inStock: true, image: 'images/mocha.jpg' },
-            { id: 'c9', name: 'Iced Coffee', category: 'coffee', price: 2.50, inStock: true, image: 'images/icedcoffee.jpg' },
-            { id: 'c10', name: 'Affogato', category: 'coffee', price: 2.50, inStock: true, image: 'images/affogato.jpg' },
-            { id: 'c11', name: 'Piccolo', category: 'coffee', price: 2.50, inStock: true, image: 'images/piccolo.jpg' },
+            { id: 'c1', name: 'Long Black Coffee', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/blackcoffee.jpg' },
+            { id: 'c2', name: 'Short Black Coffee', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/blackcoffee.jpg' },
+            { id: 'c3', name: 'Flat White', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/flatwhite.jpg' },
+            { id: 'c4', name: 'Long Macchiato', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/macchiato.jpg' },
+            { id: 'c5', name: 'Short Macchiato', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/macchiato.jpg' },
+            { id: 'c6', name: 'Latte', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/latte.jpg' },
+            { id: 'c7', name: 'Cappuccino', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/cappuccino.jpg' },
+            { id: 'c8', name: 'Mocha', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/mocha.jpg' },
+            { id: 'c9', name: 'Iced Coffee', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/icedcoffee.jpg' },
+            { id: 'c10', name: 'Affogato', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/affogato.jpg' },
+            { id: 'c11', name: 'Piccolo', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/piccolo.jpg' },
+            { id: 'c12', name: 'Iced Latte', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/icedlatte.jpg' },
             { id: 't1', name: 'Caramel Slice', category: 'snacks', price: 3.00, inStock: true, image: 'images/carmslice.jpg' },
             { id: 't2', name: 'Lemon Slice', category: 'snacks', price: 3.00, inStock: true, image: 'images/lemonslice.jpg' },
             { id: 't3', name: 'Hedgehog Slice', category: 'snacks', price: 3.00, inStock: true, image: 'images/hedgehog.jpg' },
             { id: 't4', name: 'Melting Moments', category: 'snacks', price: 3.00, inStock: true, image: 'images/meltingmoment.jpg' },
             { id: 't5', name: 'Yoghurt Pots with Berries and Honey', category: 'snacks', price: 4.00, inStock: true, image: 'images/yogurtpot.jpg' },
-            { id: 'd1', name: 'Hudson Lemonade', category: 'drinks', price: 2.50, inStock: true, image: 'images/hudson.jpg' },
-            { id: 'd2', name: 'Orange Sunrise', category: 'drinks', price: 2.50, inStock: true, image: 'images/orangesunrise.jpg' },
-            { id: 'd3', name: 'Hot Chocolate', category: 'drinks', price: 3.00, inStock: true, image: 'images/hotchoc.jpg' },
-            { id: 'm1', name: 'Chocolate Milkshake', category: 'drinks', price: 3.50, inStock: true, image: 'images/chocmilk.jpg' },
-            { id: 'm2', name: 'Caramel Milkshake', category: 'drinks', price: 3.50, inStock: true, image: 'images/caramelmilk.jpg' },
-            { id: 'm3', name: 'Strawberry Milkshake', category: 'drinks', price: 3.50, inStock: true, image: 'images/strawmilk.jpg' },
+            { id: 'd1', name: 'Hudson Lemonade', category: 'drinks', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/hudson.jpg' },
+            { id: 'd2', name: 'Orange Sunrise', category: 'drinks', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/orangesunrise.jpg' },
+            { id: 'd3', name: 'Hot Chocolate', category: 'drinks', price: 3.00, sizes: { small: 3.00, medium: 4.00, large: 5.00 }, inStock: true, image: 'images/hotchoc.jpg' },
+            { id: 'm1', name: 'Chocolate Milkshake', category: 'drinks', price: 3.50, sizes: { small: 3.50, medium: 4.50, large: 5.50 }, inStock: true, image: 'images/chocmilk.jpg' },
+            { id: 'm2', name: 'Caramel Milkshake', category: 'drinks', price: 3.50, sizes: { small: 3.50, medium: 4.50, large: 5.50 }, inStock: true, image: 'images/caramelmilk.jpg' },
+            { id: 'm3', name: 'Strawberry Milkshake', category: 'drinks', price: 3.50, sizes: { small: 3.50, medium: 4.50, large: 5.50 }, inStock: true, image: 'images/strawmilk.jpg' },
             { id: 's1', name: 'Bahn Mi with Chicken', category: 'food', price: 7.00, inStock: true, image: 'images/bahnmichick.jpg' },
             { id: 's2', name: 'Bahn Mi with Crispy Pork', category: 'food', price: 7.00, inStock: true, image: 'images/bahnmipork.jpg' },
             { id: 's3', name: 'Reuben Sandwich', category: 'food', price: 7.00, inStock: true, image: 'images/reuben.jpg' },
@@ -461,11 +569,14 @@
 
         let activeCategory = 'all';
         let cart = [];
-        let orderType = 'Pickup';
-        let selectedLocation = 'Cafe Pickup';
+        // Locations is default on POSpad (empty string until a room/location is picked)
+        let orderType = 'Delivery';
+        let selectedLocation = '';
         let paymentMethod = 'Paid (EFTPOS)';
+        let editOrderPaymentValue = 'Paid (EFTPOS)';
         let currentDrinkItem = null;
-        let selectedShotType = 'Short';
+        let currentDrinkQty = 1;
+        let selectedShotType = 'Long';
         let selectedDrinkSizeName = 'Small';
         let selectedDrinkPrice = 2.50;
         let selectedMilk = 'Full Cream';
@@ -483,27 +594,44 @@
             return clean;
         }
 
-        function ensureHotChocolatePresent(list) {
-            const hasHotChoc = list.some(p =>
+        function ensureMenuDefaults(list) {
+            let nextList = [...list];
+            const hasHotChoc = nextList.some(p =>
                 String(p.id) === 'd3' || String(p.name || '').trim().toLowerCase() === 'hot chocolate'
             );
             if (!hasHotChoc) {
-                const insertIdx = list.findIndex(p => String(p.id) === 'd2');
+                const insertIdx = nextList.findIndex(p => String(p.id) === 'd2');
                 const hotChocItem = {
                     id: 'd3',
                     name: 'Hot Chocolate',
                     category: 'drinks',
                     price: 3.00,
+                    sizes: { small: 3.00, medium: 4.00, large: 5.00 },
                     inStock: true,
                     image: 'images/hotchoc.jpg'
                 };
-                if (insertIdx >= 0) {
-                    list.splice(insertIdx + 1, 0, hotChocItem);
-                } else {
-                    list.push(hotChocItem);
-                }
+                if (insertIdx >= 0) nextList.splice(insertIdx + 1, 0, hotChocItem);
+                else nextList.push(hotChocItem);
             }
-            return list;
+
+            const hasIcedLatte = nextList.some(p =>
+                String(p.id) === 'c12' || String(p.name || '').trim().toLowerCase() === 'iced latte'
+            );
+            if (!hasIcedLatte) {
+                const icedIdx = nextList.findIndex(p => String(p.id) === 'c9');
+                const icedLatteItem = {
+                    id: 'c12',
+                    name: 'Iced Latte',
+                    category: 'coffee',
+                    price: 2.50,
+                    sizes: { small: 2.50, medium: 3.50, large: 4.50 },
+                    inStock: true,
+                    image: 'images/icedlatte.jpg'
+                };
+                if (icedIdx >= 0) nextList.splice(icedIdx + 1, 0, icedLatteItem);
+                else nextList.push(icedLatteItem);
+            }
+            return nextList;
         }
 
         function cleanProductList(rawList) {
@@ -516,7 +644,7 @@
                     image: cleaned || defaultImageById.get(p.id) || ''
                 };
             });
-            return ensureHotChocolatePresent(mapped);
+            return ensureMenuDefaults(mapped);
         }
 
         document.addEventListener('visibilitychange', () => {
@@ -539,7 +667,7 @@
             updateCafeStatusUI();
             renderProductGrid();
             renderCart();
-            setCafePickup();
+            setLocationsDefault();
             setPosPayment('Paid (EFTPOS)');
             await loadFromServer({ forceFull: true });
             scheduleNextSync();
@@ -700,7 +828,7 @@
             }
         }
 
-        // --- Locations Popup (Blocks -> Staffrooms & Classrooms) & Cafe Pickup ---
+        // --- Locations (Default on POSpad) & Cafe Pickup ---
         function updateLocationButtonsUI() {
             const locBtn = document.getElementById('btnTypeLocations');
             const pickupBtn = document.getElementById('btnTypePickup');
@@ -708,19 +836,25 @@
             const displayText = document.getElementById('selectedLocationText');
             const changeBtn = document.getElementById('changeLocationBtn');
 
-            displayText.innerText = selectedLocation;
-
-            if (orderType === 'Delivery') {
-                locBtn.className = "py-2.5 px-3 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5";
-                pickupBtn.className = "w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition";
-                displayBox.className = "flex items-center justify-between bg-emerald-50 border border-emerald-300 px-3 py-2 rounded-xl text-xs";
-                changeBtn.innerText = "Change Room";
-            } else {
+            if (orderType === 'Pickup') {
+                displayText.innerText = selectedLocation || 'Cafe Pickup';
                 locBtn.className = "py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5";
                 pickupBtn.className = "w-full py-2 px-3 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow-sm transition";
                 displayBox.className = "flex items-center justify-between bg-amber-50/70 border border-amber-200 px-3 py-2 rounded-xl text-xs";
                 changeBtn.innerText = "Pick Room";
+            } else {
+                displayText.innerText = selectedLocation || 'Select Campus Room';
+                locBtn.className = "py-2.5 px-3 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5";
+                pickupBtn.className = "w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition";
+                displayBox.className = "flex items-center justify-between bg-emerald-50 border border-emerald-300 px-3 py-2 rounded-xl text-xs";
+                changeBtn.innerText = selectedLocation ? "Change Room" : "Select Room";
             }
+        }
+
+        function setLocationsDefault() {
+            orderType = 'Delivery';
+            selectedLocation = '';
+            updateLocationButtonsUI();
         }
 
         function setCafePickup() {
@@ -821,7 +955,8 @@
                 alert('Please type a room or campus location first.');
                 return;
             }
-            orderType = 'Delivery';
+            const isPickup = val.toLowerCase().includes('pickup') || val.toLowerCase().includes('counter');
+            orderType = isPickup ? 'Pickup' : 'Delivery';
             selectedLocation = val;
             updateLocationButtonsUI();
             closeLocationModal();
@@ -835,7 +970,23 @@
             document.getElementById('mapComingSoonModal').classList.add('hidden');
         }
 
-        // --- Product Grid & Category Selection ---
+        // --- Quantity & Product Grid ---
+        function sanitizePosQty() {
+            const input = document.getElementById('posItemQty');
+            if (!input) return 1;
+            let val = parseInt(input.value, 10);
+            if (!Number.isFinite(val) || val < 1) val = 1;
+            if (val > 50) val = 50;
+            input.value = String(val);
+            return val;
+        }
+
+        function stepPosQty(delta) {
+            const current = sanitizePosQty();
+            const next = Math.min(50, Math.max(1, current + delta));
+            document.getElementById('posItemQty').value = String(next);
+        }
+
         function selectCategory(cat, btn) {
             activeCategory = cat;
             document.querySelectorAll('.pos-cat-btn').forEach(b => {
@@ -866,6 +1017,12 @@
                 const safeId = escapeJs(p.id);
                 const imgSrc = sanitizeImageSrc(p.image);
                 const outOfStock = p.inStock === false;
+                const drinkCard = isDrinkItem(p);
+                const sizes = getProductSizePrices(p);
+                const priceMarkup = drinkCard
+                    ? `<div class="text-[10px] font-extrabold text-[#005b45] mt-1 leading-tight">S $${sizes.small.toFixed(2)} &bull; M $${sizes.medium.toFixed(2)} &bull; L $${sizes.large.toFixed(2)}</div>`
+                    : `<div class="text-xs font-black text-[#005b45] mt-1">$${Number(p.price).toFixed(2)}</div>`;
+
                 if (outOfStock) {
                     return `
                         <div class="p-3 bg-slate-100/70 border border-slate-200 rounded-2xl text-left opacity-55 flex flex-col justify-between gap-2 relative cursor-not-allowed">
@@ -887,17 +1044,14 @@
                         </div>
                         <div class="w-full">
                             <div class="font-bold text-xs text-slate-800 line-clamp-2 leading-snug">${escapeHtml(p.name)}</div>
-                            <div class="flex items-center justify-between mt-1">
-                                <span class="text-xs font-black text-[#005b45]">$${Number(p.price).toFixed(2)}</span>
-                                <span class="text-[10px] font-bold text-slate-400 uppercase">${escapeHtml(p.category)}</span>
-                            </div>
+                            ${priceMarkup}
                         </div>
                     </button>
                 `;
             }).join('');
         }
 
-        // --- Drink & Coffee Customization (Shot Type shown ONLY for Coffee) ---
+        // --- Drink & Coffee Customization (Long Shot default, Half Strength lower, Extras) ---
         function isCoffeeCategory(prod) {
             return String(prod && prod.category || '').toLowerCase() === 'coffee';
         }
@@ -917,30 +1071,44 @@
                 || name.includes('hot chocolate');
         }
 
-        function getSizePrice(size) {
-            const baseItemPrice = Number(currentDrinkItem && currentDrinkItem.price) || 2.50;
-            if (!isCoffeeCategory(currentDrinkItem)) {
-                if (size === 'Small') return baseItemPrice;
-                if (size === 'Medium') return baseItemPrice + 1.00;
-                return baseItemPrice + 2.00;
+        function getProductSizePrices(prod) {
+            const baseItemPrice = Number(prod && prod.price) || 2.50;
+            const sizes = prod && typeof prod.sizes === 'object' && prod.sizes !== null ? prod.sizes : {};
+            if (!isCoffeeCategory(prod)) {
+                return {
+                    small: Number.isFinite(Number(sizes.small)) ? Number(sizes.small) : baseItemPrice,
+                    medium: Number.isFinite(Number(sizes.medium)) ? Number(sizes.medium) : baseItemPrice + 1.00,
+                    large: Number.isFinite(Number(sizes.large)) ? Number(sizes.large) : baseItemPrice + 2.00
+                };
             }
-            if (size === 'Small') return 2.50;
-            if (size === 'Medium') return 3.50;
-            return 4.50;
+            return {
+                small: Number.isFinite(Number(sizes.small)) ? Number(sizes.small) : 2.50,
+                medium: Number.isFinite(Number(sizes.medium)) ? Number(sizes.medium) : 3.50,
+                large: Number.isFinite(Number(sizes.large)) ? Number(sizes.large) : 4.50
+            };
+        }
+
+        function getSizePrice(size) {
+            const prices = getProductSizePrices(currentDrinkItem);
+            const key = String(size || 'Small').toLowerCase();
+            if (key === 'medium') return prices.medium;
+            if (key === 'large') return prices.large;
+            return prices.small;
         }
 
         function updateDrinkSizeLabels() {
-            document.getElementById('sizeSm').innerText = `Small ($${getSizePrice('Small').toFixed(2)})`;
-            document.getElementById('sizeMed').innerText = `Medium ($${getSizePrice('Medium').toFixed(2)})`;
-            document.getElementById('sizeLg').innerText = `Large ($${getSizePrice('Large').toFixed(2)})`;
+            const prices = getProductSizePrices(currentDrinkItem);
+            document.getElementById('sizeSm').innerText = `Small ($${prices.small.toFixed(2)})`;
+            document.getElementById('sizeMed').innerText = `Medium ($${prices.medium.toFixed(2)})`;
+            document.getElementById('sizeLg').innerText = `Large ($${prices.large.toFixed(2)})`;
         }
 
         function selectShotType(shot) {
             selectedShotType = shot;
-            document.getElementById('shotShort').className = shot === 'Short'
+            document.getElementById('shotLong').className = shot === 'Long'
                 ? 'py-2.5 bg-[#ffb612] text-slate-950 rounded-xl font-extrabold transition'
                 : 'py-2.5 bg-slate-100 text-slate-700 rounded-xl font-extrabold transition';
-            document.getElementById('shotLong').className = shot === 'Long'
+            document.getElementById('shotShort').className = shot === 'Short'
                 ? 'py-2.5 bg-[#ffb612] text-slate-950 rounded-xl font-extrabold transition'
                 : 'py-2.5 bg-slate-100 text-slate-700 rounded-xl font-extrabold transition';
         }
@@ -973,24 +1141,30 @@
             }
         }
 
-        function openDrinkModal(prod) {
+        function openDrinkModal(prod, qty = 1) {
             currentDrinkItem = prod;
+            currentDrinkQty = Math.max(1, Number(qty) || 1);
             const showShot = isCoffeeCategory(prod);
             const shotSection = document.getElementById('shotTypeSection');
-            if (shotSection) {
-                shotSection.classList.toggle('hidden', !showShot);
-            }
-            selectedShotType = 'Short';
+            const halfSection = document.getElementById('halfStrengthSection');
+            if (shotSection) shotSection.classList.toggle('hidden', !showShot);
+            if (halfSection) halfSection.classList.toggle('hidden', !showShot);
+
+            selectedShotType = 'Long';
             selectedDrinkSizeName = 'Small';
             updateDrinkSizeLabels();
             selectedDrinkPrice = getSizePrice('Small');
-            selectShotType('Short');
+            selectShotType('Long');
             selectDrinkSize('Small', selectedDrinkPrice);
 
             const defaultMilkBtn = document.querySelector('#milkChoiceButtons .milk-btn');
             selectMilkChoice('Full Cream', defaultMilkBtn);
 
+            document.getElementById('extraWhippedCream').checked = false;
+            document.getElementById('extraFlavouredShot').value = '';
+            document.getElementById('optionHalfStrength').checked = false;
             document.getElementById('drinkNotes').value = '';
+            document.getElementById('modalDrinkQtyLabel').innerText = `Qty: ${currentDrinkQty}`;
             document.getElementById('modalDrinkTitle').innerText = `Customize: ${prod.name}`;
             document.getElementById('drinkModal').classList.remove('hidden');
         }
@@ -998,23 +1172,43 @@
         function closeDrinkModal() {
             document.getElementById('drinkModal').classList.add('hidden');
             currentDrinkItem = null;
+            currentDrinkQty = 1;
         }
 
         function confirmDrinkAdd() {
             if (!currentDrinkItem) return;
+            const whippedCream = document.getElementById('extraWhippedCream').checked;
+            const flavouredShot = document.getElementById('extraFlavouredShot').value;
+            const halfStrength = document.getElementById('optionHalfStrength').checked;
             const notes = document.getElementById('drinkNotes').value.trim();
+
             const milkLabel = selectedMilk === 'No Milk' ? 'No Milk' : `${selectedMilk} Milk`;
             const isCoffee = isCoffeeCategory(currentDrinkItem);
-            const details = isCoffee
-                ? `${selectedShotType} Shot, ${selectedDrinkSizeName}, ${milkLabel}`
-                : `${selectedDrinkSizeName}, ${milkLabel}`;
+            const parts = [];
+            if (isCoffee) parts.push(`${selectedShotType} Shot`);
+            parts.push(selectedDrinkSizeName);
+            parts.push(milkLabel);
 
-            cart.push({
-                name: currentDrinkItem.name,
-                price: selectedDrinkPrice,
-                details: details,
-                notes: notes
-            });
+            const extras = [];
+            if (whippedCream) extras.push('Whipped Cream');
+            if (flavouredShot) extras.push(flavouredShot);
+            if (isCoffee && halfStrength) extras.push('Half Strength');
+
+            if (extras.length > 0) {
+                parts.push(`Extras: ${extras.join(', ')}`);
+            }
+
+            const details = parts.join(', ');
+            const qty = Math.max(1, currentDrinkQty);
+            for (let n = 0; n < qty; n++) {
+                cart.push({
+                    name: currentDrinkItem.name,
+                    price: selectedDrinkPrice,
+                    details: details,
+                    notes: notes
+                });
+            }
+            document.getElementById('posItemQty').value = '1';
             closeDrinkModal();
             renderCart();
         }
@@ -1022,16 +1216,20 @@
         function handleProductTap(id) {
             const prod = products.find(p => String(p.id) === String(id));
             if (!prod || prod.inStock === false) return;
+            const qty = sanitizePosQty();
             if (isDrinkItem(prod)) {
-                openDrinkModal(prod);
+                openDrinkModal(prod, qty);
                 return;
             }
-            cart.push({
-                name: prod.name,
-                price: Number(prod.price),
-                details: '',
-                notes: ''
-            });
+            for (let n = 0; n < qty; n++) {
+                cart.push({
+                    name: prod.name,
+                    price: Number(prod.price),
+                    details: '',
+                    notes: ''
+                });
+            }
+            document.getElementById('posItemQty').value = '1';
             renderCart();
         }
 
@@ -1060,6 +1258,9 @@
 
         function clearCart() {
             cart = [];
+            editingNoteIdx = -1;
+            const qtyEl = document.getElementById('posItemQty');
+            if (qtyEl) qtyEl.value = '1';
             renderCart();
         }
 
@@ -1122,9 +1323,51 @@
             setTimeout(() => toast.classList.add('hidden'), 2400);
         }
 
+        function openMissingDetailsModal(custVal, locVal) {
+            document.getElementById('popupCustomerInput').value = custVal;
+            document.getElementById('popupLocationInput').value = locVal;
+            const msgEl = document.getElementById('missingDetailsMessage');
+            if (!custVal && !locVal) {
+                msgEl.innerHTML = 'Please enter both a <strong>Customer Name</strong> and a <strong>Location</strong> before sending the order.';
+            } else if (!custVal) {
+                msgEl.innerHTML = 'Please enter a <strong>Customer Name</strong> before sending the order.';
+            } else {
+                msgEl.innerHTML = 'Please select or enter a <strong>Location</strong> (or choose <strong>Cafe Pickup</strong>) before sending the order.';
+            }
+            document.getElementById('missingDetailsModal').classList.remove('hidden');
+        }
+
+        function closeMissingDetailsModal() {
+            document.getElementById('missingDetailsModal').classList.add('hidden');
+        }
+
+        async function applyMissingDetailsAndSend() {
+            const cust = document.getElementById('popupCustomerInput').value.trim();
+            const loc = document.getElementById('popupLocationInput').value.trim();
+            if (!cust || !loc) {
+                alert('Both Customer Name and Location are required.');
+                return;
+            }
+            document.getElementById('posCustomerName').value = cust;
+            const isPickup = loc.toLowerCase().includes('pickup') || loc.toLowerCase().includes('counter');
+            orderType = isPickup ? 'Pickup' : 'Delivery';
+            selectedLocation = loc;
+            updateLocationButtonsUI();
+            closeMissingDetailsModal();
+            await submitPosOrder();
+        }
+
         async function submitPosOrder() {
             if (cart.length === 0) {
                 alert('Please add at least one item to the order.');
+                return;
+            }
+
+            const custName = document.getElementById('posCustomerName').value.trim();
+            const locVal = String(selectedLocation || '').trim();
+
+            if (!custName || !locVal) {
+                openMissingDetailsModal(custName, locVal);
                 return;
             }
 
@@ -1136,8 +1379,8 @@
             const newOrder = normalizeOrder({
                 id: now,
                 createdAt: now,
-                customer: document.getElementById('posCustomerName').value.trim() || 'Counter Customer',
-                location: selectedLocation || 'Cafe Pickup',
+                customer: custName,
+                location: locVal,
                 orderType: orderType,
                 items: formattedItems,
                 total: cart.reduce((s, i) => s + Number(i.price || 0), 0),
@@ -1150,14 +1393,14 @@
             orders.unshift(newOrder);
             cart = [];
             document.getElementById('posCustomerName').value = '';
-            setCafePickup();
+            setLocationsDefault();
             renderCart();
             renderLiveTracker();
             await syncToServer();
             showToast(`Order for ${newOrder.customer} (${newOrder.location}) sent!`);
         }
 
-        // --- Live Orders Tracker & Quick Payment Settlement ---
+        // --- Live Orders Tracker: Edit/Cancel, Payment Settlement & Confirm Delivery ---
         function renderLiveTracker() {
             const activeOrders = orders.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled');
             document.getElementById('posLiveBadge').innerText = activeOrders.length;
@@ -1174,9 +1417,10 @@
             grid.innerHTML = activeOrders.map(o => {
                 const safeId = escapeJs(o.id);
                 const isUnpaid = String(o.payment || '').toLowerCase().includes('unpaid') || String(o.payment || '').toLowerCase().includes('later');
+                const canConfirmDelivery = o.status === 'Ready for Delivery' || o.status === 'Out for Delivery';
                 let statusPill = 'bg-amber-100 text-amber-800';
                 if (o.status === 'In Progress') statusPill = 'bg-blue-100 text-blue-800';
-                if (o.status === 'Ready for Delivery' || o.status === 'Out for Delivery') statusPill = 'bg-emerald-100 text-emerald-800';
+                if (canConfirmDelivery) statusPill = 'bg-emerald-100 text-emerald-800';
 
                 const settleButtons = isUnpaid
                     ? `<div class="grid grid-cols-2 gap-1.5 pt-1">
@@ -1187,6 +1431,12 @@
                                 Mark Paid (EFTPOS)
                             </button>
                        </div>`
+                    : '';
+
+                const confirmDeliveryBtn = canConfirmDelivery
+                    ? `<button type="button" onclick="confirmOrderDelivery('${safeId}')" class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-extrabold text-xs shadow-sm transition">
+                            Confirm Delivery
+                       </button>`
                     : '';
 
                 return `
@@ -1208,10 +1458,102 @@
                                 <span class="font-black text-slate-900">$${Number(o.total).toFixed(2)}</span>
                             </div>
                             ${settleButtons}
+                            ${confirmDeliveryBtn}
+                            <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                                <button type="button" onclick="openEditOrderModal('${safeId}')" class="py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold text-xs transition">
+                                    Edit
+                                </button>
+                                <button type="button" onclick="cancelOrderFromPos('${safeId}')" class="py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl font-bold text-xs transition">
+                                    Cancel
+                                </button>
+                            </div>
                         </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        async function confirmOrderDelivery(id) {
+            const order = orders.find(o => String(o.id) === String(id));
+            if (!order) return;
+            order.status = 'Delivered';
+            order.updatedAt = Date.now();
+            renderLiveTracker();
+            await syncToServer();
+            showToast(`Delivery confirmed for ${order.customer}`);
+        }
+
+        async function cancelOrderFromPos(id) {
+            const order = orders.find(o => String(o.id) === String(id));
+            if (!order) return;
+            if (!confirm(`Cancel order for ${order.customer}?`)) return;
+            order.status = 'Cancelled';
+            order.updatedAt = Date.now();
+            renderLiveTracker();
+            await syncToServer();
+            showToast(`Cancelled order for ${order.customer}`);
+        }
+
+        function setEditOrderPayment(payValue) {
+            editOrderPaymentValue = payValue;
+            const eftBtn = document.getElementById('editPayEftpos');
+            const laterBtn = document.getElementById('editPayLater');
+            if (eftBtn) {
+                eftBtn.className = payValue === 'Paid (EFTPOS)'
+                    ? 'py-2 px-3 bg-[#ffb612] text-slate-950 rounded-xl font-extrabold transition'
+                    : 'py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition';
+            }
+            if (laterBtn) {
+                laterBtn.className = payValue === 'Unpaid (Pay Later)'
+                    ? 'py-2 px-3 bg-[#ffb612] text-slate-950 rounded-xl font-extrabold transition'
+                    : 'py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition';
+            }
+        }
+
+        function openEditOrderModal(id) {
+            const order = orders.find(o => String(o.id) === String(id));
+            if (!order) return;
+            document.getElementById('editOrderId').value = String(order.id);
+            document.getElementById('editOrderCustomer').value = order.customer || '';
+            document.getElementById('editOrderLocation').value = order.location || '';
+            document.getElementById('editOrderItems').value = order.items || '';
+
+            const isUnpaid = String(order.payment || '').toLowerCase().includes('unpaid') || String(order.payment || '').toLowerCase().includes('later');
+            setEditOrderPayment(isUnpaid ? 'Unpaid (Pay Later)' : 'Paid (EFTPOS)');
+
+            const statusSelect = document.getElementById('editOrderStatus');
+            const currentStatus = String(order.status || 'New');
+            statusSelect.value = Array.from(statusSelect.options).some(opt => opt.value === currentStatus)
+                ? currentStatus
+                : 'New';
+
+            document.getElementById('editOrderModal').classList.remove('hidden');
+        }
+
+        function closeEditOrderModal() {
+            document.getElementById('editOrderModal').classList.add('hidden');
+        }
+
+        async function saveOrderEdits() {
+            const id = document.getElementById('editOrderId').value;
+            const order = orders.find(o => String(o.id) === String(id));
+            if (!order) return;
+
+            const newLocation = document.getElementById('editOrderLocation').value.trim() || 'Cafe Pickup';
+            const isPickup = newLocation.toLowerCase().includes('pickup') || newLocation.toLowerCase().includes('counter');
+
+            order.customer = document.getElementById('editOrderCustomer').value.trim() || 'Student Customer';
+            order.location = newLocation;
+            order.orderType = isPickup ? 'Pickup' : 'Delivery';
+            order.items = document.getElementById('editOrderItems').value.trim();
+            order.payment = editOrderPaymentValue;
+            order.status = document.getElementById('editOrderStatus').value;
+            order.updatedAt = Date.now();
+
+            closeEditOrderModal();
+            renderLiveTracker();
+            await syncToServer();
+            showToast(`Saved changes for ${order.customer}`);
         }
 
         async function markOrderPaid(id, paidMethod) {

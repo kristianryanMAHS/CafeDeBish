@@ -4,8 +4,11 @@
     "orders": [
         {
             "id": 1793682739840,
+            "createdAt": 1793682739840,
+            "updatedAt": 1793682739840,
             "customer": "Y",
             "location": "E Block - CAPA Staff Room",
+            "orderType": "Delivery",
             "items": "Long Black Coffee (Short Shot, Small, Full Cream Milk)",
             "total": 2.5,
             "payment": "Portable EFTPOS",
@@ -20,6 +23,11 @@
             "name": "Long Black Coffee",
             "category": "coffee",
             "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
             "isCoffee": true,
             "inStock": true,
             "image": "images/blackcoffee.jpg"
@@ -29,6 +37,11 @@
             "name": "Short Black Coffee",
             "category": "coffee",
             "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
             "isCoffee": true,
             "inStock": true,
             "image": "images/blackcoffee.jpg"
@@ -38,6 +51,11 @@
             "name": "Flat White",
             "category": "coffee",
             "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
             "isCoffee": true,
             "inStock": true,
             "image": "images/flatwhite.jpg"
@@ -47,6 +65,11 @@
             "name": "Long Macchiato",
             "category": "coffee",
             "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
             "isCoffee": true,
             "inStock": true,
             "image": "images/macchiato.jpg"
@@ -56,6 +79,11 @@
             "name": "Short Macchiato",
             "category": "coffee",
             "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
             "isCoffee": true,
             "inStock": true,
             "image": "images/macchiato.jpg"
@@ -65,6 +93,11 @@
             "name": "Latte",
             "category": "coffee",
             "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
             "isCoffee": true,
             "inStock": true,
             "image": "images/latte.jpg"
@@ -74,6 +107,11 @@
             "name": "Cappuccino",
             "category": "coffee",
             "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
             "isCoffee": true,
             "inStock": true,
             "image": "images/cappuccino.jpg"
@@ -83,6 +121,11 @@
             "name": "Mocha",
             "category": "coffee",
             "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
             "isCoffee": true,
             "inStock": true,
             "image": "images/mocha.jpg"
@@ -92,15 +135,39 @@
             "name": "Iced Coffee",
             "category": "coffee",
             "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
             "isCoffee": true,
             "inStock": true,
             "image": "images/icedcoffee.jpg"
+        },
+        {
+            "id": "c12",
+            "name": "Iced Latte",
+            "category": "coffee",
+            "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
+            "isCoffee": true,
+            "inStock": true,
+            "image": "images/icedlatte.jpg"
         },
         {
             "id": "c10",
             "name": "Affogato",
             "category": "coffee",
             "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
             "isCoffee": true,
             "inStock": true,
             "image": "images/affogato.jpg"
@@ -110,6 +177,11 @@
             "name": "Piccolo",
             "category": "coffee",
             "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
             "isCoffee": true,
             "inStock": true,
             "image": "images/piccolo.jpg"
@@ -118,7 +190,7 @@
             "id": "t1",
             "name": "Caramel Slice",
             "category": "snacks",
-            "price": 3,
+            "price": 3.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/carmslice.jpg"
@@ -127,7 +199,7 @@
             "id": "t2",
             "name": "Lemon Slice",
             "category": "snacks",
-            "price": 3,
+            "price": 3.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/lemonslice.jpg"
@@ -136,7 +208,7 @@
             "id": "t3",
             "name": "Hedgehog Slice",
             "category": "snacks",
-            "price": 3,
+            "price": 3.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/hedgehog.jpg"
@@ -145,7 +217,7 @@
             "id": "t4",
             "name": "Melting Moments",
             "category": "snacks",
-            "price": 3,
+            "price": 3.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/meltingmoment.jpg"
@@ -154,7 +226,7 @@
             "id": "t5",
             "name": "Yoghurt Pots with Berries and Honey",
             "category": "snacks",
-            "price": 4,
+            "price": 4.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/yogurtpot.jpg"
@@ -164,6 +236,11 @@
             "name": "Hudson Lemonade",
             "category": "drinks",
             "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
             "isCoffee": false,
             "inStock": true,
             "image": "images/hudson.jpg"
@@ -173,15 +250,39 @@
             "name": "Orange Sunrise",
             "category": "drinks",
             "price": 2.5,
+            "sizes": {
+                "small": 2.5,
+                "medium": 3.5,
+                "large": 4.5
+            },
             "isCoffee": false,
             "inStock": true,
             "image": "images/orangesunrise.jpg"
+        },
+        {
+            "id": "d3",
+            "name": "Hot Chocolate",
+            "category": "drinks",
+            "price": 3.0,
+            "sizes": {
+                "small": 3.0,
+                "medium": 4.0,
+                "large": 5.0
+            },
+            "isCoffee": false,
+            "inStock": true,
+            "image": "images/hotchoc.jpg"
         },
         {
             "id": "m1",
             "name": "Chocolate Milkshake",
             "category": "drinks",
             "price": 3.5,
+            "sizes": {
+                "small": 3.5,
+                "medium": 4.5,
+                "large": 5.5
+            },
             "isCoffee": false,
             "inStock": true,
             "image": "images/chocmilk.jpg"
@@ -191,6 +292,11 @@
             "name": "Caramel Milkshake",
             "category": "drinks",
             "price": 3.5,
+            "sizes": {
+                "small": 3.5,
+                "medium": 4.5,
+                "large": 5.5
+            },
             "isCoffee": false,
             "inStock": true,
             "image": "images/caramelmilk.jpg"
@@ -200,6 +306,11 @@
             "name": "Strawberry Milkshake",
             "category": "drinks",
             "price": 3.5,
+            "sizes": {
+                "small": 3.5,
+                "medium": 4.5,
+                "large": 5.5
+            },
             "isCoffee": false,
             "inStock": true,
             "image": "images/strawmilk.jpg"
@@ -208,7 +319,7 @@
             "id": "s1",
             "name": "Bahn Mi with Chicken",
             "category": "food",
-            "price": 7,
+            "price": 7.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/bahnmichick.jpg"
@@ -217,7 +328,7 @@
             "id": "s2",
             "name": "Bahn Mi with Crispy Pork",
             "category": "food",
-            "price": 7,
+            "price": 7.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/bahnmipork.jpg"
@@ -226,7 +337,7 @@
             "id": "s3",
             "name": "Reuben Sandwich",
             "category": "food",
-            "price": 7,
+            "price": 7.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/reuben.jpg"
@@ -235,7 +346,7 @@
             "id": "s4",
             "name": "Cuban Sandwich",
             "category": "food",
-            "price": 7,
+            "price": 7.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/cuban.jpg"
@@ -244,7 +355,7 @@
             "id": "s5",
             "name": "Bellingham's Club Sandwich",
             "category": "food",
-            "price": 7,
+            "price": 7.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/bellinghamclubsandwich.jpg"
@@ -253,7 +364,7 @@
             "id": "s6",
             "name": "Mbappe's Croque Monsieur",
             "category": "food",
-            "price": 7,
+            "price": 7.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/mbappecroquemonsieur.jpg"
@@ -262,7 +373,7 @@
             "id": "s7",
             "name": "Egg Sandwich",
             "category": "food",
-            "price": 7,
+            "price": 7.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/eggsand.jpg"
@@ -271,7 +382,7 @@
             "id": "w1",
             "name": "Chicken Caesar Wrap",
             "category": "food",
-            "price": 7,
+            "price": 7.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/chickcaesarwrap.jpg"
@@ -280,7 +391,7 @@
             "id": "w2",
             "name": "Tandoori Chicken Wrap",
             "category": "food",
-            "price": 7,
+            "price": 7.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/chicktandooriwrap.jpg"
@@ -289,7 +400,7 @@
             "id": "ds1",
             "name": "Butter Chicken with Rice",
             "category": "food",
-            "price": 7,
+            "price": 7.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/butterchicken.jpg"
@@ -298,7 +409,7 @@
             "id": "ds2",
             "name": "Chicken Biryani with Rice",
             "category": "food",
-            "price": 7,
+            "price": 7.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/chickenbiryani.jpg"
@@ -307,7 +418,7 @@
             "id": "ds3",
             "name": "Pumpkin Soup",
             "category": "food",
-            "price": 5,
+            "price": 5.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/pumpkinsoup.jpg"
@@ -316,7 +427,7 @@
             "id": "ds4",
             "name": "Thai Chicken and Pumpkin Soup",
             "category": "food",
-            "price": 5,
+            "price": 5.0,
             "isCoffee": false,
             "inStock": true,
             "image": "images/thaipumpsoup.jpg"

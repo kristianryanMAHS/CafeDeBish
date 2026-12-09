@@ -1,0 +1,316 @@
+{
+  "categoryImages": {
+    "coffee": "images/gencoffee.jpg",
+    "drinks": "images/gendrinks.jpg",
+    "food": "images/genfood.jpg",
+    "snacks": "images/gensnacks.jpg"
+  },
+  "products": [
+    {
+      "id": "c1",
+      "name": "Long Black Coffee",
+      "category": "coffee",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/blackcoffee.jpg"
+    },
+    {
+      "id": "c2",
+      "name": "Short Black Coffee",
+      "category": "coffee",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/blackcoffee.jpg"
+    },
+    {
+      "id": "c3",
+      "name": "Flat White",
+      "category": "coffee",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/flatwhite.jpg"
+    },
+    {
+      "id": "c4",
+      "name": "Long Macchiato",
+      "category": "coffee",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/macchiato.jpg"
+    },
+    {
+      "id": "c5",
+      "name": "Short Macchiato",
+      "category": "coffee",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/macchiato.jpg"
+    },
+    {
+      "id": "c6",
+      "name": "Latte",
+      "category": "coffee",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/latte.jpg"
+    },
+    {
+      "id": "c7",
+      "name": "Cappuccino",
+      "category": "coffee",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/cappuccino.jpg"
+    },
+    {
+      "id": "c8",
+      "name": "Mocha",
+      "category": "coffee",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/mocha.jpg"
+    },
+    {
+      "id": "c9",
+      "name": "Iced Coffee",
+      "category": "coffee",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/icedcoffee.jpg"
+    },
+    {
+      "id": "c12",
+      "name": "Iced Latte",
+      "category": "coffee",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/icedlatte.jpg"
+    },
+    {
+      "id": "c10",
+      "name": "Affogato",
+      "category": "coffee",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/affogato.jpg"
+    },
+    {
+      "id": "c11",
+      "name": "Piccolo",
+      "category": "coffee",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/piccolo.jpg"
+    },
+    {
+      "id": "t1",
+      "name": "Caramel Slice",
+      "category": "snacks",
+      "price": 3.00,
+      "inStock": true,
+      "image": "images/carmslice.jpg"
+    },
+    {
+      "id": "t2",
+      "name": "Lemon Slice",
+      "category": "snacks",
+      "price": 3.00,
+      "inStock": true,
+      "image": "images/lemonslice.jpg"
+    },
+    {
+      "id": "t3",
+      "name": "Hedgehog Slice",
+      "category": "snacks",
+      "price": 3.00,
+      "inStock": true,
+      "image": "images/hedgehog.jpg"
+    },
+    {
+      "id": "t4",
+      "name": "Melting Moments",
+      "category": "snacks",
+      "price": 3.00,
+      "inStock": true,
+      "image": "images/meltingmoment.jpg"
+    },
+    {
+      "id": "t5",
+      "name": "Yoghurt Pots with Berries and Honey",
+      "category": "snacks",
+      "price": 4.00,
+      "inStock": true,
+      "image": "images/yogurtpot.jpg"
+    },
+    {
+      "id": "d1",
+      "name": "Hudson Lemonade",
+      "category": "drinks",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/hudson.jpg"
+    },
+    {
+      "id": "d2",
+      "name": "Orange Sunrise",
+      "category": "drinks",
+      "price": 2.50,
+      "sizes": { "small": 2.50, "medium": 3.50, "large": 4.50 },
+      "inStock": true,
+      "image": "images/orangesunrise.jpg"
+    },
+    {
+      "id": "d3",
+      "name": "Hot Chocolate",
+      "category": "drinks",
+      "price": 3.00,
+      "sizes": { "small": 3.00, "medium": 4.00, "large": 5.00 },
+      "inStock": true,
+      "image": "images/hotchoc.jpg"
+    },
+    {
+      "id": "m1",
+      "name": "Chocolate Milkshake",
+      "category": "drinks",
+      "price": 3.50,
+      "sizes": { "small": 3.50, "medium": 4.50, "large": 5.50 },
+      "inStock": true,
+      "image": "images/chocmilk.jpg"
+    },
+    {
+      "id": "m2",
+      "name": "Caramel Milkshake",
+      "category": "drinks",
+      "price": 3.50,
+      "sizes": { "small": 3.50, "medium": 4.50, "large": 5.50 },
+      "inStock": true,
+      "image": "images/caramelmilk.jpg"
+    },
+    {
+      "id": "m3",
+      "name": "Strawberry Milkshake",
+      "category": "drinks",
+      "price": 3.50,
+      "sizes": { "small": 3.50, "medium": 4.50, "large": 5.50 },
+      "inStock": true,
+      "image": "images/strawmilk.jpg"
+    },
+    {
+      "id": "s1",
+      "name": "Bahn Mi with Chicken",
+      "category": "food",
+      "price": 7.00,
+      "inStock": true,
+      "image": "images/bahnmichick.jpg"
+    },
+    {
+      "id": "s2",
+      "name": "Bahn Mi with Crispy Pork",
+      "category": "food",
+      "price": 7.00,
+      "inStock": true,
+      "image": "images/bahnmipork.jpg"
+    },
+    {
+      "id": "s3",
+      "name": "Reuben Sandwich",
+      "category": "food",
+      "price": 7.00,
+      "inStock": true,
+      "image": "images/reuben.jpg"
+    },
+    {
+      "id": "s4",
+      "name": "Cuban Sandwich",
+      "category": "food",
+      "price": 7.00,
+      "inStock": true,
+      "image": "images/cuban.jpg"
+    },
+    {
+      "id": "s5",
+      "name": "Bellingham's Club Sandwich",
+      "category": "food",
+      "price": 7.00,
+      "inStock": true,
+      "image": "images/bellinghamclubsandwich.jpg"
+    },
+    {
+      "id": "s6",
+      "name": "Mbappe's Croque Monsieur",
+      "category": "food",
+      "price": 7.00,
+      "inStock": true,
+      "image": "images/mbappecroquemonsieur.jpg"
+    },
+    {
+      "id": "s7",
+      "name": "Egg Sandwich",
+      "category": "food",
+      "price": 7.00,
+      "inStock": true,
+      "image": "images/eggsand.jpg"
+    },
+    {
+      "id": "w1",
+      "name": "Chicken Caesar Wrap",
+      "category": "food",
+      "price": 7.00,
+      "inStock": true,
+      "image": "images/chickcaesarwrap.jpg"
+    },
+    {
+      "id": "w2",
+      "name": "Tandoori Chicken Wrap",
+      "category": "food",
+      "price": 7.00,
+      "inStock": true,
+      "image": "images/chicktandooriwrap.jpg"
+    },
+    {
+      "id": "ds1",
+      "name": "Butter Chicken with Rice",
+      "category": "food",
+      "price": 7.00,
+      "inStock": true,
+      "image": "images/butterchicken.jpg"
+    },
+    {
+      "id": "ds2",
+      "name": "Chicken Biryani with Rice",
+      "category": "food",
+      "price": 7.00,
+      "inStock": true,
+      "image": "images/chickenbiryani.jpg"
+    },
+    {
+      "id": "ds3",
+      "name": "Pumpkin Soup",
+      "category": "food",
+      "price": 5.00,
+      "inStock": true,
+      "image": "images/pumpkinsoup.jpg"
+    },
+    {
+      "id": "ds4",
+      "name": "Thai Chicken and Pumpkin Soup",
+      "category": "food",
+      "price": 5.00,
+      "inStock": true,
+      "image": "images/thaipumpsoup.jpg"
+    }
+  ]
+}

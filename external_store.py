@@ -10,6 +10,18 @@ LOCAL_CACHE_FILE = os.environ.get("ORDERS_FILE", "orders.json")
 BLOB_ID_CACHE_FILE = ".jsonblob_id"
 JSONBLOB_API_BASE = "https://jsonblob.com/api/jsonBlob"
 
+BROWSER_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": "https://jsonblob.com/",
+    "Origin": "https://jsonblob.com",
+}
+
 CATEGORY_GENERIC_IMAGES = {
     "coffee": "images/gencoffee.jpg",
     "drinks": "images/gendrinks.jpg",
@@ -39,7 +51,7 @@ def load_seed_menu():
             elif isinstance(raw, list):
                 products = raw
         except Exception as e:
-            print(f"[external_store] Warning: Could not read {MENU_SEED_FILE}: {e}")
+            print(f"[external_store] Warning: Could not read {MENU_SEED_FILE}: {e}", flush=True)
 
     normalized = [normalize_product(p, category_images) for p in products if isinstance(p, dict)]
     return normalized, category_images
@@ -130,14 +142,15 @@ def _persist_blob_id(blob_id):
 
 def _remote_create_blob(state):
     body = json.dumps(state).encode("utf-8")
+    headers = {
+        **BROWSER_HEADERS,
+        "Content-Type": "application/json",
+    }
     req = urllib.request.Request(
         JSONBLOB_API_BASE,
         data=body,
         method="POST",
-        headers={
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
+        headers=headers,
     )
     with urllib.request.urlopen(req, timeout=8) as resp:
         blob_id = (
@@ -150,10 +163,10 @@ def _remote_create_blob(state):
             blob_id = location.rstrip("/").split("/")[-1].strip()
         if blob_id:
             _persist_blob_id(blob_id)
-            print("============================================================")
-            print(f"[external_store] Created JSONBlob ID: {blob_id}")
-            print(f"[external_store] Add JSONBLOB_ID={blob_id} in Render Environment Variables to keep this store across redeploys.")
-            print("============================================================")
+            print("============================================================", flush=True)
+            print(f"[external_store] Created JSONBlob ID: {blob_id}", flush=True)
+            print(f"[external_store] Add JSONBLOB_ID={blob_id} in Render Environment Variables to keep this store across redeploys.", flush=True)
+            print("============================================================", flush=True)
         return blob_id
 
 
@@ -162,7 +175,7 @@ def _remote_get_blob(blob_id):
     req = urllib.request.Request(
         url,
         method="GET",
-        headers={"Accept": "application/json"},
+        headers=BROWSER_HEADERS,
     )
     with urllib.request.urlopen(req, timeout=8) as resp:
         return json.loads(resp.read().decode("utf-8"))
@@ -171,14 +184,15 @@ def _remote_get_blob(blob_id):
 def _remote_put_blob(blob_id, state):
     url = f"{JSONBLOB_API_BASE}/{blob_id}"
     body = json.dumps(state).encode("utf-8")
+    headers = {
+        **BROWSER_HEADERS,
+        "Content-Type": "application/json",
+    }
     req = urllib.request.Request(
         url,
         data=body,
         method="PUT",
-        headers={
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
+        headers=headers,
     )
     with urllib.request.urlopen(req, timeout=8) as resp:
         return resp.status in (200, 201, 204)
@@ -191,7 +205,7 @@ def _write_local_backup(state):
             json.dump(state, f, indent=2)
         os.replace(tmp_file, LOCAL_CACHE_FILE)
     except Exception as e:
-        print(f"[external_store] Local backup write skipped: {e}")
+        print(f"[external_store] Local backup write skipped: {e}", flush=True)
 
 
 def _read_local_backup():
@@ -248,7 +262,7 @@ def get_state(force_remote=False):
                 _write_local_backup(_MEMORY_STATE)
                 return _MEMORY_STATE
             except Exception as e:
-                print(f"[external_store] Remote GET failed ({e}), falling back to local cache.")
+                print(f"[external_store] Remote GET failed ({e}), falling back to local cache.", flush=True)
 
         local_raw = _read_local_backup()
         if local_raw:
@@ -262,7 +276,7 @@ def get_state(force_remote=False):
             else:
                 _remote_put_blob(blob_id, _MEMORY_STATE)
         except Exception as e:
-            print(f"[external_store] Remote init skipped ({e}); running with local cache.")
+            print(f"[external_store] Remote init skipped ({e}); running with local cache.", flush=True)
 
         _write_local_backup(_MEMORY_STATE)
         return _MEMORY_STATE
@@ -288,11 +302,11 @@ def commit_state(next_state):
                 try:
                     _remote_create_blob(coerced)
                 except Exception as inner_e:
-                    print(f"[external_store] Recreate blob failed: {inner_e}")
+                    print(f"[external_store] Recreate blob failed: {inner_e}", flush=True)
             else:
-                print(f"[external_store] Remote PUT HTTP error: {e}")
+                print(f"[external_store] Remote PUT HTTP error: {e}", flush=True)
         except Exception as e:
-            print(f"[external_store] Remote PUT failed: {e}")
+            print(f"[external_store] Remote PUT failed: {e}", flush=True)
 
         return _MEMORY_STATE
 

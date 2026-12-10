@@ -158,20 +158,13 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
         self._send_json(404, {"error": "Endpoint not found"})
 
 
+def _run_warm():
+    with STATE_LOCK:
+        external_store.warm_store_once()
+
+
 if __name__ == "__main__":
     print(f"Starting Cafe de Bish Server on 0.0.0.0:{PORT}...", flush=True)
     with ThreadingTCPServer(("0.0.0.0", PORT), CafeHandler) as httpd:
-        threading.Thread(
-            target=lambda: (
-                external_store.warm_store_once()
-                if STATE_LOCK.acquire()
-                else None
-            ),
-            daemon=True,
-        ).start()
-        # Run warm_store_once safely with STATE_LOCK
-        def _run_warm():
-            with STATE_LOCK:
-                external_store.warm_store_once()
         threading.Thread(target=_run_warm, daemon=True).start()
         httpd.serve_forever()

@@ -102,6 +102,9 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                 current = dict(external_store.get_state())
                 current["orders"] = list(current.get("orders", []))
                 current["products"] = list(current.get("products", []))
+                current["extrasStock"] = dict(
+                    external_store.normalize_extras_stock(current.get("extrasStock"))
+                )
                 is_open = bool(current.get("cafeOpen", True))
 
                 if isinstance(payload, dict):
@@ -140,6 +143,11 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
 
                     if "products" in payload and isinstance(payload["products"], list):
                         current["products"] = payload["products"]
+
+                    if "extrasStock" in payload and isinstance(payload["extrasStock"], dict):
+                        current["extrasStock"] = external_store.normalize_extras_stock(
+                            payload["extrasStock"]
+                        )
 
                 elif isinstance(payload, list):
                     if not is_open:

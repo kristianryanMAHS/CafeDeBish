@@ -7,20 +7,15 @@ from datetime import datetime, timezone
 
 MENU_SEED_FILE = os.environ.get("MENU_SEED_FILE", "menu.json")
 LOCAL_CACHE_FILE = os.environ.get("ORDERS_FILE", "orders.json")
-BLOB_ID_CACHE_FILE = ".jsonblob_id"
-JSONBLOB_API_BASE = "https://jsonblob.com/api/jsonBlob"
+BIN_ID_CACHE_FILE = ".jsonbin_id"
 
-BROWSER_HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/131.0.0.0 Safari/537.36"
-    ),
-    "Accept": "application/json, text/plain, */*",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Referer": "https://jsonblob.com/",
-    "Origin": "https://jsonblob.com",
-}
+JSONBIN_API_BASE = "https://api.jsonbin.io/v3/b"
+JSONBIN_BIN_ID = os.environ.get("JSONBIN_BIN_ID", "").strip()
+JSONBIN_API_KEY = (
+    os.environ.get("JSONBIN_MASTER_KEY", "").strip()
+    or os.environ.get("JSONBIN_ACCESS_KEY", "").strip()
+    or os.environ.get("JSONBIN_API_KEY", "").strip()
+)
 
 CATEGORY_GENERIC_IMAGES = {
     "coffee": "images/gencoffee.jpg",
@@ -31,7 +26,21 @@ CATEGORY_GENERIC_IMAGES = {
 
 _STORE_LOCK = threading.Lock()
 _MEMORY_STATE = None
-_ACTIVE_BLOB_ID = None
+_ACTIVE_BIN_ID = None
+_WARMED = False
+
+
+def _jsonbin_headers(include_json_type=False):
+    headers = {
+        "Accept": "application/json",
+        "User-Agent": "CafeDeBish-Store/1.0",
+        "X-Bin-Meta": "false",
+    }
+    if include_json_type:
+        headers["Content-Type"] = "application/json"
+    if JSONBIN_API_KEY:
+        headers["X-Master-Key"] = JSONBIN_API_KEY
+    return headers
 
 
 def load_seed_menu():
@@ -97,7 +106,11 @@ def normalize_product(prod, category_images=None):
 def build_initial_state():
     seed_products, _ = load_seed_menu()
     local_raw = _read_local_backup()
-    initial_orders = local_raw.get("orders", []) if isinstance(local_raw, dict) and isinstance(local_raw.get("orders"), list) else []
+    initial_orders = (
+        local_raw.get("orders", [])
+        if isinstance(local_raw, dict) and isinstance(local_raw.get("orders"), list)
+        else []
+    )
     initial_open = bool(local_raw.get("cafeOpen", True)) if isinstance(local_raw, dict) else True
     return {
         "cafeOpen": initial_open,
@@ -107,92 +120,97 @@ def build_initial_state():
     }
 
 
-def _resolve_blob_id():
-    global _ACTIVE_BLOB_ID
-    if _ACTIVE_BLOB_ID:
-        return _ACTIVE_BLOB_ID
+def resolve_bin_id():
+    global _ACTIVE_BIN_ID
+    if _ACTIVE_BIN_ID:
+        return _ACTIVE_BIN_ID
 
-    env_id = str(os.environ.get("JSONBLOB_ID", "")).strip()
-    if env_id:
-        _ACTIVE_BLOB_ID = env_id
-        return _ACTIVE_BLOB_ID
+    if JSONBIN_BIN_ID:
+        _ACTIVE_BIN_ID = JSONBIN_BIN_ID
+        return _ACTIVE_BIN_ID
 
-    if os.path.exists(BLOB_ID_CACHE_FILE):
+    if os.path.exists(BIN_ID_CACHE_FILE):
         try:
-            with open(BLOB_ID_CACHE_FILE, "r", encoding="utf-8") as f:
+            with open(BIN_ID_CACHE_FILE, "r", encoding="utf-8") as f:
                 cached = f.read().strip()
             if cached:
-                _ACTIVE_BLOB_ID = cached
-                return _ACTIVE_BLOB_ID
+                _ACTIVE_BIN_ID = cached
+                return _ACTIVE_BIN_ID
         except Exception:
             pass
 
     return None
 
 
-def _persist_blob_id(blob_id):
-    global _ACTIVE_BLOB_ID
-    _ACTIVE_BLOB_ID = blob_id
+def _persist_bin_id(bin_id):
+    global _ACTIVE_BIN_ID
+    _ACTIVE_BIN_ID = bin_id
     try:
-        with open(BLOB_ID_CACHE_FILE, "w", encoding="utf-8") as f:
-            f.write(blob_id)
+        with open(BIN_ID_CACHE_FILE, "w", encoding="utf-8") as f:
+            f.write(bin_id)
     except Exception:
         pass
 
 
-def _remote_create_blob(state):
+def _extract_bin_payload(raw_json):
+    if isinstance(raw_json, dict) and isinstance(raw_json.get("record"), dict):
+        return raw_json["record"]
+    return raw_json
+
+
+def _remote_create_bin(state):
+    if not JSONBIN_API_KEY:
+        print("[external_store] JSONBIN_MASTER_KEY not set; using local cache only.", flush=True)
+        return None
+
     body = json.dumps(state).encode("utf-8")
-    headers = {
-        **BROWSER_HEADERS,
-        "Content-Type": "application/json",
-    }
+    headers = _jsonbin_headers(include_json_type=True)
+    headers["X-Bin-Name"] = "CafeDeBishState"
+    headers["X-Bin-Private"] = "true"
+
     req = urllib.request.Request(
-        JSONBLOB_API_BASE,
+        JSONBIN_API_BASE,
         data=body,
         method="POST",
         headers=headers,
     )
     with urllib.request.urlopen(req, timeout=8) as resp:
-        blob_id = (
-            resp.headers.get("X-Jsonblob-Id")
-            or resp.headers.get("X-jsonblob")
-            or ""
-        ).strip()
-        if not blob_id:
-            location = resp.headers.get("Location") or ""
-            blob_id = location.rstrip("/").split("/")[-1].strip()
-        if blob_id:
-            _persist_blob_id(blob_id)
+        data = json.loads(resp.read().decode("utf-8"))
+        meta = data.get("metadata") if isinstance(data, dict) else {}
+        bin_id = str((meta or {}).get("id") or data.get("id") or "").strip()
+        if bin_id:
+            _persist_bin_id(bin_id)
             print("============================================================", flush=True)
-            print(f"[external_store] Created JSONBlob ID: {blob_id}", flush=True)
-            print(f"[external_store] Add JSONBLOB_ID={blob_id} in Render Environment Variables to keep this store across redeploys.", flush=True)
+            print(f"[external_store] Created JSONBin ID: {bin_id}", flush=True)
+            print(f"[external_store] Add JSONBIN_BIN_ID={bin_id} in Render Environment Variables.", flush=True)
             print("============================================================", flush=True)
-        return blob_id
+        return bin_id
 
 
-def _remote_get_blob(blob_id):
-    url = f"{JSONBLOB_API_BASE}/{blob_id}"
+def _remote_get_bin(bin_id):
+    if not JSONBIN_API_KEY:
+        raise RuntimeError("Missing JSONBin API key")
+    url = f"{JSONBIN_API_BASE}/{bin_id}/latest"
     req = urllib.request.Request(
         url,
         method="GET",
-        headers=BROWSER_HEADERS,
+        headers=_jsonbin_headers(include_json_type=False),
     )
     with urllib.request.urlopen(req, timeout=8) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        raw = json.loads(resp.read().decode("utf-8"))
+        return _extract_bin_payload(raw)
 
 
-def _remote_put_blob(blob_id, state):
-    url = f"{JSONBLOB_API_BASE}/{blob_id}"
+def _remote_put_bin(bin_id, state):
+    if not JSONBIN_API_KEY:
+        return False
+    url = f"{JSONBIN_API_BASE}/{bin_id}"
     body = json.dumps(state).encode("utf-8")
-    headers = {
-        **BROWSER_HEADERS,
-        "Content-Type": "application/json",
-    }
     req = urllib.request.Request(
         url,
         data=body,
         method="PUT",
-        headers=headers,
+        headers=_jsonbin_headers(include_json_type=True),
     )
     with urllib.request.urlopen(req, timeout=8) as resp:
         return resp.status in (200, 201, 204)
@@ -248,42 +266,63 @@ def _coerce_state(raw):
 
 
 def get_state(force_remote=False):
-    """Return current cafe state from memory, syncing with JSONBlob on startup or when requested."""
+    """Return current cafe state fast from memory/local cache, syncing with JSONBin when requested."""
     global _MEMORY_STATE
     with _STORE_LOCK:
         if _MEMORY_STATE is not None and not force_remote:
             return _MEMORY_STATE
 
-        blob_id = _resolve_blob_id()
-        if blob_id:
+        if _MEMORY_STATE is None:
+            local_raw = _read_local_backup()
+            _MEMORY_STATE = _coerce_state(local_raw) if local_raw else build_initial_state()
+            _write_local_backup(_MEMORY_STATE)
+
+        if not force_remote and not JSONBIN_API_KEY:
+            return _MEMORY_STATE
+
+        bin_id = resolve_bin_id()
+        if JSONBIN_API_KEY:
             try:
-                remote_raw = _remote_get_blob(blob_id)
-                _MEMORY_STATE = _coerce_state(remote_raw)
-                _write_local_backup(_MEMORY_STATE)
-                return _MEMORY_STATE
+                if bin_id:
+                    remote_raw = _remote_get_bin(bin_id)
+                    _MEMORY_STATE = _coerce_state(remote_raw)
+                    _write_local_backup(_MEMORY_STATE)
+                else:
+                    created = _remote_create_bin(_MEMORY_STATE)
+                    if created:
+                        _write_local_backup(_MEMORY_STATE)
+            except urllib.error.HTTPError as e:
+                if e.code == 404 and bin_id:
+                    try:
+                        _remote_create_bin(_MEMORY_STATE)
+                        _write_local_backup(_MEMORY_STATE)
+                    except Exception as inner_e:
+                        print(f"[external_store] Recreate bin failed: {inner_e}", flush=True)
+                else:
+                    print(f"[external_store] Remote GET HTTP error ({e.code}); using local/memory state.", flush=True)
             except Exception as e:
-                print(f"[external_store] Remote GET failed ({e}), falling back to local cache.", flush=True)
+                print(f"[external_store] Remote GET skipped ({e}); using local/memory state.", flush=True)
 
-        local_raw = _read_local_backup()
-        if local_raw:
-            _MEMORY_STATE = _coerce_state(local_raw)
-        else:
-            _MEMORY_STATE = build_initial_state()
-
-        try:
-            if not blob_id:
-                _remote_create_blob(_MEMORY_STATE)
-            else:
-                _remote_put_blob(blob_id, _MEMORY_STATE)
-        except Exception as e:
-            print(f"[external_store] Remote init skipped ({e}); running with local cache.", flush=True)
-
-        _write_local_backup(_MEMORY_STATE)
         return _MEMORY_STATE
 
 
+def warm_store_once():
+    """Run a single non-blocking startup sync after the HTTP server has bound its port."""
+    global _WARMED
+    if _WARMED:
+        return
+    _WARMED = True
+    state = get_state(force_remote=True)
+    bin_id = resolve_bin_id()
+    print(
+        f"[external_store] Ready | BIN_ID={bin_id or '(none)'} | "
+        f"Products={len(state.get('products', []))} | Orders={len(state.get('orders', []))}",
+        flush=True,
+    )
+
+
 def commit_state(next_state):
-    """Save updated state to memory, local backup, and JSONBlob."""
+    """Save updated state to memory, local backup, and JSONBin."""
     global _MEMORY_STATE
     with _STORE_LOCK:
         coerced = _coerce_state(next_state)
@@ -291,18 +330,21 @@ def commit_state(next_state):
         _MEMORY_STATE = coerced
         _write_local_backup(coerced)
 
-        blob_id = _resolve_blob_id()
+        if not JSONBIN_API_KEY:
+            return _MEMORY_STATE
+
+        bin_id = resolve_bin_id()
         try:
-            if blob_id:
-                _remote_put_blob(blob_id, coerced)
+            if bin_id:
+                _remote_put_bin(bin_id, coerced)
             else:
-                _remote_create_blob(coerced)
+                _remote_create_bin(coerced)
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 try:
-                    _remote_create_blob(coerced)
+                    _remote_create_bin(coerced)
                 except Exception as inner_e:
-                    print(f"[external_store] Recreate blob failed: {inner_e}", flush=True)
+                    print(f"[external_store] Recreate bin failed: {inner_e}", flush=True)
             else:
                 print(f"[external_store] Remote PUT HTTP error: {e}", flush=True)
         except Exception as e:

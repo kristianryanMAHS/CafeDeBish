@@ -2,182 +2,27 @@ import http.server
 import json
 import os
 import socketserver
+import sys
 import threading
-import urllib.error
-import urllib.request
 from datetime import datetime, timezone
 
+import external_store
+
+sys.stdout.reconfigure(line_buffering=True)
+sys.stderr.reconfigure(line_buffering=True)
+
 PORT = int(os.environ.get("PORT", 8000))
-ORDERS_FILE = os.environ.get("ORDERS_FILE", "orders.json")
-JSONBLOB_ID = os.environ.get("JSONBLOB_ID", "").strip()
-JSONBLOB_BASE = "https://jsonblob.com/api/jsonBlob"
-FILE_LOCK = threading.Lock()
-ACTIVE_BLOB_ID = JSONBLOB_ID
+STATE_LOCK = threading.Lock()
 
 
-def build_default_state():
-    return {
-        "cafeOpen": True,
-        "lastUpdated": datetime.now(timezone.utc).isoformat(),
-        "orders": [],
-        "products": [],
-    }
-
-
-def _normalize_state_dict(raw):
-    state = build_default_state()
-    if isinstance(raw, list):
-        state["orders"] = raw
-        return state
-    if isinstance(raw, dict):
-        if "cafeOpen" in raw:
-            state["cafeOpen"] = bool(raw["cafeOpen"])
-        elif "isOpen" in raw:
-            state["cafeOpen"] = bool(raw["isOpen"])
-        elif "paused" in raw:
-            state["cafeOpen"] = not bool(raw["paused"])
-        if raw.get("lastUpdated"):
-            state["lastUpdated"] = str(raw["lastUpdated"])
-        state["orders"] = raw.get("orders", []) if isinstance(raw.get("orders"), list) else []
-        state["products"] = raw.get("products", []) if isinstance(raw.get("products"), list) else []
-    return state
-
-
-def _read_local_state_unlocked():
-    if not os.path.exists(ORDERS_FILE):
-        return None
-    try:
-        with open(ORDERS_FILE, "r", encoding="utf-8") as f:
-            raw = json.load(f)
-        return _normalize_state_dict(raw)
-    except Exception as e:
-        print(f"Warning: {ORDERS_FILE} could not be read ({e}).")
-        return None
-
-
-def _write_local_state_unlocked(state):
-    tmp_file = f"{ORDERS_FILE}.tmp"
-    with open(tmp_file, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=4)
-    os.replace(tmp_file, ORDERS_FILE)
-
-
-def _fetch_jsonblob_state(blob_id):
-    if not blob_id:
-        return None
-    url = f"{JSONBLOB_BASE}/{blob_id}"
-    req = urllib.request.Request(
-        url,
-        headers={"Accept": "application/json", "User-Agent": "CafeDeBish-Server/1.0"},
-        method="GET",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=6) as resp:
-            body = resp.read().decode("utf-8")
-            parsed = json.loads(body) if body else {}
-            return _normalize_state_dict(parsed)
-    except urllib.error.HTTPError as e:
-        print(f"Warning: JSONBlob GET failed ({e.code}) for ID {blob_id}.")
-        return None
-    except Exception as e:
-        print(f"Warning: JSONBlob GET error for ID {blob_id}: {e}")
-        return None
-
-
-def _create_jsonblob(initial_state):
-    body = json.dumps(initial_state).encode("utf-8")
-    req = urllib.request.Request(
-        JSONBLOB_BASE,
-        data=body,
-        headers={
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "User-Agent": "CafeDeBish-Server/1.0",
-        },
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            location = resp.headers.get("Location", "")
-            blob_id = resp.headers.get("X-Jsonblob-Id", "").strip()
-            if not blob_id and location:
-                blob_id = location.rstrip("/").split("/")[-1].strip()
-            if blob_id:
-                print(f"Created new JSONBlob ID: {blob_id}")
-                print(f"Set Render Environment Variable -> JSONBLOB_ID={blob_id}")
-            return blob_id
-    except Exception as e:
-        print(f"Warning: Could not create JSONBlob on startup: {e}")
-        return ""
-
-
-def _push_jsonblob_state(blob_id, state):
-    if not blob_id:
-        return False
-    url = f"{JSONBLOB_BASE}/{blob_id}"
-    body = json.dumps(state).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=body,
-        headers={
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "User-Agent": "CafeDeBish-Server/1.0",
-        },
-        method="PUT",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=6) as resp:
-            return 200 <= resp.status < 300
-    except Exception as e:
-        print(f"Warning: JSONBlob PUT failed for ID {blob_id}: {e}")
-        return False
-
-
-def _read_state_unlocked():
-    global ACTIVE_BLOB_ID
-
-    remote_state = _fetch_jsonblob_state(ACTIVE_BLOB_ID)
-    local_state = _read_local_state_unlocked()
-
-    if remote_state is not None:
-        _write_local_state_unlocked(remote_state)
-        return remote_state
-
-    if local_state is not None:
-        return local_state
-
-    initial = build_default_state()
-    _write_local_state_unlocked(initial)
-    if not ACTIVE_BLOB_ID:
-        created_id = _create_jsonblob(initial)
-        if created_id:
-            ACTIVE_BLOB_ID = created_id
-    return initial
-
-
-def _write_state_unlocked(state):
-    global ACTIVE_BLOB_ID
-    state["lastUpdated"] = datetime.now(timezone.utc).isoformat()
-    _write_local_state_unlocked(state)
-
-    if ACTIVE_BLOB_ID:
-        _push_jsonblob_state(ACTIVE_BLOB_ID, state)
-    else:
-        created_id = _create_jsonblob(state)
-        if created_id:
-            ACTIVE_BLOB_ID = created_id
-            _push_jsonblob_state(ACTIVE_BLOB_ID, state)
-
-
-def load_state():
-    with FILE_LOCK:
-        return _read_state_unlocked()
+def load_state(force_remote=False):
+    with STATE_LOCK:
+        return external_store.get_state(force_remote=force_remote)
 
 
 def save_state(state):
-    with FILE_LOCK:
-        _write_state_unlocked(state)
+    with STATE_LOCK:
+        return external_store.commit_state(state)
 
 
 class ThreadingTCPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
@@ -239,21 +84,24 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if clean_path == "/api/status":
-            with FILE_LOCK:
-                state = _read_state_unlocked()
+            with STATE_LOCK:
+                state = dict(external_store.get_state())
                 if "cafeOpen" in payload:
                     state["cafeOpen"] = bool(payload["cafeOpen"])
                 elif "isOpen" in payload:
                     state["cafeOpen"] = bool(payload["isOpen"])
                 else:
                     state["cafeOpen"] = not bool(state.get("cafeOpen", True))
-                _write_state_unlocked(state)
-            self._send_json(200, {"status": "success", "cafeOpen": state["cafeOpen"], "state": state})
+                state["lastUpdated"] = datetime.now(timezone.utc).isoformat()
+                saved = external_store.commit_state(state)
+            self._send_json(200, {"status": "success", "cafeOpen": saved["cafeOpen"], "state": saved})
             return
 
         if clean_path in ("/api/orders", "/api/state"):
-            with FILE_LOCK:
-                current = _read_state_unlocked()
+            with STATE_LOCK:
+                current = dict(external_store.get_state())
+                current["orders"] = list(current.get("orders", []))
+                current["products"] = list(current.get("products", []))
                 is_open = bool(current.get("cafeOpen", True))
 
                 if isinstance(payload, dict):
@@ -302,17 +150,19 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                         return
                     current["orders"] = payload
 
-                _write_state_unlocked(current)
-            self._send_json(200, {"status": "success", "state": current})
+                current["lastUpdated"] = datetime.now(timezone.utc).isoformat()
+                saved = external_store.commit_state(current)
+            self._send_json(200, {"status": "success", "state": saved})
             return
 
         self._send_json(404, {"error": "Endpoint not found"})
 
 
 if __name__ == "__main__":
-    load_state()
-    if ACTIVE_BLOB_ID:
-        print(f"Using JSONBLOB_ID: {ACTIVE_BLOB_ID}")
-    print(f"Starting Cafe de Bish Server on 0.0.0.0:{PORT}...")
+    initial_state = load_state(force_remote=True)
+    blob_id = external_store._resolve_blob_id()
+    print(f"Using JSONBLOB_ID: {blob_id or '(none)'}", flush=True)
+    print(f"Loaded {len(initial_state.get('products', []))} products and {len(initial_state.get('orders', []))} orders.", flush=True)
+    print(f"Starting Cafe de Bish Server on 0.0.0.0:{PORT}...", flush=True)
     with ThreadingTCPServer(("0.0.0.0", PORT), CafeHandler) as httpd:
         httpd.serve_forever()

@@ -116,39 +116,50 @@
         </section>
 
         <!-- VIEW 2: MENU & STOCK MANAGEMENT -->
-        <section id="view-menu" class="flex-1 hidden flex-col overflow-hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
-            <div class="flex flex-wrap justify-between items-center gap-4 mb-6 shrink-0">
-                <div>
-                    <h2 class="text-xl font-bold text-slate-800">Menu &amp; Stock Control</h2>
-                    <p class="text-xs text-slate-500">Add new items, change prices, select product photos, or toggle out-of-stock status.</p>
+        <section id="view-menu" class="flex-1 hidden flex-col overflow-y-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-6 gap-6">
+            <div>
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">Menu &amp; Stock Control</h2>
+                        <p class="text-xs text-slate-500">Add new items, change prices, select product photos, or toggle out-of-stock status.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="menuCategoryFilter" onchange="renderMenuTable()" class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700">
+                            <option value="all">All Categories</option>
+                            <option value="coffee">Coffee</option>
+                            <option value="snacks">Snacks</option>
+                            <option value="drinks">Drinks</option>
+                            <option value="food">Food</option>
+                        </select>
+                        <button onclick="openProductModal()" class="px-4 py-2 bg-[#ffb612] hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl shadow transition">
+                            + Add New Item
+                        </button>
+                    </div>
                 </div>
-                <div class="flex gap-2">
-                    <select id="menuCategoryFilter" onchange="renderMenuTable()" class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700">
-                        <option value="all">All Categories</option>
-                        <option value="coffee">Coffee</option>
-                        <option value="snacks">Snacks</option>
-                        <option value="drinks">Drinks</option>
-                        <option value="food">Food</option>
-                    </select>
-                    <button onclick="openProductModal()" class="px-4 py-2 bg-[#ffb612] hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl shadow transition">
-                        + Add New Item
-                    </button>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-400">
+                                <th class="py-3 px-4">Item</th>
+                                <th class="py-3 px-4">Category</th>
+                                <th class="py-3 px-4">Price</th>
+                                <th class="py-3 px-4">Stock Status</th>
+                                <th class="py-3 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="menuTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
                 </div>
             </div>
 
-            <div class="flex-1 overflow-y-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-400">
-                            <th class="py-3 px-4">Item</th>
-                            <th class="py-3 px-4">Category</th>
-                            <th class="py-3 px-4">Price</th>
-                            <th class="py-3 px-4">Stock Status</th>
-                            <th class="py-3 px-4 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="menuTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-                </table>
+            <!-- Extras Availability Section -->
+            <div class="pt-5 border-t border-slate-200">
+                <div class="mb-3">
+                    <h3 class="text-base font-extrabold text-slate-900">Extras Stock</h3>
+                    <p class="text-xs text-slate-500">Toggle extras out of stock to grey them out in New Order pop-ups.</p>
+                </div>
+                <div id="extrasStockList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
             </div>
         </section>
 
@@ -227,12 +238,6 @@
             <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-5 flex flex-col overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
                     <h3 class="font-bold text-base text-slate-800">New Order &mdash; Add Items</h3>
-                    <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
-                        <span class="text-[11px] font-extrabold uppercase text-slate-600">Quantity</span>
-                        <button type="button" onclick="stepNewOrderQty(-1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-black text-xs hover:bg-slate-100">&minus;</button>
-                        <input type="number" id="qoItemQty" min="1" max="50" value="1" oninput="sanitizeNewOrderQty()" class="w-11 text-center font-black text-xs bg-transparent focus:outline-none">
-                        <button type="button" onclick="stepNewOrderQty(1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-black text-xs hover:bg-slate-100">+</button>
-                    </div>
                 </div>
                 <div class="flex gap-2 mb-4 overflow-x-auto pb-1 shrink-0" id="qoCategoryTabs">
                     <button onclick="filterQO('coffee', this)" class="qo-cat-btn px-3.5 py-1.5 bg-[#005b45] text-white rounded-xl text-xs font-bold">Coffee</button>
@@ -297,12 +302,16 @@
 
     </main>
 
-    <!-- Drink / Coffee Customization Modal (Long Shot default, Half Strength lower, Extras) -->
+    <!-- Drink / Coffee Customization Modal -->
     <div id="drinkModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
         <div class="bg-white rounded-3xl p-6 max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-emerald-200 space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <h3 class="text-base font-bold text-slate-900" id="modalDrinkTitle">Customize Drink</h3>
-                <span id="modalDrinkQtyLabel" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-950">Qty: 1</span>
+                <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-2 py-1 rounded-xl">
+                    <button type="button" onclick="stepModalQty('drink', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-black text-xs hover:bg-slate-50">&minus;</button>
+                    <span id="modalDrinkQtyLabel" class="min-w-[24px] text-center text-xs font-extrabold text-slate-900">1</span>
+                    <button type="button" onclick="stepModalQty('drink', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-black text-xs hover:bg-slate-50">+</button>
+                </div>
             </div>
             <div class="space-y-3 text-xs">
                 <div id="shotTypeSection">
@@ -336,7 +345,7 @@
                 <!-- Extras: Whipped Cream & Flavoured Shots -->
                 <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3 space-y-2.5">
                     <div class="text-[11px] font-extrabold uppercase text-amber-950">Extras</div>
-                    <label class="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                    <label id="whippedCreamLabel" class="flex items-center gap-2 font-bold text-slate-800 cursor-pointer transition">
                         <input type="checkbox" id="extraWhippedCream" class="w-4 h-4 rounded accent-[#005b45]">
                         <span>Whipped Cream</span>
                     </label>
@@ -368,6 +377,30 @@
             <div class="flex gap-2 pt-2">
                 <button type="button" onclick="closeDrinkModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
                 <button type="button" onclick="confirmDrinkAdd()" class="flex-1 py-2.5 bg-[#ffb612] text-slate-950 rounded-xl text-xs font-extrabold shadow">Add to Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Food & Snacks Options Modal (Quantity + Notes) -->
+    <div id="foodOptionsModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-slate-900" id="modalFoodTitle">Item Options</h3>
+                <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-2 py-1 rounded-xl">
+                    <button type="button" onclick="stepModalQty('food', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-black text-xs hover:bg-slate-50">&minus;</button>
+                    <span id="modalFoodQtyLabel" class="min-w-[24px] text-center text-xs font-extrabold text-slate-900">1</span>
+                    <button type="button" onclick="stepModalQty('food', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-black text-xs hover:bg-slate-50">+</button>
+                </div>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label for="foodItemNotes" class="block font-bold text-slate-600 uppercase mb-1">Notes</label>
+                    <input type="text" id="foodItemNotes" placeholder="e.g. No onion, extra napkins" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="closeFoodOptionsModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
+                <button type="button" onclick="confirmFoodOptionsAdd()" class="flex-1 py-2.5 bg-[#ffb612] text-slate-950 rounded-xl text-xs font-extrabold shadow">Add to Order</button>
             </div>
         </div>
     </div>
@@ -406,21 +439,38 @@
                     <label class="block font-bold text-slate-600 uppercase mb-1">Item Name</label>
                     <input type="text" id="prodName" placeholder="e.g. Iced Latte" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold text-slate-600 uppercase mb-1">Category</label>
+                    <select id="prodCat" onchange="handleProdCatChange()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                        <option value="coffee">Coffee</option>
+                        <option value="snacks">Snacks</option>
+                        <option value="drinks">Drinks</option>
+                        <option value="food">Food</option>
+                    </select>
+                </div>
+
+                <!-- Single Price input for Food & Snacks -->
+                <div id="singlePriceGroup">
+                    <label class="block font-bold text-slate-600 uppercase mb-1">Price ($)</label>
+                    <input type="number" step="0.10" id="prodPrice" placeholder="3.50" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+
+                <!-- Small / Medium / Large Price inputs for Coffee & Drinks -->
+                <div id="sizedPriceGroup" class="hidden grid-cols-3 gap-2">
                     <div>
-                        <label class="block font-bold text-slate-600 uppercase mb-1">Category</label>
-                        <select id="prodCat" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
-                            <option value="coffee">Coffee</option>
-                            <option value="snacks">Snacks</option>
-                            <option value="drinks">Drinks</option>
-                            <option value="food">Food</option>
-                        </select>
+                        <label class="block font-bold text-slate-600 uppercase mb-1">Small ($)</label>
+                        <input type="number" step="0.10" id="prodPriceSmall" placeholder="2.50" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-600 uppercase mb-1">Price ($)</label>
-                        <input type="number" step="0.10" id="prodPrice" placeholder="3.50" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                        <label class="block font-bold text-slate-600 uppercase mb-1">Medium ($)</label>
+                        <input type="number" step="0.10" id="prodPriceMedium" placeholder="3.50" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 uppercase mb-1">Large ($)</label>
+                        <input type="number" step="0.10" id="prodPriceLarge" placeholder="4.50" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
                     </div>
                 </div>
+
                 <div>
                     <label class="block font-bold text-slate-600 uppercase mb-1">Product Image (Library or URL)</label>
                     <select id="prodImageSelect" onchange="handleProdImageSelectChange()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl mb-2">
@@ -499,6 +549,10 @@
         );
 
         const PRODUCT_IMAGE_LIBRARY = [
+            'images/gencoffee.jpg',
+            'images/gendrinks.jpg',
+            'images/genfood.jpg',
+            'images/gensnacks.jpg',
             'images/affogato.jpg',
             'images/bahnmichick.jpg',
             'images/bahnmipork.jpg',
@@ -535,10 +589,25 @@
             'images/yogurtpot.jpg'
         ];
 
+        const EXTRAS_CATALOG = [
+            { key: 'whippedCream', label: 'Whipped Cream', matchValue: 'Whipped Cream' },
+            { key: 'butterscotchShot', label: 'Butterscotch Shot', matchValue: 'Butterscotch Shot' },
+            { key: 'hazelnutShot', label: 'Hazelnut Shot', matchValue: 'Hazelnut Shot' },
+            { key: 'vanillaShot', label: 'Vanilla Shot', matchValue: 'Vanilla Shot' },
+            { key: 'caramelShot', label: 'Caramel Shot', matchValue: 'Caramel Shot' }
+        ];
+
         const POLL_INTERVAL_MS = 2500;
         const OVERDUE_MS = 10 * 60 * 1000;
 
         let orders = [];
+        let extrasStock = {
+            whippedCream: true,
+            butterscotchShot: true,
+            hazelnutShot: true,
+            vanillaShot: true,
+            caramelShot: true
+        };
         let products = [
             { id: 'c1', name: 'Long Black Coffee', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/blackcoffee.jpg' },
             { id: 'c2', name: 'Short Black Coffee', category: 'coffee', price: 2.50, sizes: { small: 2.50, medium: 3.50, large: 4.50 }, inStock: true, image: 'images/blackcoffee.jpg' },
@@ -584,6 +653,8 @@
         let editOrderPaymentValue = 'Paid (EFTPOS)';
         let currentDrinkItem = null;
         let currentDrinkQty = 1;
+        let currentFoodItem = null;
+        let currentFoodQty = 1;
         let selectedShotType = 'Long';
         let selectedDrinkSizeName = 'Small';
         let selectedDrinkPrice = 2.50;
@@ -591,6 +662,23 @@
         let cafeOpenState = true;
         let lastSeenUpdated = '';
         let syncTimerId = null;
+
+        function normalizeExtrasStock(raw) {
+            const base = {
+                whippedCream: true,
+                butterscotchShot: true,
+                hazelnutShot: true,
+                vanillaShot: true,
+                caramelShot: true
+            };
+            if (!raw || typeof raw !== 'object') return base;
+            EXTRAS_CATALOG.forEach(item => {
+                if (item.key in raw) {
+                    base[item.key] = raw[item.key] !== false;
+                }
+            });
+            return base;
+        }
 
         function sanitizeImageSrc(imgVal) {
             const clean = String(imgVal || '').trim();
@@ -679,6 +767,18 @@
             preview.src = sanitizeImageSrc(val);
         }
 
+        function handleProdCatChange() {
+            const cat = document.getElementById('prodCat').value;
+            const sized = cat === 'coffee' || cat === 'drinks';
+            const singleGroup = document.getElementById('singlePriceGroup');
+            const sizedGroup = document.getElementById('sizedPriceGroup');
+            if (singleGroup) singleGroup.classList.toggle('hidden', sized);
+            if (sizedGroup) {
+                sizedGroup.classList.toggle('hidden', !sized);
+                sizedGroup.classList.toggle('grid', sized);
+            }
+        }
+
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) {
                 loadFromServer({ forceFull: true });
@@ -700,6 +800,7 @@
             updateCafeToggleUI();
             renderLiveOrders();
             renderMenuTable();
+            renderExtrasStock();
             renderAnalytics();
             filterQO('coffee');
             setQOCafePickup();
@@ -750,6 +851,9 @@
                 if (Array.isArray(data.orders)) {
                     orders = data.orders.map(normalizeOrder);
                 }
+                if (data.extrasStock) {
+                    extrasStock = normalizeExtrasStock(data.extrasStock);
+                }
                 if (Array.isArray(data.products) && data.products.length > 0) {
                     products = cleanProductList(data.products);
                 } else {
@@ -759,6 +863,7 @@
                 setSyncStatus(true);
                 renderLiveOrders();
                 renderMenuTable();
+                renderExtrasStock();
                 renderAnalytics();
                 filterQO(qoActiveCat);
             } catch (e) {
@@ -891,6 +996,7 @@
                     body: JSON.stringify({
                         orders: orders,
                         products: cleanProductList(products),
+                        extrasStock: normalizeExtrasStock(extrasStock),
                         cafeOpen: cafeOpenState
                     })
                 });
@@ -942,6 +1048,45 @@
                 ? 'timer-overdue border font-mono text-[11px] font-black px-2 py-0.5 rounded-full'
                 : 'bg-slate-100 text-slate-700 border border-slate-200 font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-full';
             return `<span data-order-timer data-created-at="${createdAt}" class="${classes}" title="Elapsed order time (flashes red over 10 mins)">${formatElapsedDuration(elapsed)}</span>`;
+        }
+
+        function extractOrderNotesList(order) {
+            const notes = [];
+            const rawItems = String(order && order.items || '');
+            rawItems.split(', ').forEach(part => {
+                const bracketMatches = [...part.matchAll(/\[([^\]]+)\]/g)];
+                bracketMatches.forEach(m => {
+                    const txt = String(m[1] || '').trim();
+                    if (txt) {
+                        const itemLabel = part.split(' (')[0].split(' [')[0].trim();
+                        notes.push(itemLabel ? `${itemLabel}: ${txt}` : txt);
+                    }
+                });
+            });
+            if (order && typeof order.orderNotes === 'string' && order.orderNotes.trim()) {
+                notes.push(order.orderNotes.trim());
+            }
+            return notes;
+        }
+
+        function renderOrderItemsAndNotesHtml(order, boxBgClass) {
+            const rawItems = String(order && order.items || '');
+            const cleanLines = rawItems.split(', ').map(i => i.replace(/\s*\[[^\]]+\]/g, '').trim()).filter(Boolean);
+            const notesList = extractOrderNotesList(order);
+
+            const notesBlock = notesList.length > 0
+                ? `<div class="mt-2 pt-2 border-t border-slate-200/80">
+                        <div class="text-[11px] font-bold text-slate-800">Order Notes</div>
+                        ${notesList.map(n => `<div class="font-bold text-slate-900">&bull; ${escapeHtml(n)}</div>`).join('')}
+                   </div>`
+                : '';
+
+            return `
+                <div class="${boxBgClass} p-3 rounded-2xl border border-slate-100 text-xs text-slate-700 space-y-1">
+                    ${cleanLines.map(i => `<div class="font-medium">&bull; ${escapeHtml(i)}</div>`).join('')}
+                    ${notesBlock}
+                </div>
+            `;
         }
 
         function renderLiveOrders() {
@@ -1002,9 +1147,7 @@
                         </div>
                         <h3 class="font-extrabold text-base text-slate-900 leading-tight">${escapeHtml(o.customer)}</h3>
                         <p class="text-xs font-bold text-[#005b45] mb-2">${escapeHtml(o.location)}</p>
-                        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100 text-xs text-slate-700 space-y-1">
-                            ${o.items.split(', ').map(i => `<div class="font-medium">&bull; ${escapeHtml(i)}</div>`).join('')}
-                        </div>
+                        ${renderOrderItemsAndNotesHtml(o, 'bg-slate-50')}
                     </div>
 
                     <div class="pt-2 border-t border-slate-100 space-y-2">
@@ -1048,9 +1191,7 @@
                         </div>
                         <h3 class="font-extrabold text-base text-slate-900 leading-tight">${escapeHtml(o.customer)}</h3>
                         <p class="text-xs font-bold text-[#005b45] mb-2">${escapeHtml(o.location)}</p>
-                        <div class="bg-emerald-50/40 p-3 rounded-2xl border border-emerald-100 text-xs text-slate-700 space-y-1">
-                            ${o.items.split(', ').map(i => `<div class="font-medium">&bull; ${escapeHtml(i)}</div>`).join('')}
-                        </div>
+                        ${renderOrderItemsAndNotesHtml(o, 'bg-emerald-50/40')}
                     </div>
 
                     <div class="pt-2 border-t border-slate-100 space-y-2">
@@ -1182,7 +1323,7 @@
             await syncToServer();
         }
 
-        // --- Menu & Stock Management ---
+        // --- Menu & Stock Management + Extras Stock ---
         function renderMenuTable() {
             const filter = document.getElementById('menuCategoryFilter').value;
             const tbody = document.getElementById('menuTableBody');
@@ -1191,6 +1332,9 @@
             tbody.innerHTML = filtered.map(p => {
                 const safeId = escapeJs(p.id);
                 const imgSrc = sanitizeImageSrc(p.image);
+                const priceDisplay = (p.category === 'coffee' || p.category === 'drinks') && p.sizes
+                    ? `S $${Number(p.sizes.small ?? p.price).toFixed(2)} / M $${Number(p.sizes.medium ?? (Number(p.price) + 1)).toFixed(2)} / L $${Number(p.sizes.large ?? (Number(p.price) + 2)).toFixed(2)}`
+                    : `$${Number(p.price).toFixed(2)}`;
                 return `
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-3 px-4 flex items-center gap-3">
@@ -1198,7 +1342,7 @@
                             <span class="font-bold text-slate-800">${escapeHtml(p.name)}</span>
                         </td>
                         <td class="py-3 px-4 capitalize text-slate-500 font-medium">${escapeHtml(p.category)}</td>
-                        <td class="py-3 px-4 font-bold text-slate-800">$${Number(p.price).toFixed(2)}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(priceDisplay)}</td>
                         <td class="py-3 px-4">
                             <button onclick="toggleStock('${safeId}')" class="px-3 py-1 rounded-full text-xs font-bold transition ${p.inStock ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
                                 ${p.inStock ? 'In Stock' : 'Out of Stock'}
@@ -1211,6 +1355,60 @@
                     </tr>
                 `;
             }).join('');
+        }
+
+        function renderExtrasStock() {
+            const container = document.getElementById('extrasStockList');
+            if (!container) return;
+            extrasStock = normalizeExtrasStock(extrasStock);
+            container.innerHTML = EXTRAS_CATALOG.map(ext => {
+                const inStock = extrasStock[ext.key] !== false;
+                return `
+                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/80 text-xs">
+                        <span class="font-bold text-slate-800">${escapeHtml(ext.label)}</span>
+                        <button type="button" onclick="toggleExtraStock('${ext.key}')" class="px-3 py-1 rounded-full font-bold transition ${inStock ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                            ${inStock ? 'In Stock' : 'Out of Stock'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function toggleExtraStock(key) {
+            extrasStock = normalizeExtrasStock(extrasStock);
+            extrasStock[key] = !(extrasStock[key] !== false);
+            renderExtrasStock();
+            applyExtrasStockToDrinkModal();
+            await syncToServer();
+        }
+
+        function applyExtrasStockToDrinkModal() {
+            const stock = normalizeExtrasStock(extrasStock);
+            const wcBox = document.getElementById('whippedCreamLabel');
+            const wcCheck = document.getElementById('extraWhippedCream');
+            if (wcBox && wcCheck) {
+                const wcAvailable = stock.whippedCream !== false;
+                wcCheck.disabled = !wcAvailable;
+                if (!wcAvailable) wcCheck.checked = false;
+                wcBox.classList.toggle('opacity-40', !wcAvailable);
+                wcBox.classList.toggle('cursor-not-allowed', !wcAvailable);
+            }
+
+            const shotSelect = document.getElementById('extraFlavouredShot');
+            if (shotSelect) {
+                Array.from(shotSelect.options).forEach(opt => {
+                    if (!opt.value) return;
+                    const match = EXTRAS_CATALOG.find(e => e.matchValue === opt.value);
+                    const avail = match ? stock[match.key] !== false : true;
+                    opt.disabled = !avail;
+                    opt.textContent = avail
+                        ? opt.textContent.replace(' (Out of Stock)', '')
+                        : `${opt.textContent.replace(' (Out of Stock)', '')} (Out of Stock)`;
+                    if (!avail && shotSelect.value === opt.value) {
+                        shotSelect.value = '';
+                    }
+                });
+            }
         }
 
         async function toggleStock(id) {
@@ -1228,11 +1426,17 @@
             populateImageLibrarySelect();
             if (id) {
                 const prod = products.find(p => String(p.id) === String(id));
+                const cat = prod.category || 'coffee';
+                const basePrice = Number(prod.price) || 0;
+                const sizes = prod.sizes && typeof prod.sizes === 'object' ? prod.sizes : {};
                 document.getElementById('prodModalTitle').innerText = 'Edit Menu Item';
                 document.getElementById('editProdId').value = prod.id;
                 document.getElementById('prodName').value = prod.name;
-                document.getElementById('prodCat').value = prod.category;
-                document.getElementById('prodPrice').value = prod.price;
+                document.getElementById('prodCat').value = cat;
+                document.getElementById('prodPrice').value = basePrice;
+                document.getElementById('prodPriceSmall').value = sizes.small ?? basePrice;
+                document.getElementById('prodPriceMedium').value = sizes.medium ?? (basePrice ? (basePrice + 1).toFixed(2) : '');
+                document.getElementById('prodPriceLarge').value = sizes.large ?? (basePrice ? (basePrice + 2).toFixed(2) : '');
                 const cleanImg = prod.image && !String(prod.image).startsWith('data:image/') ? prod.image : '';
                 document.getElementById('prodImageUrl').value = cleanImg;
                 document.getElementById('prodImageSelect').value = PRODUCT_IMAGE_LIBRARY.includes(cleanImg) ? cleanImg : '';
@@ -1243,10 +1447,14 @@
                 document.getElementById('prodName').value = '';
                 document.getElementById('prodCat').value = 'coffee';
                 document.getElementById('prodPrice').value = '';
+                document.getElementById('prodPriceSmall').value = '';
+                document.getElementById('prodPriceMedium').value = '';
+                document.getElementById('prodPriceLarge').value = '';
                 document.getElementById('prodImageUrl').value = '';
                 document.getElementById('prodImageSelect').value = '';
                 updateProdImagePreview('');
             }
+            handleProdCatChange();
             modal.classList.remove('hidden');
         }
 
@@ -1258,11 +1466,25 @@
             const id = document.getElementById('editProdId').value;
             const name = document.getElementById('prodName').value.trim();
             const category = document.getElementById('prodCat').value;
-            const price = parseFloat(document.getElementById('prodPrice').value) || 0;
             const rawImg = document.getElementById('prodImageUrl').value.trim();
             const image = rawImg.startsWith('data:image/') ? '' : rawImg;
 
             if (!name) return alert('Please enter an item name.');
+
+            let price = 0;
+            let sizes = undefined;
+            if (category === 'coffee' || category === 'drinks') {
+                const rawS = parseFloat(document.getElementById('prodPriceSmall').value);
+                const rawM = parseFloat(document.getElementById('prodPriceMedium').value);
+                const rawL = parseFloat(document.getElementById('prodPriceLarge').value);
+                const smallP = Number.isFinite(rawS) ? rawS : (parseFloat(document.getElementById('prodPrice').value) || 2.50);
+                const medP = Number.isFinite(rawM) ? rawM : smallP + 1.00;
+                const lgP = Number.isFinite(rawL) ? rawL : smallP + 2.00;
+                sizes = { small: smallP, medium: medP, large: lgP };
+                price = smallP;
+            } else {
+                price = parseFloat(document.getElementById('prodPrice').value) || 0;
+            }
 
             if (id) {
                 const prod = products.find(p => String(p.id) === String(id));
@@ -1270,17 +1492,21 @@
                     prod.name = name;
                     prod.category = category;
                     prod.price = price;
+                    if (sizes) prod.sizes = sizes;
+                    else delete prod.sizes;
                     prod.image = image;
                 }
             } else {
-                products.push({
+                const nextItem = {
                     id: 'item-' + Date.now(),
                     name,
                     category,
                     price,
                     inStock: true,
                     image
-                });
+                };
+                if (sizes) nextItem.sizes = sizes;
+                products.push(nextItem);
             }
 
             closeProductModal();
@@ -1432,21 +1658,15 @@
             a.click();
         }
 
-        // --- New Order Entry (Quantity, All Sizes/Prices, Long Shot Default, Half Strength, Extras, Café Pickup Default) ---
-        function sanitizeNewOrderQty() {
-            const input = document.getElementById('qoItemQty');
-            if (!input) return 1;
-            let val = parseInt(input.value, 10);
-            if (!Number.isFinite(val) || val < 1) val = 1;
-            if (val > 50) val = 50;
-            input.value = String(val);
-            return val;
-        }
-
-        function stepNewOrderQty(delta) {
-            const current = sanitizeNewOrderQty();
-            const next = Math.min(50, Math.max(1, current + delta));
-            document.getElementById('qoItemQty').value = String(next);
+        // --- New Order Entry (Pop-up Quantity, Drinks & Food/Snacks Pop-ups, Extras Stock) ---
+        function stepModalQty(mode, delta) {
+            if (mode === 'drink') {
+                currentDrinkQty = Math.min(50, Math.max(1, currentDrinkQty + delta));
+                document.getElementById('modalDrinkQtyLabel').innerText = String(currentDrinkQty);
+            } else if (mode === 'food') {
+                currentFoodQty = Math.min(50, Math.max(1, currentFoodQty + delta));
+                document.getElementById('modalFoodQtyLabel').innerText = String(currentFoodQty);
+            }
         }
 
         function setQOCafePickup() {
@@ -1564,7 +1784,8 @@
             document.getElementById('extraFlavouredShot').value = '';
             document.getElementById('optionHalfStrength').checked = false;
             document.getElementById('drinkNotes').value = '';
-            document.getElementById('modalDrinkQtyLabel').innerText = `Qty: ${currentDrinkQty}`;
+            applyExtrasStockToDrinkModal();
+            document.getElementById('modalDrinkQtyLabel').innerText = String(currentDrinkQty);
             document.getElementById('modalDrinkTitle').innerText = `Customize: ${prod.name}`;
             document.getElementById('drinkModal').classList.remove('hidden');
         }
@@ -1609,8 +1830,38 @@
                     notes: notes
                 });
             }
-            document.getElementById('qoItemQty').value = '1';
             closeDrinkModal();
+            renderQOCart();
+        }
+
+        function openFoodOptionsModal(prod, qty = 1) {
+            currentFoodItem = prod;
+            currentFoodQty = Math.max(1, Number(qty) || 1);
+            document.getElementById('modalFoodTitle').innerText = `Options: ${prod.name}`;
+            document.getElementById('modalFoodQtyLabel').innerText = String(currentFoodQty);
+            document.getElementById('foodItemNotes').value = '';
+            document.getElementById('foodOptionsModal').classList.remove('hidden');
+        }
+
+        function closeFoodOptionsModal() {
+            document.getElementById('foodOptionsModal').classList.add('hidden');
+            currentFoodItem = null;
+            currentFoodQty = 1;
+        }
+
+        function confirmFoodOptionsAdd() {
+            if (!currentFoodItem) return;
+            const notes = document.getElementById('foodItemNotes').value.trim();
+            const qty = Math.max(1, currentFoodQty);
+            for (let n = 0; n < qty; n++) {
+                qoCart.push({
+                    name: currentFoodItem.name,
+                    price: Number(currentFoodItem.price),
+                    details: '',
+                    notes: notes
+                });
+            }
+            closeFoodOptionsModal();
             renderQOCart();
         }
 
@@ -1656,16 +1907,11 @@
         function addToQO(id) {
             const prod = products.find(p => String(p.id) === String(id));
             if (!prod) return;
-            const qty = sanitizeNewOrderQty();
             if (isDrinkItem(prod)) {
-                openDrinkModal(prod, qty);
+                openDrinkModal(prod, 1);
                 return;
             }
-            for (let n = 0; n < qty; n++) {
-                qoCart.push({ name: prod.name, price: Number(prod.price), details: '', notes: '' });
-            }
-            document.getElementById('qoItemQty').value = '1';
-            renderQOCart();
+            openFoodOptionsModal(prod, 1);
         }
 
         function renderQOCart() {

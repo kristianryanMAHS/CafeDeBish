@@ -159,10 +159,19 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    initial_state = load_state(force_remote=True)
-    blob_id = external_store._resolve_blob_id()
-    print(f"Using JSONBLOB_ID: {blob_id or '(none)'}", flush=True)
-    print(f"Loaded {len(initial_state.get('products', []))} products and {len(initial_state.get('orders', []))} orders.", flush=True)
     print(f"Starting Cafe de Bish Server on 0.0.0.0:{PORT}...", flush=True)
     with ThreadingTCPServer(("0.0.0.0", PORT), CafeHandler) as httpd:
+        threading.Thread(
+            target=lambda: (
+                external_store.warm_store_once()
+                if STATE_LOCK.acquire()
+                else None
+            ),
+            daemon=True,
+        ).start()
+        # Run warm_store_once safely with STATE_LOCK
+        def _run_warm():
+            with STATE_LOCK:
+                external_store.warm_store_once()
+        threading.Thread(target=_run_warm, daemon=True).start()
         httpd.serve_forever()

@@ -24,10 +24,28 @@ CATEGORY_GENERIC_IMAGES = {
     "snacks": "images/gensnacks.jpg",
 }
 
+DEFAULT_EXTRAS_STOCK = {
+    "whippedCream": True,
+    "butterscotchShot": True,
+    "hazelnutShot": True,
+    "vanillaShot": True,
+    "caramelShot": True,
+}
+
 _STORE_LOCK = threading.Lock()
 _MEMORY_STATE = None
 _ACTIVE_BIN_ID = None
 _WARMED = False
+
+
+def normalize_extras_stock(raw):
+    stock = dict(DEFAULT_EXTRAS_STOCK)
+    if not isinstance(raw, dict):
+        return stock
+    for key in DEFAULT_EXTRAS_STOCK:
+        if key in raw:
+            stock[key] = raw[key] is not False
+    return stock
 
 
 def _jsonbin_headers(include_json_type=False):
@@ -112,11 +130,17 @@ def build_initial_state():
         else []
     )
     initial_open = bool(local_raw.get("cafeOpen", True)) if isinstance(local_raw, dict) else True
+    initial_extras = (
+        normalize_extras_stock(local_raw.get("extrasStock"))
+        if isinstance(local_raw, dict)
+        else dict(DEFAULT_EXTRAS_STOCK)
+    )
     return {
         "cafeOpen": initial_open,
         "lastUpdated": datetime.now(timezone.utc).isoformat(),
         "orders": initial_orders,
         "products": seed_products,
+        "extrasStock": initial_extras,
     }
 
 
@@ -243,6 +267,7 @@ def _coerce_state(raw):
         "lastUpdated": datetime.now(timezone.utc).isoformat(),
         "orders": [],
         "products": seed_products,
+        "extrasStock": dict(DEFAULT_EXTRAS_STOCK),
     }
     if not isinstance(raw, dict):
         return state
@@ -261,6 +286,8 @@ def _coerce_state(raw):
     raw_products = raw.get("products")
     if isinstance(raw_products, list) and len(raw_products) > 0:
         state["products"] = [normalize_product(p, cat_images) for p in raw_products if isinstance(p, dict)]
+
+    state["extrasStock"] = normalize_extras_stock(raw.get("extrasStock"))
 
     return state
 
@@ -354,12 +381,13 @@ def commit_state(next_state):
 
 
 def reset_products_to_seed():
-    """Restore products to menu.json defaults while keeping current orders and cafeOpen state."""
+    """Restore products to menu.json defaults while keeping current orders, extrasStock, and cafeOpen state."""
     current = get_state()
     seed_products, _ = load_seed_menu()
     updated = {
         "cafeOpen": current.get("cafeOpen", True),
         "orders": current.get("orders", []),
         "products": seed_products,
+        "extrasStock": normalize_extras_stock(current.get("extrasStock")),
     }
     return commit_state(updated)

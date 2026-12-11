@@ -5,6 +5,7 @@ import socketserver
 import sys
 import threading
 from datetime import datetime, timezone
+from urllib.parse import unquote
 
 import external_store
 
@@ -64,6 +65,30 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                 })
             except Exception as e:
                 self._send_json(500, {"error": str(e)})
+        elif clean_path == "/api/vouchers":
+            try:
+                state = load_state()
+                vouchers = list(state.get("vouchers", []))
+                self._send_json(200, {
+                    "vouchers": vouchers,
+                    "lastUpdated": state.get("lastUpdated", ""),
+                })
+            except Exception as e:
+                self._send_json(500, {"error": str(e)})
+        elif clean_path.startswith("/api/vouchers/"):
+            lookup = unquote(clean_path[len("/api/vouchers/"):]).strip()
+            try:
+                state = load_state()
+                voucher = external_store.find_voucher_by_code_or_id(
+                    state.get("vouchers", []),
+                    lookup,
+                )
+                if not voucher:
+                    self._send_json(404, {"error": "Card or voucher not found."})
+                    return
+                self._send_json(200, {"voucher": voucher})
+            except Exception as e:
+                self._send_json(500, {"error": str(e)})
         elif clean_path == "/health":
             self._send_json(200, {"status": "ok"})
         elif clean_path == "/":
@@ -97,6 +122,102 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(200, {"status": "success", "cafeOpen": saved["cafeOpen"], "state": saved})
             return
 
+        if clean_path == "/api/vouchers/create":
+            if not isinstance(payload, dict):
+                self._send_json(400, {"error": "Payload must be a JSON object."})
+                return
+            with STATE_LOCK:
+                current = dict(external_store.get_state())
+                vouchers_copy = external_store.normalize_vouchers_list(current.get("vouchers", []))
+                created, err = external_store.create_vouchers_batch(
+                    vouchers_copy,
+                    voucher_type=payload.get("type", "citation"),
+                    amount=payload.get("amount", 5.0),
+                    count=payload.get("count", 1),
+                    holder=payload.get("holder", ""),
+                    note=payload.get("note", ""),
+                )
+                if err:
+                    self._send_json(400, {"error": err})
+                    return
+                current["vouchers"] = vouchers_copy
+                current["lastUpdated"] = datetime.now(timezone.utc).isoformat()
+                saved = external_store.commit_state(current)
+            self._send_json(200, {
+                "status": "success",
+                "created": created,
+                "vouchers": saved.get("vouchers", []),
+                "state": saved,
+            })
+            return
+
+        if clean_path == "/api/vouchers/topup":
+            if not isinstance(payload, dict):
+                self._send_json(400, {"error": "Payload must be a JSON object."})
+                return
+            lookup = payload.get("code") or payload.get("id") or ""
+            amount = payload.get("amount")
+            note = payload.get("note", "")
+            holder = payload.get("holder")
+            with STATE_LOCK:
+                current = dict(external_store.get_state())
+                vouchers_copy = external_store.normalize_vouchers_list(current.get("vouchers", []))
+                updated, err = external_store.topup_voucher_balance(
+                    vouchers_copy,
+                    lookup,
+                    amount,
+                    note=note,
+                    holder=holder,
+                )
+                if err:
+                    self._send_json(400, {"error": err})
+                    return
+                current["vouchers"] = vouchers_copy
+                current["lastUpdated"] = datetime.now(timezone.utc).isoformat()
+                saved = external_store.commit_state(current)
+            self._send_json(200, {
+                "status": "success",
+                "voucher": updated,
+                "vouchers": saved.get("vouchers", []),
+                "state": saved,
+            })
+            return
+
+        if clean_path == "/api/vouchers/redeem":
+            if not isinstance(payload, dict):
+                self._send_json(400, {"error": "Payload must be a JSON object."})
+                return
+            lookup = payload.get("code") or payload.get("id") or ""
+            amount = payload.get("amount")
+            order_id = payload.get("orderId", "")
+            note = payload.get("note", "")
+            with STATE_LOCK:
+                current = dict(external_store.get_state())
+                vouchers_copy = external_store.normalize_vouchers_list(current.get("vouchers", []))
+                result, err = external_store.redeem_voucher_balance(
+                    vouchers_copy,
+                    lookup,
+                    amount,
+                    order_id=order_id,
+                    note=note,
+                )
+                if err:
+                    self._send_json(400, {"error": err})
+                    return
+                current["vouchers"] = vouchers_copy
+                current["lastUpdated"] = datetime.now(timezone.utc).isoformat()
+                saved = external_store.commit_state(current)
+            self._send_json(200, {
+                "status": "success",
+                "voucher": result["voucher"],
+                "appliedAmount": result["appliedAmount"],
+                "remainingDue": result["remainingDue"],
+                "newBalance": result["newBalance"],
+                "vouchers": saved.get("vouchers", []),
+                "state": saved,
+            })
+            return
+
         if clean_path in ("/api/orders", "/api/state"):
             with STATE_LOCK:
                 current = dict(external_store.get_state())
@@ -104,6 +225,9 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                 current["products"] = list(current.get("products", []))
                 current["extrasStock"] = dict(
                     external_store.normalize_extras_stock(current.get("extrasStock"))
+                )
+                current["vouchers"] = list(
+                    external_store.normalize_vouchers_list(current.get("vouchers", []))
                 )
                 is_open = bool(current.get("cafeOpen", True))
 
@@ -147,6 +271,11 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                     if "extrasStock" in payload and isinstance(payload["extrasStock"], dict):
                         current["extrasStock"] = external_store.normalize_extras_stock(
                             payload["extrasStock"]
+                        )
+
+                    if "vouchers" in payload and isinstance(payload["vouchers"], list):
+                        current["vouchers"] = external_store.normalize_vouchers_list(
+                            payload["vouchers"]
                         )
 
                 elif isinstance(payload, list):

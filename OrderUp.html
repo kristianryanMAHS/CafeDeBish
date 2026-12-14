@@ -1038,7 +1038,9 @@
 
         function isUnpaidOrder(order) {
             const pay = String(order && order.payment || '').toLowerCase();
-            return pay.includes('unpaid') || pay.includes('later');
+            if (!pay) return false;
+            if (pay.includes('unpaid') || pay.includes('pay later')) return true;
+            return false;
         }
 
         function renderOrderTimerBadge(createdAt) {

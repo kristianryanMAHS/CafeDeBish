@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voucher &amp; Coffee Card Manager - Cafe de Bish</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="icon" href="crest-icon.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f4f7f5; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .tab-active {
+            background-color: #ffffff;
+            color: #005b45;
+            font-weight: 800;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+        }
+
+        /* Exact voucher overlay positioning calibrated to CafeVoucher_2.png (aspect ~1.557:1) */
+        .voucher-card-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 248.35 / 159.5;
+            border-radius: 14px;
+            overflow: hidden;
+            background-color: #ffffff;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .voucher-card-frame .voucher-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            display: block;
+            pointer-events: none;
+        }
+        .voucher-slot-amount {
+            position: absolute;
+            left: 14.3%;
+            top: 35.8%;
+            width: 21.8%;
+            height: 13.5%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 0 3.2%;
+            font-weight: 900;
+            color: #052e2b;
+            line-height: 1;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+        .voucher-slot-holder {
+            position: absolute;
+            left: 5.2%;
+            top: 61.1%;
+            width: 58.6%;
+            height: 13.3%;
+            display: flex;
+            align-items: center;
+            padding: 0 3.2%;
+            font-weight: 800;
+            color: #062825;
+            line-height: 1.1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .voucher-slot-code {
+            position: absolute;
+            left: 5.2%;
+            top: 79.8%;
+            width: 58.6%;
+            height: 13.3%;
+            display: flex;
+            align-items: center;
+            padding: 0 3.2%;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 800;
+            color: #055b45;
+            line-height: 1.1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .voucher-slot-qr {
+            position: absolute;
+            left: 69.2%;
+            top: 51.8%;
+            width: 25.3%;
+            height: 41.6%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2.2%;
+        }
+        .voucher-slot-qr img,
+        .voucher-slot-qr canvas {
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* Print sheet styling for A4 laminated vouchers */
+        @page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print { display: none !important; }
+            #printOnlySheet {
+                display: block !important;
+                padding: 0 !important;
+            }
+            .voucher-print-wrap {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                border: 1.5px dashed #005b45;
+                border-radius: 14px;
+                padding: 2mm;
+                background: #ffffff !important;
+            }
+            .voucher-card-frame {
+                border-radius: 10px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- Top Emerald Green Header (OrderUp Theme) -->
+    <header class="no-print h-16 bg-[#005b45] text-white px-5 flex items-center justify-between shrink-0 shadow-md sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+            <div class="h-11 flex items-center justify-center shrink-0 bg-white/95 px-2.5 py-1 rounded-xl shadow-xs">
+                <img
+                    src="CafedeBishLogo.png"
+                    onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/7ccc8997b30f96d235569602aa133b10d79ae936/CafedeBishLogo.png';"
+                    alt="Cafe de Bish"
+                    class="h-full w-auto max-w-[160px] object-contain"
+                >
+            </div>
+            <div class="hidden sm:block">
+                <h1 class="text-sm font-black tracking-tight leading-none">Voucher &amp; Coffee Card Manager</h1>
+                <p class="text-[11px] text-emerald-100/90 font-medium mt-0.5">Staff Recognition &amp; Reloadable Coffee Cards</p>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center gap-1.5 bg-emerald-950/40 p-1.5 rounded-2xl border border-emerald-400/20">
+            <button type="button" onclick="switchManagerTab('create')" id="tab-create" class="tab-active px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">
+                Create &amp; Issue
+            </button>
+            <button type="button" onclick="switchManagerTab('directory')" id="tab-directory" class="text-emerald-100 hover:bg-emerald-800/60 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                All Cards &amp; Vouchers
+                <span id="directoryCountBadge" class="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+            </button>
+        </nav>
+
+        <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2 bg-emerald-900/80 text-white px-3 py-1.5 rounded-xl border border-emerald-400/30 text-xs font-semibold">
+                <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="syncText" class="hidden sm:inline">Connected</span>
+            </div>
+            <div class="h-11 w-11 flex items-center justify-center shrink-0 bg-white rounded-xl p-1 shadow-xs" title="Mount Austin High School">
+                <img
+                    src="MAHS Logo.svg"
+                    onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/7ccc8997b30f96d235569602aa133b10d79ae936/MAHS%20Logo.svg';"
+                    alt="Mount Austin High School Logo"
+                    class="h-full w-full object-contain"
+                >
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Workspace -->
+    <main class="no-print flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
+
+        <!-- TAB 1: CREATE & ISSUE -->
+        <section id="view-create" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left 5 Cols: Generator Form -->
+            <div class="lg:col-span-5 bg-white rounded-3xl border border-emerald-100 shadow-sm p-6 space-y-5">
+                <div>
+                    <h2 class="text-lg font-black text-slate-900">Generate Cards or Vouchers</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Print &amp; laminate vouchers using CafeVoucher_2.png, or export laser-cut acrylic Coffee Cards via coffeecard_3.svg.</p>
+                </div>
+
+                <!-- Type Switcher -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="btnTypeCitation" onclick="setIssueType('citation')" class="p-3.5 rounded-2xl border-2 border-[#005b45] bg-emerald-50 text-left transition">
+                        <div class="text-xs font-black text-[#005b45]">Awesome Citation</div>
+                        <div class="text-[11px] text-slate-600 mt-0.5">Spends down to $0.00 &bull; Print &amp; Laminate</div>
+                    </button>
+                    <button type="button" id="btnTypeCoffeeCard" onclick="setIssueType('coffee_card')" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-emerald-50/40 text-left transition">
+                        <div class="text-xs font-black text-slate-800">Coffee Card</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Reloadable $ balance &bull; Laser SVG</div>
+                    </button>
+                </div>
+
+                <!-- Quick Amount Presets -->
+                <div>
+                    <label class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">Dollar Value (AUD)</label>
+                    <div class="grid grid-cols-4 gap-2 mb-2">
+                        <button type="button" onclick="setPresetAmount(5)" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl text-xs font-extrabold transition">$5.00</button>
+                        <button type="button" onclick="setPresetAmount(10)" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl text-xs font-extrabold transition">$10.00</button>
+                        <button type="button" onclick="setPresetAmount(25)" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl text-xs font-extrabold transition">$25.00</button>
+                        <button type="button" onclick="setPresetAmount(50)" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl text-xs font-extrabold transition">$50.00</button>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-black text-sm">$</span>
+                        <input type="number" id="issueAmount" step="0.50" min="0.50" value="5.00" class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-extrabold text-slate-900 focus:outline-none focus:border-[#005b45]">
+                    </div>
+                </div>
+
+                <!-- Quantity (Batch) -->
+                <div id="batchCountWrapper">
+                    <label for="issueCount" class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Number of Vouchers to Generate</label>
+                    <input type="number" id="issueCount" min="1" max="50" value="1" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-[#005b45]">
+                    <p class="text-[11px] text-slate-400 mt-1">Batch-create up to 50 unique vouchers for staff meetings or executive visitor packs.</p>
+                </div>
+
+                <!-- Recipient / Batch Label -->
+                <div>
+                    <label for="issueHolder" id="issueHolderLabel" class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Recipient or Batch Label (Defaults to Mount Austin High)</label>
+                    <input type="text" id="issueHolder" placeholder="Mount Austin High (or e.g. Awesome Citations)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#005b45]">
+                </div>
+
+                <!-- Citation / Card Note -->
+                <div>
+                    <label for="issueNote" id="issueNoteLabel" class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Internal Log Note (Optional)</label>
+                    <input type="text" id="issueNote" placeholder="e.g. Executive visitor batch or Week 8 staff meeting" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#005b45]">
+                </div>
+
+                <button type="button" id="generateBtn" onclick="handleGenerateVouchers()" class="w-full py-3.5 bg-[#005b45] hover:bg-emerald-900 active:scale-[0.99] text-white font-black rounded-2xl text-sm shadow-md transition">
+                    Generate Awesome Citation Voucher
+                </button>
+            </div>
+
+            <!-- Right 7 Cols: Generated Template Preview, Print & Laser Cut Export -->
+            <div class="lg:col-span-7 bg-white rounded-3xl border border-emerald-100 shadow-sm p-6 flex flex-col justify-between min-h-[460px]">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-lg font-black text-slate-900" id="previewHeading">Generated Voucher Template</h2>
+                            <p class="text-xs text-slate-500" id="previewSubheading">Unique IDs and scannable QR codes populate directly into your template</p>
+                        </div>
+                        <div id="previewActionButtons" class="hidden flex items-center gap-2">
+                            <button type="button" id="printVouchersBtn" onclick="window.print()" class="px-4 py-2 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold shadow-xs transition">
+                                Print Vouchers
+                            </button>
+                            <button type="button" id="downloadSvgBtn" onclick="downloadCoffeeCardSvg()" class="hidden px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold shadow-xs transition">
+                                Download Laser SVG
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Coffee Card Laser-Cutting Instruction Banner (shown when Coffee Card is selected/generated) -->
+                    <div id="acrylicLaserNotice" class="hidden mt-4 bg-amber-50 border border-amber-300 rounded-2xl p-4 flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center shrink-0">!</div>
+                        <div class="text-xs text-amber-950 leading-relaxed">
+                            <div class="font-black text-sm text-slate-900">Laser-Cut Acrylic Coffee Card Instructions</div>
+                            <p class="mt-1">
+                                Because reloadable Coffee Cards are laser cut from <code>coffeecard_3.svg</code>, please click <strong>Download Laser SVG</strong> and email <strong>as an attachment</strong> to <code>kristian.ryan@det.nsw.edu.au</code> so it can be laser cut with its unique ID and QR code.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Preview Container -->
+                    <div id="generatedPreviewArea" class="mt-4">
+                        <div class="py-16 text-center border-2 border-dashed border-emerald-100 rounded-3xl bg-emerald-50/30 px-6">
+                            <div class="text-sm font-extrabold text-[#005b45]">Ready to Generate</div>
+                            <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+                                Enter an amount and optional name or batch label (defaults to <strong>Mount Austin High</strong>), then click Generate to build print-ready vouchers or a laser-cut Coffee Card SVG.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: DIRECTORY & TOP-UP -->
+        <section id="view-directory" class="hidden space-y-4">
+            <div class="bg-white rounded-3xl border border-emerald-100 shadow-sm p-5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="setDirectoryFilter('all', this)" class="dir-filter-btn px-3.5 py-2 bg-[#005b45] text-white rounded-xl text-xs font-extrabold transition">All</button>
+                    <button type="button" onclick="setDirectoryFilter('coffee_card', this)" class="dir-filter-btn px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Coffee Cards</button>
+                    <button type="button" onclick="setDirectoryFilter('citation', this)" class="dir-filter-btn px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Awesome Citations</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="directorySearchInput" oninput="renderDirectory()" placeholder="Search ID, name or note..." class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs w-56 sm:w-72 focus:outline-none focus:border-[#005b45]">
+                    <button type="button" onclick="fetchVouchers(true)" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-[#005b45] border border-emerald-200 rounded-xl text-xs font-extrabold transition">
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div id="directoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+    </main>
+
+    <!-- Print-Only Sheet (Renders Cleanly When Printing Vouchers for Lamination) -->
+    <div id="printOnlySheet" class="hidden p-4"></div>
+
+    <!-- Top-Up Coffee Card Modal -->
+    <div id="topupModal" class="no-print fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-emerald-200 space-y-4">
+            <div>
+                <h3 class="text-base font-black text-slate-900">Top Up Coffee Card</h3>
+                <p id="topupModalSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-600 uppercase mb-1">Quick Add Amount</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="document.getElementById('topupAmountInput').value='10.00'" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl font-extrabold transition">+$10</button>
+                        <button type="button" onclick="document.getElementById('topupAmountInput').value='20.00'" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl font-extrabold transition">+$20</button>
+                        <button type="button" onclick="document.getElementById('topupAmountInput').value='50.00'" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl font-extrabold transition">+$50</button>
+                    </div>
+                </div>
+                <div>
+                    <label for="topupAmountInput" class="block font-bold text-slate-600 uppercase mb-1">Top-Up Amount ($)</label>
+                    <input type="number" id="topupAmountInput" step="0.50" min="0.50" value="20.00" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-extrabold text-sm">
+                </div>
+                <div>
+                    <label for="topupNoteInput" class="block font-bold text-slate-600 uppercase mb-1">Note (Optional)</label>
+                    <input type="text" id="topupNoteInput" placeholder="e.g. Staff top-up at office" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeTopupModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
+                <button type="button" onclick="submitTopup()" class="flex-1 py-2.5 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow">Add Credit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card / Voucher Detail & History Modal -->
+    <div id="detailModal" class="no-print fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-emerald-200 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <span id="detailTypePill" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#005b45]"></span>
+                    <h3 id="detailCodeHeading" class="text-lg font-black text-slate-900 mt-1"></h3>
+                    <p id="detailHolderSub" class="text-xs text-slate-500"></p>
+                </div>
+                <button type="button" onclick="closeDetailModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 font-black text-base">&times;</button>
+            </div>
+
+            <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                <div>
+                    <div class="text-[11px] font-bold uppercase text-emerald-800">Current Balance</div>
+                    <div id="detailBalanceText" class="text-2xl font-black text-[#005b45]">$0.00</div>
+                </div>
+                <div id="detailQrBox" class="bg-white p-2 rounded-xl border border-emerald-200"></div>
+            </div>
+
+            <div>
+                <h4 class="text-xs font-extrabold uppercase text-slate-500 mb-2">Transaction History</h4>
+                <div id="detailTxList" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="reopenInTemplatePreview()" class="flex-1 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold transition">
+                    Open Template / QR
+                </button>
+                <button type="button" onclick="closeDetailModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="mgrToast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#005b45] text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-extrabold hidden z-50 border border-emerald-300/40"></div>
+
+    <script>
+        const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            ? 'http://localhost:8000'
+            : window.location.origin;
+
+        const DEFAULT_HOLDER_NAME = 'Mount Austin High';
+        const CAFE_LOGO_PRIMARY = 'CafedeBishLogo.png';
+        const CAFE_LOGO_FALLBACK = 'https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/7ccc8997b30f96d235569602aa133b10d79ae936/CafedeBishLogo.png';
+        const MAHS_LOGO_PRIMARY = 'MAHS Logo.svg';
+        const MAHS_LOGO_FALLBACK = 'https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/7ccc8997b30f96d235569602aa133b10d79ae936/MAHS%20Logo.svg';
+        const VOUCHER_TEMPLATE_PRIMARY = 'CafeVoucher_2.png';
+        const VOUCHER_TEMPLATE_FALLBACK = 'https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/main/CafeVoucher_2.png';
+        const COFFEE_CARD_SVG_PRIMARY = 'coffeecard_3.svg';
+        const COFFEE_CARD_SVG_FALLBACK = 'https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/main/coffeecard_3.svg';
+
+        let allVouchers = [];
+        let issueType = 'citation';
+        let directoryFilter = 'all';
+        let lastGeneratedBatch = [];
+        let activeTopupCode = '';
+        let activeDetailVoucher = null;
+        let cachedCoffeeCardSvgText = '';
+
+        window.onload = async function () {
+            setIssueType('citation');
+            preloadCoffeeCardSvg();
+            await fetchVouchers();
+        };
+
+        async function preloadCoffeeCardSvg() {
+            for (const src of [COFFEE_CARD_SVG_PRIMARY, COFFEE_CARD_SVG_FALLBACK]) {
+                try {
+                    const res = await fetch(src, { cache: 'no-store' });
+                    if (res.ok) {
+                        cachedCoffeeCardSvgText = await res.text();
+                        return;
+                    }
+                } catch (_) {
+                    // Try fallback
+                }
+            }
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('mgrToast');
+            el.innerText = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function setSyncIndicator(ok) {
+            const dot = document.getElementById('syncDot');
+            const text = document.getElementById('syncText');
+            dot.className = ok ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse' : 'w-2.5 h-2.5 rounded-full bg-rose-500';
+            text.innerText = ok ? 'Connected' : 'Offline';
+        }
+
+        async function fetchVouchers(notify = false) {
+            try {
+                const res = await fetch(`${API_BASE}/api/vouchers`, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                allVouchers = Array.isArray(data.vouchers) ? data.vouchers : [];
+                document.getElementById('directoryCountBadge').innerText = String(allVouchers.length);
+                setSyncIndicator(true);
+                renderDirectory();
+                if (notify) showToast('Voucher register refreshed');
+            } catch (err) {
+                setSyncIndicator(false);
+                console.error('Failed to load vouchers:', err);
+            }
+        }
+
+        function switchManagerTab(tab) {
+            const createSec = document.getElementById('view-create');
+            const dirSec = document.getElementById('view-directory');
+            const tabCreate = document.getElementById('tab-create');
+            const tabDir = document.getElementById('tab-directory');
+
+            if (tab === 'create') {
+                createSec.classList.remove('hidden');
+                dirSec.classList.add('hidden');
+                tabCreate.className = 'tab-active px-3.5 py-1.5 rounded-xl text-xs font-semibold transition';
+                tabDir.className = 'text-emerald-100 hover:bg-emerald-800/60 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5';
+            } else {
+                createSec.classList.add('hidden');
+                dirSec.classList.remove('hidden');
+                tabDir.className = 'tab-active px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5';
+                tabCreate.className = 'text-emerald-100 hover:bg-emerald-800/60 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition';
+                renderDirectory();
+            }
+        }
+
+        function setIssueType(type) {
+            issueType = type;
+            const citBtn = document.getElementById('btnTypeCitation');
+            const ccBtn = document.getElementById('btnTypeCoffeeCard');
+            const batchWrap = document.getElementById('batchCountWrapper');
+            const holderLabel = document.getElementById('issueHolderLabel');
+            const holderInput = document.getElementById('issueHolder');
+            const noteLabel = document.getElementById('issueNoteLabel');
+            const noteInput = document.getElementById('issueNote');
+            const genBtn = document.getElementById('generateBtn');
+            const laserNotice = document.getElementById('acrylicLaserNotice');
+
+            if (type === 'coffee_card') {
+                ccBtn.className = 'p-3.5 rounded-2xl border-2 border-[#005b45] bg-emerald-50 text-left transition';
+                citBtn.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-emerald-50/40 text-left transition';
+                batchWrap.classList.add('hidden');
+                document.getElementById('issueCount').value = '1';
+                holderLabel.innerText = 'Card Holder Name (Defaults to Mount Austin High)';
+                holderInput.placeholder = 'Mount Austin High (or Staff Member Name)';
+                noteLabel.innerText = 'Card Note (Optional)';
+                noteInput.placeholder = 'e.g. Reloadable Staff Coffee Card';
+                genBtn.innerText = 'Generate Coffee Card Laser SVG';
+                if (lastGeneratedBatch.length > 0 && lastGeneratedBatch[0].type === 'coffee_card') {
+                    laserNotice.classList.remove('hidden');
+                }
+                setPresetAmount(20);
+            } else {
+                citBtn.className = 'p-3.5 rounded-2xl border-2 border-[#005b45] bg-emerald-50 text-left transition';
+                ccBtn.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-emerald-50/40 text-left transition';
+                batchWrap.classList.remove('hidden');
+                holderLabel.innerText = 'Recipient or Batch Label (Defaults to Mount Austin High)';
+                holderInput.placeholder = 'Mount Austin High (or e.g. Awesome Citations)';
+                noteLabel.innerText = 'Citation / Batch Note (Optional)';
+                noteInput.placeholder = 'e.g. Executive visitor batch or Week 8 staff meeting';
+                genBtn.innerText = 'Generate Awesome Citation Vouchers';
+                laserNotice.classList.add('hidden');
+                setPresetAmount(5);
+            }
+        }
+
+        function setPresetAmount(val) {
+            document.getElementById('issueAmount').value = Number(val).toFixed(2);
+        }
+
+        function resolveHolderName(rawHolder) {
+            const cleaned = String(rawHolder || '').trim();
+            return cleaned || DEFAULT_HOLDER_NAME;
+        }
+
+        async function handleGenerateVouchers() {
+            const amount = parseFloat(document.getElementById('issueAmount').value);
+            const count = issueType === 'coffee_card'
+                ? 1
+                : Math.min(50, Math.max(1, parseInt(document.getElementById('issueCount').value, 10) || 1));
+            const holder = resolveHolderName(document.getElementById('issueHolder').value);
+            const note = document.getElementById('issueNote').value.trim();
+
+            if (!Number.isFinite(amount) || amount <= 0) {
+                alert('Please enter a valid dollar amount greater than $0.00.');
+                return;
+            }
+
+            const btn = document.getElementById('generateBtn');
+            const origText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = 'Generating...';
+
+            try {
+                const res = await fetch(`${API_BASE}/api/vouchers/create`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        type: issueType,
+                        amount: amount,
+                        count: count,
+                        holder: holder,
+                        note: note
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error || `HTTP ${res.status}`);
+                }
+
+                lastGeneratedBatch = (Array.isArray(data.created) ? data.created : []).map(item => ({
+                    ...item,
+                    holder: resolveHolderName(item.holder || holder)
+                }));
+                allVouchers = Array.isArray(data.vouchers) ? data.vouchers : allVouchers;
+                document.getElementById('directoryCountBadge').innerText = String(allVouchers.length);
+                setSyncIndicator(true);
+                renderGeneratedTemplates(lastGeneratedBatch);
+                renderDirectory();
+                showToast(`Generated ${lastGeneratedBatch.length} ${issueType === 'coffee_card' ? 'Coffee Card' : 'voucher(s)'} for ${holder}!`);
+            } catch (err) {
+                alert(`Could not generate: ${err.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = origText;
+            }
+        }
+
+        function renderQrInto(containerEl, codeText, sizePx = 104) {
+            if (!containerEl) return;
+            containerEl.innerHTML = '';
+            // Encode raw unique ID for fast, reliable QR scanning
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(containerEl, {
+                    text: String(codeText),
+                    width: sizePx,
+                    height: sizePx,
+                    colorDark: '#000000',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } else {
+                containerEl.innerHTML = `<div class="text-[10px] font-mono font-bold p-2 border border-slate-300 rounded">${escapeHtml(codeText)}</div>`;
+            }
+        }
+
+        function getQrDataUrlFromElement(containerEl) {
+            if (!containerEl) return '';
+            const canvas = containerEl.querySelector('canvas');
+            if (canvas) return canvas.toDataURL('image/png');
+            const img = containerEl.querySelector('img');
+            return img && img.src ? img.src : '';
+        }
+
+        function buildVoucherTemplateHtml(voucher, qrElementId) {
+            const amountText = Number(voucher.balance ?? voucher.amount ?? 0).toFixed(2);
+            const holderText = resolveHolderName(voucher.holder);
+            const codeText = String(voucher.code || '');
+
+            return `
+                <div class="voucher-card-frame shadow-sm border border-emerald-900/20">
+                    <img
+                        src="${VOUCHER_TEMPLATE_PRIMARY}"
+                        onerror="this.onerror=null;this.src='${VOUCHER_TEMPLATE_FALLBACK}';"
+                        alt="Cafe de Bish Coffee Voucher"
+                        class="voucher-bg"
+                    >
+                    <div class="voucher-slot-amount text-base sm:text-lg">${escapeHtml(amountText)}</div>
+                    <div class="voucher-slot-holder text-xs sm:text-sm" title="${escapeHtml(holderText)}">${escapeHtml(holderText)}</div>
+                    <div class="voucher-slot-code text-[11px] sm:text-xs" title="${escapeHtml(codeText)}">${escapeHtml(codeText)}</div>
+                    <div class="voucher-slot-qr">
+                        <div id="${qrElementId}"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGeneratedTemplates(items) {
+            const area = document.getElementById('generatedPreviewArea');
+            const actions = document.getElementById('previewActionButtons');
+            const printBtn = document.getElementById('printVouchersBtn');
+            const svgBtn = document.getElementById('downloadSvgBtn');
+            const printSheet = document.getElementById('printOnlySheet');
+
+            if (!items || items.length === 0) return;
+
+            actions.classList.remove('hidden');
+            const isCoffeeCard = items[0].type === 'coffee_card';
+
+            if (isCoffeeCard) {
+                document.getElementById('previewHeading').innerText = 'Laser-Cut Acrylic Coffee Card (coffeecard_3.svg)';
+                document.getElementById('previewSubheading').innerText = 'Download the SVG with unique ID & QR code and email to kristian.ryan@det.nsw.edu.au';
+                printBtn.classList.add('hidden');
+                svgBtn.classList.remove('hidden');
+                document.getElementById('acrylicLaserNotice').classList.remove('hidden');
+                printSheet.innerHTML = '';
+
+                const card = items[0];
+                const holderText = resolveHolderName(card.holder);
+                area.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="max-w-md mx-auto rounded-2xl border-2 border-red-500 bg-white p-4 shadow-md space-y-3">
+                            <div class="relative w-full aspect-[463/296] rounded-xl overflow-hidden border border-slate-200 bg-white">
+                                <img
+                                    src="${COFFEE_CARD_SVG_PRIMARY}"
+                                    onerror="this.onerror=null;this.src='${COFFEE_CARD_SVG_FALLBACK}';"
+                                    alt="Cafe de Bish Coffee Card Template"
+                                    class="w-full h-full object-contain block"
+                                >
+                                <div class="absolute left-[5.6%] top-[62.2%] w-[57.7%] h-[13.5%] flex items-center px-2.5 bg-white/95 rounded text-xs sm:text-sm font-black text-black truncate">
+                                    ${escapeHtml(holderText)}
+                                </div>
+                                <div class="absolute left-[5.6%] top-[80.4%] w-[57.7%] h-[13.5%] flex items-center px-2.5 bg-white/95 rounded font-mono text-xs sm:text-sm font-black text-black truncate">
+                                    ${escapeHtml(card.code)}
+                                </div>
+                                <div class="absolute left-[69.1%] top-[52.0%] w-[25.5%] h-[41.9%] flex items-center justify-center p-1 bg-white rounded">
+                                    <div id="qr-preview-0" class="w-full h-full flex items-center justify-center"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-slate-600 px-1">
+                                <span>Holder: <strong class="text-slate-900">${escapeHtml(holderText)}</strong></span>
+                                <span>Starting Balance: <strong class="text-[#005b45]">$${Number(card.balance).toFixed(2)}</strong></span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                            <button type="button" onclick="downloadCoffeeCardSvg()" class="px-4 py-2.5 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold shadow transition">
+                                Download Laser SVG (${escapeHtml(card.code)}.svg)
+                            </button>
+                            <button type="button" onclick="openMailtoKristian()" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold shadow transition">
+                                Email Kristian for Laser Cut
+                            </button>
+                        </div>
+                    </div>
+                `;
+                renderQrInto(document.getElementById('qr-preview-0'), card.code, 112);
+            } else {
+                const holderSummary = resolveHolderName(items[0].holder);
+                document.getElementById('previewHeading').innerText = `Generated Vouchers (${items.length})`;
+                document.getElementById('previewSubheading').innerText = `Template: CafeVoucher_2.png • Label/Holder: ${holderSummary} • Ready to print & laminate`;
+                printBtn.classList.remove('hidden');
+                svgBtn.classList.add('hidden');
+                document.getElementById('acrylicLaserNotice').classList.add('hidden');
+
+                area.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[560px] overflow-y-auto pr-1">
+                        ${items.map((v, idx) => buildVoucherTemplateHtml(v, `qr-preview-${idx}`)).join('')}
+                    </div>
+                `;
+
+                printSheet.innerHTML = `
+                    <div class="grid grid-cols-2 gap-4">
+                        ${items.map((v, idx) => `
+                            <div class="voucher-print-wrap">
+                                ${buildVoucherTemplateHtml(v, `qr-print-${idx}`)}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                items.forEach((v, idx) => {
+                    renderQrInto(document.getElementById(`qr-preview-${idx}`), v.code, 120);
+                    renderQrInto(document.getElementById(`qr-print-${idx}`), v.code, 140);
+                });
+            }
+        }
+
+        async function getBaseCoffeeCardSvgString() {
+            if (cachedCoffeeCardSvgText) return cachedCoffeeCardSvgText;
+            for (const src of [COFFEE_CARD_SVG_PRIMARY, COFFEE_CARD_SVG_FALLBACK]) {
+                try {
+                    const res = await fetch(src, { cache: 'no-store' });
+                    if (res.ok) {
+                        cachedCoffeeCardSvgText = await res.text();
+                        return cachedCoffeeCardSvgText;
+                    }
+                } catch (_) {
+                    // Try fallback
+                }
+            }
+            return '';
+        }
+
+        async function downloadCoffeeCardSvg() {
+            if (!lastGeneratedBatch || lastGeneratedBatch.length === 0) return;
+            const card = lastGeneratedBatch[0];
+            const holderText = resolveHolderName(card.holder);
+            const codeText = String(card.code || '');
+            const qrDataUrl = getQrDataUrlFromElement(document.getElementById('qr-preview-0'));
+
+            let baseSvg = await getBaseCoffeeCardSvgString();
+            const overlayGroup = `
+  <g id="card-dynamic-fields">
+    <text x="31" y="201" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="800" fill="#000000">${escapeXml(holderText)}</text>
+    <text x="31" y="255" font-family="Courier New, monospace" font-size="14" font-weight="900" fill="#000000">${escapeXml(codeText)}</text>
+    <rect x="320" y="154" width="118" height="124" rx="8" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+    ${qrDataUrl ? `<image href="${qrDataUrl}" x="327" y="161" width="104" height="110" preserveAspectRatio="xMidYMid meet"/>` : ''}
+  </g>
+</svg>`;
+
+            let finalSvg = '';
+            if (baseSvg && /<\/svg\s*>/i.test(baseSvg)) {
+                finalSvg = baseSvg.replace(/<\/svg\s*>/i, overlayGroup);
+            } else {
+                finalSvg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="85.6mm" height="54mm" viewBox="0 0 463 296">
+  <rect x="2" y="2" width="459" height="292" rx="18" ry="18" fill="#ffffff" stroke="#ff0000" stroke-width="1"/>
+  <rect x="26" y="184" width="267" height="40" rx="8" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+  <rect x="26" y="238" width="267" height="40" rx="8" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+  ${overlayGroup}`;
+            }
+
+            const blob = new Blob([finalSvg], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${codeText}-Acrylic-Coffee-Card.svg`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Laser SVG downloaded — attach it to your email to Kristian!');
+        }
+
+        function openMailtoKristian() {
+            if (!lastGeneratedBatch || lastGeneratedBatch.length === 0) return;
+            const card = lastGeneratedBatch[0];
+            const holderText = resolveHolderName(card.holder);
+            const subject = encodeURIComponent(`Cafe de Bish Acrylic Coffee Card - ${card.code} (${holderText})`);
+            const body = encodeURIComponent(
+                `Hi Kristian,\n\n` +
+                `Please find attached the laser-cut SVG generated from coffeecard_3.svg for a new Coffee Card:\n\n` +
+                `Card ID: ${card.code}\n` +
+                `Holder: ${holderText}\n` +
+                `Starting Balance: $${Number(card.balance).toFixed(2)}\n\n` +
+                `(Remember to attach the downloaded ${card.code}-Acrylic-Coffee-Card.svg file before sending!)\n`
+            );
+            window.location.href = `mailto:kristian.ryan@det.nsw.edu.au?subject=${subject}&body=${body}`;
+        }
+
+        // --- Directory & Top-Up ---
+        function setDirectoryFilter(filter, btn) {
+            directoryFilter = filter;
+            document.querySelectorAll('.dir-filter-btn').forEach(b => {
+                b.className = 'dir-filter-btn px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition';
+            });
+            if (btn) {
+                btn.className = 'dir-filter-btn px-3.5 py-2 bg-[#005b45] text-white rounded-xl text-xs font-extrabold transition';
+            }
+            renderDirectory();
+        }
+
+        function renderDirectory() {
+            const grid = document.getElementById('directoryGrid');
+            const query = String(document.getElementById('directorySearchInput').value || '').trim().toLowerCase();
+
+            const filtered = allVouchers.filter(v => {
+                const typeOk = directoryFilter === 'all' || v.type === directoryFilter;
+                const holderLabel = resolveHolderName(v.holder).toLowerCase();
+                const searchOk = !query
+                    || String(v.code || '').toLowerCase().includes(query)
+                    || holderLabel.includes(query)
+                    || String(v.note || '').toLowerCase().includes(query);
+                return typeOk && searchOk;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center bg-white rounded-3xl border border-slate-200 text-slate-400 text-xs">No matching Coffee Cards or Awesome Citation vouchers found.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(v => {
+                const isCard = v.type === 'coffee_card';
+                const bal = Number(v.balance || 0);
+                const depleted = bal <= 0;
+                const safeCode = escapeJs(v.code);
+                const holderDisplay = resolveHolderName(v.holder);
+
+                return `
+                    <div class="bg-white rounded-3xl border ${depleted ? 'border-slate-200 opacity-75' : 'border-emerald-100'} shadow-sm p-5 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${isCard ? 'bg-amber-100 text-amber-950' : 'bg-emerald-100 text-[#005b45]'}">
+                                    ${isCard ? 'Coffee Card' : 'Awesome Citation'}
+                                </span>
+                                <span class="font-mono text-xs font-black text-slate-700">${escapeHtml(v.code)}</span>
+                            </div>
+                            <h3 class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(holderDisplay)}</h3>
+                            ${v.note ? `<p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(v.note)}</p>` : ''}
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-[11px] font-bold uppercase text-slate-400">Remaining Balance</span>
+                                <span class="text-xl font-black ${depleted ? 'text-rose-600' : 'text-[#005b45]'}">$${bal.toFixed(2)}</span>
+                            </div>
+                            <div class="grid ${isCard ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+                                ${isCard ? `
+                                    <button type="button" onclick="openTopupModal('${safeCode}')" class="py-2 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold transition">
+                                        + Top Up
+                                    </button>
+                                ` : ''}
+                                <button type="button" onclick="openDetailModal('${safeCode}')" class="py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition">
+                                    QR &amp; History
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openTopupModal(code) {
+            const v = allVouchers.find(item => item.code === code);
+            if (!v) return;
+            activeTopupCode = code;
+            const holderDisplay = resolveHolderName(v.holder);
+            document.getElementById('topupModalSubtitle').innerText = `${v.code} • ${holderDisplay} (Current: $${Number(v.balance).toFixed(2)})`;
+            document.getElementById('topupAmountInput').value = '20.00';
+            document.getElementById('topupNoteInput').value = '';
+            document.getElementById('topupModal').classList.remove('hidden');
+        }
+
+        function closeTopupModal() {
+            document.getElementById('topupModal').classList.add('hidden');
+            activeTopupCode = '';
+        }
+
+        async function submitTopup() {
+            const amt = parseFloat(document.getElementById('topupAmountInput').value);
+            const note = document.getElementById('topupNoteInput').value.trim();
+            if (!activeTopupCode || !Number.isFinite(amt) || amt <= 0) {
+                alert('Enter a valid top-up amount greater than $0.00.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/api/vouchers/topup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        code: activeTopupCode,
+                        amount: amt,
+                        note: note || 'Manager top-up'
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+                allVouchers = Array.isArray(data.vouchers) ? data.vouchers : allVouchers;
+                closeTopupModal();
+                renderDirectory();
+                showToast(`Topped up $${amt.toFixed(2)}! New balance: $${Number(data.voucher.balance).toFixed(2)}`);
+            } catch (err) {
+                alert(`Top-up failed: ${err.message}`);
+            }
+        }
+
+        function openDetailModal(code) {
+            const v = allVouchers.find(item => item.code === code);
+            if (!v) return;
+            activeDetailVoucher = { ...v, holder: resolveHolderName(v.holder) };
+
+            const isCard = v.type === 'coffee_card';
+            document.getElementById('detailTypePill').innerText = isCard ? 'Coffee Card' : 'Awesome Citation';
+            document.getElementById('detailCodeHeading').innerText = v.code;
+            document.getElementById('detailHolderSub').innerText = activeDetailVoucher.holder;
+            document.getElementById('detailBalanceText').innerText = `$${Number(v.balance || 0).toFixed(2)}`;
+
+            renderQrInto(document.getElementById('detailQrBox'), v.code, 92);
+
+            const txs = Array.isArray(v.transactions) ? v.transactions : [];
+            const txList = document.getElementById('detailTxList');
+            if (txs.length === 0) {
+                txList.innerHTML = `<div class="text-slate-400 py-3 text-center">No transactions recorded yet.</div>`;
+            } else {
+                txList.innerHTML = txs.map(tx => {
+                    const sign = tx.kind === 'redeem' ? '-' : '+';
+                    const color = tx.kind === 'redeem' ? 'text-rose-600' : 'text-emerald-700';
+                    const dateLabel = tx.createdAt ? new Date(tx.createdAt).toLocaleString() : '';
+                    return `
+                        <div class="p-2.5 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-800 truncate">${escapeHtml(tx.note || tx.kind)}</div>
+                                <div class="text-[10px] text-slate-400">${escapeHtml(dateLabel)}</div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="font-black ${color}">${sign}$${Number(tx.amount || 0).toFixed(2)}</div>
+                                <div class="text-[10px] text-slate-400">Bal: $${Number(tx.balanceAfter || 0).toFixed(2)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        function reopenInTemplatePreview() {
+            if (!activeDetailVoucher) return;
+            const target = activeDetailVoucher;
+            closeDetailModal();
+            switchManagerTab('create');
+            setIssueType(target.type);
+            lastGeneratedBatch = [target];
+            renderGeneratedTemplates(lastGeneratedBatch);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeXml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&apos;');
+        }
+
+        function escapeJs(str) {
+            return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+    </script>
+</body>
+</html>

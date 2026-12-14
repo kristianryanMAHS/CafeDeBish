@@ -292,13 +292,14 @@
             </div>
         </section>
 
-        <!-- TAB 2: DIRECTORY & TOP-UP -->
+        <!-- TAB 2: DIRECTORY, EDIT, CANCEL & TOP-UP -->
         <section id="view-directory" class="hidden space-y-4">
             <div class="bg-white rounded-3xl border border-emerald-100 shadow-sm p-5 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="setDirectoryFilter('all', this)" class="dir-filter-btn px-3.5 py-2 bg-[#005b45] text-white rounded-xl text-xs font-extrabold transition">All</button>
                     <button type="button" onclick="setDirectoryFilter('coffee_card', this)" class="dir-filter-btn px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Coffee Cards</button>
                     <button type="button" onclick="setDirectoryFilter('citation', this)" class="dir-filter-btn px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Cafe Vouchers</button>
+                    <button type="button" onclick="setDirectoryFilter('cancelled', this)" class="dir-filter-btn px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Cancelled</button>
                 </div>
                 <div class="flex items-center gap-2">
                     <input type="text" id="directorySearchInput" oninput="renderDirectory()" placeholder="Search ID, name or note..." class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs w-56 sm:w-72 focus:outline-none focus:border-[#005b45]">
@@ -348,12 +349,93 @@
         </div>
     </div>
 
+    <!-- Edit Voucher / Coffee Card Modal -->
+    <div id="editModal" class="no-print fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-emerald-200 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <span id="editModalTypeBadge" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#005b45]"></span>
+                    <h3 class="text-base font-black text-slate-900 mt-1">Edit <span id="editModalCodeText" class="font-mono text-[#005b45]"></span></h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Update holder name, balance, internal note, or active/cancelled status.</p>
+                </div>
+                <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 font-black text-base">&times;</button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label for="editHolderInput" class="block font-bold text-slate-600 uppercase mb-1">Recipient / Holder Name</label>
+                    <input type="text" id="editHolderInput" placeholder="Mount Austin High" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:outline-none focus:border-[#005b45]">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="editBalanceInput" class="block font-bold text-slate-600 uppercase mb-1">Current Balance ($)</label>
+                        <input type="number" id="editBalanceInput" step="0.05" min="0" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-extrabold text-sm text-slate-900 focus:outline-none focus:border-[#005b45]">
+                    </div>
+                    <div>
+                        <label for="editStatusSelect" class="block font-bold text-slate-600 uppercase mb-1">Status</label>
+                        <select id="editStatusSelect" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 focus:outline-none focus:border-[#005b45]">
+                            <option value="active">Active</option>
+                            <option value="cancelled">Cancelled / Void</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="editNoteInput" class="block font-bold text-slate-600 uppercase mb-1">Internal Note</label>
+                    <input type="text" id="editNoteInput" placeholder="Optional note..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#005b45]">
+                </div>
+
+                <div>
+                    <label for="editReasonInput" class="block font-bold text-slate-600 uppercase mb-1">Audit Log Reason (Optional)</label>
+                    <input type="text" id="editReasonInput" placeholder="e.g. Corrected starting balance or name typo" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#005b45]">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="promptDeleteFromEdit()" class="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 rounded-xl text-xs font-extrabold transition">
+                    Delete Permanently
+                </button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        Cancel
+                    </button>
+                    <button type="button" id="saveEditBtn" onclick="submitEditVoucher()" class="px-4 py-2.5 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold shadow transition">
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancel / Delete Confirmation Modal -->
+    <div id="confirmActionModal" class="no-print fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-rose-200 space-y-4">
+            <div>
+                <span id="confirmActionBadge" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">Confirm Action</span>
+                <h3 id="confirmActionTitle" class="text-base font-black text-slate-900 mt-1.5"></h3>
+                <p id="confirmActionBody" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                    Keep As Is
+                </button>
+                <button type="button" id="confirmActionSubmitBtn" onclick="executeConfirmedAction()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-extrabold shadow transition">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Card / Voucher Detail & History Modal -->
     <div id="detailModal" class="no-print fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
         <div class="bg-white rounded-3xl p-6 max-w-md w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-emerald-200 space-y-4">
             <div class="flex items-start justify-between gap-2">
                 <div>
-                    <span id="detailTypePill" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#005b45]"></span>
+                    <div class="flex items-center gap-1.5">
+                        <span id="detailTypePill" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#005b45]"></span>
+                        <span id="detailCancelledPill" class="hidden text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">Cancelled</span>
+                    </div>
                     <h3 id="detailCodeHeading" class="text-lg font-black text-slate-900 mt-1"></h3>
                     <p id="detailHolderSub" class="text-xs text-slate-500"></p>
                 </div>
@@ -373,11 +455,14 @@
                 <div id="detailTxList" class="space-y-2 text-xs"></div>
             </div>
 
-            <div class="flex gap-2 pt-1">
-                <button type="button" onclick="reopenInTemplatePreview()" class="flex-1 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold transition">
-                    Open Template / QR
+            <div class="grid grid-cols-3 gap-2 pt-1">
+                <button type="button" onclick="openEditFromDetail()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-extrabold transition">
+                    Edit
                 </button>
-                <button type="button" onclick="closeDetailModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">
+                <button type="button" onclick="reopenInTemplatePreview()" class="py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold transition">
+                    Template / QR
+                </button>
+                <button type="button" onclick="closeDetailModal()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
                     Close
                 </button>
             </div>
@@ -408,7 +493,9 @@
         let directoryFilter = 'all';
         let lastGeneratedBatch = [];
         let activeTopupCode = '';
+        let activeEditCode = '';
         let activeDetailVoucher = null;
+        let pendingConfirmAction = null;
 
         window.onload = async function () {
             setIssueType('citation');
@@ -434,7 +521,7 @@
             const el = document.getElementById('mgrToast');
             el.innerText = msg;
             el.classList.remove('hidden');
-            setTimeout(() => el.classList.add('hidden'), 2800);
+            setTimeout(() => el.classList.add('hidden'), 3000);
         }
 
         function setSyncIndicator(ok) {
@@ -442,6 +529,10 @@
             const text = document.getElementById('syncText');
             dot.className = ok ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse' : 'w-2.5 h-2.5 rounded-full bg-rose-500';
             text.innerText = ok ? 'Connected' : 'Offline';
+        }
+
+        function isVoucherCancelled(v) {
+            return Boolean(v && (v.cancelled === true || String(v.status || '').toLowerCase() === 'cancelled'));
         }
 
         async function fetchVouchers(notify = false) {
@@ -803,7 +894,6 @@
                 ctx.drawImage(bgImg, 0, 0, W, H);
             }
 
-            // Holder slot inside upper rounded white box
             const holderBox = {
                 x: Math.round(W * 0.056),
                 y: Math.round(H * 0.602),
@@ -811,7 +901,6 @@
                 h: Math.round(H * 0.152)
             };
 
-            // Code slot inside lower rounded white box
             const codeBox = {
                 x: Math.round(W * 0.056),
                 y: Math.round(H * 0.792),
@@ -845,7 +934,6 @@
                 baseFontPx
             );
 
-            // QR slot inside right rounded white box
             const qrBox = {
                 x: Math.round(W * 0.693),
                 y: Math.round(H * 0.514),
@@ -892,7 +980,7 @@
             window.location.href = `mailto:kristian.ryan@det.nsw.edu.au?subject=${subject}&body=${body}`;
         }
 
-        // --- Directory & Top-Up ---
+        // --- Directory, Top-Up, Edit, Cancel & Delete ---
         function setDirectoryFilter(filter, btn) {
             directoryFilter = filter;
             document.querySelectorAll('.dir-filter-btn').forEach(b => {
@@ -909,7 +997,16 @@
             const query = String(document.getElementById('directorySearchInput').value || '').trim().toLowerCase();
 
             const filtered = allVouchers.filter(v => {
-                const typeOk = directoryFilter === 'all' || v.type === directoryFilter;
+                const cancelled = isVoucherCancelled(v);
+                let typeOk = true;
+                if (directoryFilter === 'cancelled') {
+                    typeOk = cancelled;
+                } else if (directoryFilter === 'all') {
+                    typeOk = true;
+                } else {
+                    typeOk = v.type === directoryFilter && !cancelled;
+                }
+
                 const holderLabel = resolveHolderName(v.holder).toLowerCase();
                 const searchOk = !query
                     || String(v.code || '').toLowerCase().includes(query)
@@ -925,37 +1022,68 @@
 
             grid.innerHTML = filtered.map(v => {
                 const isCard = v.type === 'coffee_card';
+                const cancelled = isVoucherCancelled(v);
                 const bal = Number(v.balance || 0);
                 const depleted = bal <= 0;
                 const safeCode = escapeJs(v.code);
                 const holderDisplay = resolveHolderName(v.holder);
 
+                const borderClass = cancelled
+                    ? 'border-rose-200 bg-rose-50/30 opacity-85'
+                    : depleted
+                        ? 'border-slate-200 opacity-75'
+                        : 'border-emerald-100';
+
                 return `
-                    <div class="bg-white rounded-3xl border ${depleted ? 'border-slate-200 opacity-75' : 'border-emerald-100'} shadow-sm p-5 flex flex-col justify-between gap-4">
+                    <div class="bg-white rounded-3xl border ${borderClass} shadow-sm p-5 flex flex-col justify-between gap-4">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${isCard ? 'bg-amber-100 text-amber-950' : 'bg-emerald-100 text-[#005b45]'}">
-                                    ${isCard ? 'Coffee Card' : 'Cafe Voucher'}
-                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${isCard ? 'bg-amber-100 text-amber-950' : 'bg-emerald-100 text-[#005b45]'}">
+                                        ${isCard ? 'Coffee Card' : 'Cafe Voucher'}
+                                    </span>
+                                    ${cancelled ? `<span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Cancelled</span>` : ''}
+                                </div>
                                 <span class="font-mono text-xs font-black text-slate-700">${escapeHtml(v.code)}</span>
                             </div>
-                            <h3 class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(holderDisplay)}</h3>
+                            <h3 class="font-extrabold text-sm text-slate-900 truncate ${cancelled ? 'line-through text-slate-500' : ''}">${escapeHtml(holderDisplay)}</h3>
                             ${v.note ? `<p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(v.note)}</p>` : ''}
                         </div>
 
-                        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                        <div class="pt-3 border-t border-slate-100 space-y-2">
                             <div class="flex items-baseline justify-between">
                                 <span class="text-[11px] font-bold uppercase text-slate-400">Remaining Balance</span>
-                                <span class="text-xl font-black ${depleted ? 'text-rose-600' : 'text-[#005b45]'}">$${bal.toFixed(2)}</span>
+                                <span class="text-xl font-black ${cancelled ? 'text-rose-600 line-through' : depleted ? 'text-rose-600' : 'text-[#005b45]'}">$${bal.toFixed(2)}</span>
                             </div>
-                            <div class="grid ${isCard ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-                                ${isCard ? `
+
+                            <!-- Primary Row: Top Up (if active Coffee Card) + Edit + QR & History -->
+                            <div class="grid ${isCard && !cancelled ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5">
+                                ${isCard && !cancelled ? `
                                     <button type="button" onclick="openTopupModal('${safeCode}')" class="py-2 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold transition">
                                         + Top Up
                                     </button>
                                 ` : ''}
+                                <button type="button" onclick="openEditModal('${safeCode}')" class="py-2 bg-emerald-50 hover:bg-emerald-100 text-[#005b45] border border-emerald-200 rounded-xl text-xs font-extrabold transition">
+                                    Edit
+                                </button>
                                 <button type="button" onclick="openDetailModal('${safeCode}')" class="py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition">
-                                    QR &amp; History
+                                    QR &amp; Log
+                                </button>
+                            </div>
+
+                            <!-- Secondary Row: Cancel/Reactivate + Delete -->
+                            <div class="grid grid-cols-2 gap-1.5">
+                                ${cancelled ? `
+                                    <button type="button" onclick="promptToggleCancel('${safeCode}', false)" class="py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 rounded-xl text-[11px] font-extrabold transition">
+                                        Reactivate
+                                    </button>
+                                ` : `
+                                    <button type="button" onclick="promptToggleCancel('${safeCode}', true)" class="py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-[11px] font-bold transition">
+                                        Cancel / Void
+                                    </button>
+                                `}
+                                <button type="button" onclick="promptDeleteVoucher('${safeCode}')" class="py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 rounded-xl text-[11px] font-bold transition">
+                                    Delete
                                 </button>
                             </div>
                         </div>
@@ -1010,13 +1138,232 @@
             }
         }
 
+        // --- Edit Voucher / Card ---
+        function openEditModal(code) {
+            const v = allVouchers.find(item => item.code === code);
+            if (!v) return;
+            activeEditCode = code;
+
+            const isCard = v.type === 'coffee_card';
+            const badge = document.getElementById('editModalTypeBadge');
+            badge.innerText = isCard ? 'Coffee Card' : 'Cafe Voucher';
+            badge.className = `text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${isCard ? 'bg-amber-100 text-amber-950' : 'bg-emerald-100 text-[#005b45]'}`;
+
+            document.getElementById('editModalCodeText').innerText = v.code;
+            document.getElementById('editHolderInput').value = resolveHolderName(v.holder);
+            document.getElementById('editBalanceInput').value = Number(v.balance || 0).toFixed(2);
+            document.getElementById('editStatusSelect').value = isVoucherCancelled(v) ? 'cancelled' : 'active';
+            document.getElementById('editNoteInput').value = v.note || '';
+            document.getElementById('editReasonInput').value = '';
+
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+            activeEditCode = '';
+        }
+
+        function openEditFromDetail() {
+            if (!activeDetailVoucher) return;
+            const code = activeDetailVoucher.code;
+            closeDetailModal();
+            openEditModal(code);
+        }
+
+        function promptDeleteFromEdit() {
+            if (!activeEditCode) return;
+            const code = activeEditCode;
+            closeEditModal();
+            promptDeleteVoucher(code);
+        }
+
+        async function submitEditVoucher() {
+            if (!activeEditCode) return;
+            const holder = resolveHolderName(document.getElementById('editHolderInput').value);
+            const balance = parseFloat(document.getElementById('editBalanceInput').value);
+            const status = document.getElementById('editStatusSelect').value;
+            const cancelled = status === 'cancelled';
+            const note = document.getElementById('editNoteInput').value.trim();
+            const reason = document.getElementById('editReasonInput').value.trim();
+
+            if (!Number.isFinite(balance) || balance < 0) {
+                alert('Balance must be $0.00 or higher.');
+                return;
+            }
+
+            const btn = document.getElementById('saveEditBtn');
+            const origText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = 'Saving...';
+
+            try {
+                const res = await fetchWithRetry(`${API_BASE}/api/vouchers/update`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        code: activeEditCode,
+                        holder: holder,
+                        balance: Number(balance.toFixed(2)),
+                        note: note,
+                        status: status,
+                        cancelled: cancelled,
+                        reason: reason || 'Edited in Voucher Manager'
+                    })
+                }, 2);
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+                if (Array.isArray(data.vouchers)) {
+                    allVouchers = data.vouchers;
+                } else if (data.voucher) {
+                    allVouchers = allVouchers.map(item => item.code === activeEditCode ? data.voucher : item);
+                }
+                document.getElementById('directoryCountBadge').innerText = String(allVouchers.length);
+                closeEditModal();
+                renderDirectory();
+                showToast(`Updated ${data.voucher ? data.voucher.code : activeEditCode}`);
+            } catch (err) {
+                alert(`Could not save changes: ${err.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = origText;
+            }
+        }
+
+        // --- Cancel / Void & Permanent Delete ---
+        function promptToggleCancel(code, shouldCancel) {
+            const v = allVouchers.find(item => item.code === code);
+            if (!v) return;
+            const label = v.type === 'coffee_card' ? 'Coffee Card' : 'Cafe Voucher';
+
+            pendingConfirmAction = {
+                kind: 'cancel',
+                code: code,
+                cancelled: shouldCancel
+            };
+
+            const badge = document.getElementById('confirmActionBadge');
+            const submitBtn = document.getElementById('confirmActionSubmitBtn');
+
+            if (shouldCancel) {
+                badge.innerText = 'Cancel / Void';
+                badge.className = 'text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950';
+                document.getElementById('confirmActionTitle').innerText = `Cancel ${label} ${code}?`;
+                document.getElementById('confirmActionBody').innerText =
+                    `This marks ${code} (${resolveHolderName(v.holder)}) as cancelled so it cannot be scanned or redeemed at the counter. Its audit history stays in the register and can be reactivated later.`;
+                submitBtn.innerText = 'Cancel / Void';
+                submitBtn.className = 'flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-xs font-extrabold shadow transition';
+            } else {
+                badge.innerText = 'Reactivate';
+                badge.className = 'text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#005b45]';
+                document.getElementById('confirmActionTitle').innerText = `Reactivate ${label} ${code}?`;
+                document.getElementById('confirmActionBody').innerText =
+                    `This restores ${code} (${resolveHolderName(v.holder)}) to active status with its current balance of $${Number(v.balance || 0).toFixed(2)}.`;
+                submitBtn.innerText = 'Reactivate';
+                submitBtn.className = 'flex-1 py-2.5 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold shadow transition';
+            }
+
+            document.getElementById('confirmActionModal').classList.remove('hidden');
+        }
+
+        function promptDeleteVoucher(code) {
+            const v = allVouchers.find(item => item.code === code);
+            if (!v) return;
+            const label = v.type === 'coffee_card' ? 'Coffee Card' : 'Cafe Voucher';
+
+            pendingConfirmAction = {
+                kind: 'delete',
+                code: code
+            };
+
+            const badge = document.getElementById('confirmActionBadge');
+            badge.innerText = 'Permanent Delete';
+            badge.className = 'text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
+
+            document.getElementById('confirmActionTitle').innerText = `Delete ${label} ${code}?`;
+            document.getElementById('confirmActionBody').innerText =
+                `This permanently deletes ${code} (${resolveHolderName(v.holder)} • $${Number(v.balance || 0).toFixed(2)}) and all of its transaction history. This cannot be undone.`;
+
+            const submitBtn = document.getElementById('confirmActionSubmitBtn');
+            submitBtn.innerText = 'Delete Forever';
+            submitBtn.className = 'flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-extrabold shadow transition';
+
+            document.getElementById('confirmActionModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmActionModal').classList.add('hidden');
+            pendingConfirmAction = null;
+        }
+
+        async function executeConfirmedAction() {
+            if (!pendingConfirmAction) return;
+            const action = pendingConfirmAction;
+            const btn = document.getElementById('confirmActionSubmitBtn');
+            const origText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = 'Working...';
+
+            try {
+                if (action.kind === 'cancel') {
+                    const res = await fetchWithRetry(`${API_BASE}/api/vouchers/update`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            code: action.code,
+                            status: action.cancelled ? 'cancelled' : 'active',
+                            cancelled: action.cancelled,
+                            reason: action.cancelled ? 'Cancelled in Voucher Manager' : 'Reactivated in Voucher Manager'
+                        })
+                    }, 2);
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+                    if (Array.isArray(data.vouchers)) {
+                        allVouchers = data.vouchers;
+                    } else if (data.voucher) {
+                        allVouchers = allVouchers.map(item => item.code === action.code ? data.voucher : item);
+                    }
+                    closeConfirmModal();
+                    renderDirectory();
+                    showToast(action.cancelled ? `${action.code} cancelled` : `${action.code} reactivated`);
+                } else if (action.kind === 'delete') {
+                    const res = await fetchWithRetry(`${API_BASE}/api/vouchers/delete`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ code: action.code })
+                    }, 2);
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+                    if (Array.isArray(data.vouchers)) {
+                        allVouchers = data.vouchers;
+                    } else {
+                        allVouchers = allVouchers.filter(item => item.code !== action.code);
+                    }
+                    document.getElementById('directoryCountBadge').innerText = String(allVouchers.length);
+                    closeConfirmModal();
+                    renderDirectory();
+                    showToast(`${action.code} permanently deleted`);
+                }
+            } catch (err) {
+                alert(`Action failed: ${err.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = origText;
+            }
+        }
+
         function openDetailModal(code) {
             const v = allVouchers.find(item => item.code === code);
             if (!v) return;
             activeDetailVoucher = { ...v, holder: resolveHolderName(v.holder) };
 
             const isCard = v.type === 'coffee_card';
+            const cancelled = isVoucherCancelled(v);
             document.getElementById('detailTypePill').innerText = isCard ? 'Coffee Card' : 'Cafe Voucher';
+            document.getElementById('detailCancelledPill').classList.toggle('hidden', !cancelled);
             document.getElementById('detailCodeHeading').innerText = v.code;
             document.getElementById('detailHolderSub').innerText = activeDetailVoucher.holder;
             document.getElementById('detailBalanceText').innerText = `$${Number(v.balance || 0).toFixed(2)}`;
@@ -1029,8 +1376,11 @@
                 txList.innerHTML = `<div class="text-slate-400 py-3 text-center">No transactions recorded yet.</div>`;
             } else {
                 txList.innerHTML = txs.map(tx => {
-                    const sign = tx.kind === 'redeem' ? '-' : '+';
-                    const color = tx.kind === 'redeem' ? 'text-rose-600' : 'text-emerald-700';
+                    const isDeduction = tx.kind === 'redeem' || Number(tx.delta || 0) < 0;
+                    const sign = tx.kind === 'adjust'
+                        ? (Number(tx.delta || 0) >= 0 ? '+' : '-')
+                        : (isDeduction ? '-' : '+');
+                    const color = isDeduction ? 'text-rose-600' : 'text-emerald-700';
                     const dateLabel = tx.createdAt ? new Date(tx.createdAt).toLocaleString() : '';
                     return `
                         <div class="p-2.5 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-between gap-2">
@@ -1039,7 +1389,7 @@
                                 <div class="text-[10px] text-slate-400">${escapeHtml(dateLabel)}</div>
                             </div>
                             <div class="text-right shrink-0">
-                                <div class="font-black ${color}">${sign}$${Number(tx.amount || 0).toFixed(2)}</div>
+                                <div class="font-black ${color}">${sign}$${Math.abs(Number(tx.amount || 0)).toFixed(2)}</div>
                                 <div class="text-[10px] text-slate-400">Bal: $${Number(tx.balanceAfter || 0).toFixed(2)}</div>
                             </div>
                         </div>

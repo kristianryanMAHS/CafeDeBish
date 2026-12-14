@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>POSpad - Cafe de Bish Point of Sale</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <link rel="icon" href="crest-icon.png" type="image/png">
     <link rel="manifest" href="/manifest-pospad.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -147,13 +148,28 @@
                         <!-- Visible Payment Method Buttons -->
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Payment Method</label>
-                            <div class="grid grid-cols-2 gap-2">
-                                <button type="button" id="posPayEftpos" onclick="setPosPayment('Paid (EFTPOS)')" class="py-2 px-3 bg-[#ffb612] text-slate-950 rounded-xl text-xs font-extrabold shadow-sm transition">
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button type="button" id="posPayEftpos" onclick="setPosPayment('Paid (EFTPOS)')" class="py-2 px-2 bg-[#ffb612] text-slate-950 rounded-xl text-xs font-extrabold shadow-sm transition">
                                     EFTPOS
                                 </button>
-                                <button type="button" id="posPayLater" onclick="setPosPayment('Unpaid (Pay Later)')" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition">
+                                <button type="button" id="posPayLater" onclick="setPosPayment('Unpaid (Pay Later)')" class="py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition">
                                     Pay Later
                                 </button>
+                                <button type="button" id="posPayVoucher" onclick="openVoucherScanModal()" class="py-2 px-2 bg-slate-100 hover:bg-emerald-50 text-slate-800 border border-slate-200 rounded-xl text-xs font-extrabold transition">
+                                    Voucher / Card
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Applied Voucher / Coffee Card Pill -->
+                        <div id="appliedVoucherBar" class="hidden items-center justify-between bg-amber-50 border border-amber-300 px-3 py-2 rounded-xl text-xs gap-2">
+                            <div class="min-w-0 flex-1">
+                                <span id="appliedVoucherTitle" class="font-extrabold text-slate-900 block truncate"></span>
+                                <span id="appliedVoucherBreakdown" class="text-[11px] text-[#005b45] font-bold block truncate"></span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="openVoucherScanModal()" class="text-[11px] font-extrabold text-[#005b45] hover:underline">Change</button>
+                                <button type="button" onclick="clearAppliedVoucher()" class="text-rose-600 font-black text-sm leading-none">&times;</button>
                             </div>
                         </div>
                     </div>
@@ -164,8 +180,12 @@
 
                 <!-- Cart Footer: Total & Submit -->
                 <div class="pt-3 border-t border-slate-200 shrink-0">
+                    <div id="posVoucherCreditRow" class="hidden justify-between items-center text-xs font-bold text-[#005b45] mb-1">
+                        <span id="posVoucherCreditLabel">Voucher / Card Credit</span>
+                        <span id="posVoucherCreditAmount">-$0.00</span>
+                    </div>
                     <div class="flex justify-between items-center mb-2.5">
-                        <span class="text-xs font-bold text-slate-500 uppercase">Order Total</span>
+                        <span id="posTotalLabel" class="text-xs font-bold text-slate-500 uppercase">Order Total</span>
                         <span id="posCartTotal" class="text-2xl font-black text-slate-900">$0.00</span>
                     </div>
                     <button type="button" id="submitOrderBtn" onclick="submitPosOrder()" class="w-full py-3.5 bg-[#ffb612] hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-black rounded-2xl text-sm shadow-md transition">
@@ -188,6 +208,69 @@
         </section>
 
     </main>
+
+    <!-- Scan QR / Enter Voucher or Coffee Card Modal -->
+    <div id="voucherScanModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-emerald-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-base font-black text-slate-900">Scan QR or Enter Card / Voucher</h3>
+                    <p class="text-xs text-slate-500">Supports reloadable Coffee Cards &amp; Awesome Citation vouchers</p>
+                </div>
+                <button type="button" onclick="closeVoucherScanModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 font-black text-base">&times;</button>
+            </div>
+
+            <!-- Camera QR Scanner Box -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold uppercase text-slate-500">Camera QR Scan</span>
+                    <button type="button" id="toggleCameraScanBtn" onclick="toggleQrCameraScanner()" class="px-3 py-1 bg-emerald-50 hover:bg-emerald-100 text-[#005b45] border border-emerald-200 rounded-xl text-[11px] font-extrabold transition">
+                        Start Camera
+                    </button>
+                </div>
+                <div id="qrScannerContainer" class="hidden rounded-2xl overflow-hidden border border-slate-200 bg-slate-950 min-h-[210px]"></div>
+                <p id="qrScannerStatus" class="text-[11px] text-slate-500">Tap "Start Camera" to scan a QR code, or type/paste the ID below.</p>
+            </div>
+
+            <!-- Manual Code Lookup -->
+            <div class="space-y-2 pt-1 border-t border-slate-100">
+                <label for="voucherCodeInput" class="block text-[11px] font-extrabold uppercase text-slate-500">Card or Voucher ID</label>
+                <div class="flex gap-2">
+                    <input type="text" id="voucherCodeInput" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupVoucherByCode();}" placeholder="e.g. CDB-CC-1A2B or CDB-V-9F4C" class="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-extrabold uppercase focus:outline-none focus:border-[#005b45]">
+                    <button type="button" onclick="lookupVoucherByCode()" class="px-4 py-2.5 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold transition">
+                        Check
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lookup Result & Credit Breakdown -->
+            <div id="voucherLookupResult" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="lookupBadge" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#005b45] text-white"></span>
+                    <span id="lookupCodeLabel" class="font-mono font-black text-slate-800"></span>
+                </div>
+                <div id="lookupHolderLabel" class="font-extrabold text-sm text-slate-900"></div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div class="bg-white rounded-xl p-2.5 border border-emerald-100">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Available Balance</span>
+                        <span id="lookupBalanceLabel" class="text-base font-black text-[#005b45]">$0.00</span>
+                    </div>
+                    <div class="bg-white rounded-xl p-2.5 border border-emerald-100">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Credit for This Order</span>
+                        <span id="lookupCreditLabel" class="text-base font-black text-slate-900">$0.00</span>
+                    </div>
+                </div>
+                <p id="lookupRemainderHint" class="text-[11px] text-amber-900 font-semibold"></p>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeVoucherScanModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
+                <button type="button" id="applyVoucherBtn" onclick="confirmApplyVoucher()" disabled class="flex-1 py-2.5 bg-[#ffb612] disabled:opacity-40 text-slate-950 rounded-xl text-xs font-extrabold shadow transition">
+                    Apply Credit
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Location Selection Popup Modal (Blocks -> Classrooms & Staffrooms) -->
     <div id="locationModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
@@ -608,6 +691,10 @@
         let orderType = 'Delivery';
         let selectedLocation = '';
         let paymentMethod = 'Paid (EFTPOS)';
+        let appliedVoucher = null; // { code, type, holder, balance, creditAmount, remainder }
+        let lookedUpVoucher = null;
+        let qrScannerInstance = null;
+        let qrScannerRunning = false;
         let editOrderPaymentValue = 'Paid (EFTPOS)';
         let currentDrinkItem = null;
         let currentDrinkQty = 1;
@@ -1362,13 +1449,76 @@
         function clearCart() {
             cart = [];
             editingNoteIdx = -1;
+            clearAppliedVoucher(false);
             renderCart();
+        }
+
+        function getCartSubtotal() {
+            return Number(cart.reduce((sum, item) => sum + Number(item.price || 0), 0).toFixed(2));
+        }
+
+        function recalculateAppliedVoucher() {
+            const subtotal = getCartSubtotal();
+            if (!appliedVoucher) return { creditAmount: 0, remainder: subtotal };
+            const avail = Number(appliedVoucher.balance || 0);
+            const creditAmount = Number(Math.min(subtotal, avail).toFixed(2));
+            const remainder = Number(Math.max(0, subtotal - creditAmount).toFixed(2));
+            appliedVoucher.creditAmount = creditAmount;
+            appliedVoucher.remainder = remainder;
+            return { creditAmount, remainder };
+        }
+
+        function renderAppliedVoucherUI() {
+            const bar = document.getElementById('appliedVoucherBar');
+            const titleEl = document.getElementById('appliedVoucherTitle');
+            const subEl = document.getElementById('appliedVoucherBreakdown');
+            const creditRow = document.getElementById('posVoucherCreditRow');
+            const creditLabel = document.getElementById('posVoucherCreditLabel');
+            const creditAmtEl = document.getElementById('posVoucherCreditAmount');
+            const totalLabel = document.getElementById('posTotalLabel');
+
+            if (!appliedVoucher) {
+                bar.classList.add('hidden');
+                bar.classList.remove('flex');
+                creditRow.classList.add('hidden');
+                creditRow.classList.remove('flex');
+                totalLabel.innerText = 'Order Total';
+                return;
+            }
+
+            const { creditAmount, remainder } = recalculateAppliedVoucher();
+            const label = appliedVoucher.type === 'coffee_card' ? 'Coffee Card' : 'Awesome Citation';
+            bar.classList.remove('hidden');
+            bar.classList.add('flex');
+            titleEl.innerText = `${label}: ${appliedVoucher.code} (${appliedVoucher.holder})`;
+            subEl.innerText = remainder > 0
+                ? `Credit: -$${creditAmount.toFixed(2)} • Balance left after: $${remainder.toFixed(2)}`
+                : `Covers full order (-$${creditAmount.toFixed(2)})`;
+
+            creditRow.classList.remove('hidden');
+            creditRow.classList.add('flex');
+            creditLabel.innerText = `${label} (${appliedVoucher.code})`;
+            creditAmtEl.innerText = `-$${creditAmount.toFixed(2)}`;
+            totalLabel.innerText = remainder > 0 ? `Remaining (${paymentMethod})` : 'Order Total (Covered)';
+        }
+
+        function clearAppliedVoucher(keepCurrentPayment = true) {
+            appliedVoucher = null;
+            renderAppliedVoucherUI();
+            if (!keepCurrentPayment || paymentMethod === 'Paid (Voucher / Card)') {
+                setPosPayment('Paid (EFTPOS)');
+            } else {
+                renderCart();
+            }
         }
 
         function renderCart() {
             const list = document.getElementById('posCartList');
-            const total = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
-            document.getElementById('posCartTotal').innerText = `$${total.toFixed(2)}`;
+            const subtotal = getCartSubtotal();
+            const { creditAmount, remainder } = recalculateAppliedVoucher();
+            const displayTotal = appliedVoucher ? remainder : subtotal;
+            document.getElementById('posCartTotal').innerText = `$${displayTotal.toFixed(2)}`;
+            renderAppliedVoucherUI();
 
             if (cart.length === 0) {
                 list.innerHTML = `<div class="py-10 text-center text-slate-400 text-xs">Tap items on the left to build an order.</div>`;
@@ -1393,20 +1543,181 @@
             `).join('');
         }
 
-        // --- Visible Payment Method Buttons ---
+        // --- Voucher & Coffee Card QR Scanning + Lookup ---
+        function highlightPaymentButtons(activeKey) {
+            const eftBtn = document.getElementById('posPayEftpos');
+            const laterBtn = document.getElementById('posPayLater');
+            const vBtn = document.getElementById('posPayVoucher');
+
+            eftBtn.className = activeKey === 'eftpos'
+                ? 'py-2 px-2 bg-[#ffb612] text-slate-950 rounded-xl text-xs font-extrabold shadow-sm transition'
+                : 'py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition';
+
+            laterBtn.className = activeKey === 'later'
+                ? 'py-2 px-2 bg-[#ffb612] text-slate-950 rounded-xl text-xs font-extrabold shadow-sm transition'
+                : 'py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition';
+
+            vBtn.className = activeKey === 'voucher'
+                ? 'py-2 px-2 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow-sm transition'
+                : 'py-2 px-2 bg-slate-100 hover:bg-emerald-50 text-slate-800 border border-slate-200 rounded-xl text-xs font-extrabold transition';
+        }
+
         function setPosPayment(method) {
             paymentMethod = method;
-            const buttons = [
-                { id: 'posPayEftpos', val: 'Paid (EFTPOS)' },
-                { id: 'posPayLater', val: 'Unpaid (Pay Later)' }
-            ];
-            buttons.forEach(b => {
-                const el = document.getElementById(b.id);
-                if (!el) return;
-                el.className = b.val === method
-                    ? 'py-2 px-3 bg-[#ffb612] text-slate-950 rounded-xl text-xs font-extrabold shadow-sm transition'
-                    : 'py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition';
-            });
+            if (String(method).toLowerCase().includes('later') || String(method).toLowerCase().includes('unpaid')) {
+                highlightPaymentButtons('later');
+            } else {
+                highlightPaymentButtons('eftpos');
+            }
+            renderAppliedVoucherUI();
+        }
+
+        async function openVoucherScanModal() {
+            lookedUpVoucher = null;
+            document.getElementById('voucherLookupResult').classList.add('hidden');
+            document.getElementById('applyVoucherBtn').disabled = true;
+            document.getElementById('voucherCodeInput').value = appliedVoucher ? appliedVoucher.code : '';
+            document.getElementById('voucherScanModal').classList.remove('hidden');
+            if (appliedVoucher && appliedVoucher.code) {
+                await lookupVoucherByCode(appliedVoucher.code);
+            }
+        }
+
+        async function stopQrCameraScanner() {
+            const btn = document.getElementById('toggleCameraScanBtn');
+            const box = document.getElementById('qrScannerContainer');
+            if (qrScannerInstance && qrScannerRunning) {
+                try {
+                    await qrScannerInstance.stop();
+                    await qrScannerInstance.clear();
+                } catch (_) {
+                    // Ignore scanner stop errors
+                }
+            }
+            qrScannerRunning = false;
+            if (btn) btn.innerText = 'Start Camera';
+            if (box) box.classList.add('hidden');
+        }
+
+        async function toggleQrCameraScanner() {
+            const btn = document.getElementById('toggleCameraScanBtn');
+            const box = document.getElementById('qrScannerContainer');
+            const status = document.getElementById('qrScannerStatus');
+
+            if (qrScannerRunning) {
+                await stopQrCameraScanner();
+                status.innerText = 'Camera stopped. Enter code manually or start camera again.';
+                return;
+            }
+
+            if (typeof Html5Qrcode === 'undefined') {
+                status.innerText = 'QR camera library unavailable — type or paste the card/voucher ID below.';
+                return;
+            }
+
+            try {
+                box.classList.remove('hidden');
+                status.innerText = 'Point camera at QR code...';
+                btn.innerText = 'Stop Camera';
+                qrScannerInstance = qrScannerInstance || new Html5Qrcode('qrScannerContainer');
+                qrScannerRunning = true;
+
+                await qrScannerInstance.start(
+                    { facingMode: 'environment' },
+                    { fps: 10, qrbox: { width: 170, height: 170 } },
+                    async (decodedText) => {
+                        const scanned = String(decodedText || '').trim().toUpperCase();
+                        if (!scanned) return;
+                        document.getElementById('voucherCodeInput').value = scanned;
+                        await stopQrCameraScanner();
+                        status.innerText = `Scanned: ${scanned}`;
+                        await lookupVoucherByCode(scanned);
+                    },
+                    () => {}
+                );
+            } catch (err) {
+                qrScannerRunning = false;
+                btn.innerText = 'Start Camera';
+                box.classList.add('hidden');
+                status.innerText = `Camera unavailable (${err.message || 'permission blocked'}). Enter code manually below.`;
+            }
+        }
+
+        async function closeVoucherScanModal() {
+            await stopQrCameraScanner();
+            document.getElementById('voucherScanModal').classList.add('hidden');
+        }
+
+        async function lookupVoucherByCode(overrideCode) {
+            const rawCode = String(overrideCode !== undefined ? overrideCode : document.getElementById('voucherCodeInput').value || '').trim().toUpperCase();
+            if (!rawCode) {
+                alert('Please scan a QR code or enter a voucher / Coffee Card ID.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/api/vouchers?code=${encodeURIComponent(rawCode)}`, { cache: 'no-store' });
+                const data = await res.json();
+                if (!res.ok || !data.voucher) {
+                    throw new Error(data.error || `Code '${rawCode}' not found.`);
+                }
+
+                const v = data.voucher;
+                const bal = Number(v.balance || 0);
+                const subtotal = getCartSubtotal();
+                const creditAmount = subtotal > 0 ? Number(Math.min(subtotal, bal).toFixed(2)) : Number(bal.toFixed(2));
+                const remainder = subtotal > 0 ? Number(Math.max(0, subtotal - creditAmount).toFixed(2)) : 0;
+
+                lookedUpVoucher = {
+                    code: String(v.code).toUpperCase(),
+                    type: v.type || 'citation',
+                    holder: v.holder || 'Mount Austin High',
+                    balance: bal,
+                    creditAmount: creditAmount,
+                    remainder: remainder
+                };
+
+                document.getElementById('voucherLookupResult').classList.remove('hidden');
+                document.getElementById('lookupBadge').innerText = v.type === 'coffee_card' ? 'Coffee Card' : 'Awesome Citation';
+                document.getElementById('lookupCodeLabel').innerText = lookedUpVoucher.code;
+                document.getElementById('lookupHolderLabel').innerText = lookedUpVoucher.holder;
+                document.getElementById('lookupBalanceLabel').innerText = `$${bal.toFixed(2)}`;
+                document.getElementById('lookupCreditLabel').innerText = `$${creditAmount.toFixed(2)}`;
+
+                const hintEl = document.getElementById('lookupRemainderHint');
+                if (bal <= 0) {
+                    hintEl.innerText = 'This voucher or Coffee Card has a $0.00 balance remaining.';
+                    document.getElementById('applyVoucherBtn').disabled = true;
+                } else if (subtotal > 0 && remainder > 0) {
+                    hintEl.innerText = `Partial balance applied: $${creditAmount.toFixed(2)} credit, with $${remainder.toFixed(2)} remaining via EFTPOS or Pay Later.`;
+                    document.getElementById('applyVoucherBtn').disabled = false;
+                } else {
+                    hintEl.innerText = subtotal > 0
+                        ? 'Covers the full order amount.'
+                        : 'Ready to apply once items are added to the order.';
+                    document.getElementById('applyVoucherBtn').disabled = false;
+                }
+            } catch (err) {
+                lookedUpVoucher = null;
+                document.getElementById('voucherLookupResult').classList.add('hidden');
+                document.getElementById('applyVoucherBtn').disabled = true;
+                alert(err.message);
+            }
+        }
+
+        async function confirmApplyVoucher() {
+            if (!lookedUpVoucher) return;
+            appliedVoucher = { ...lookedUpVoucher };
+            const { remainder } = recalculateAppliedVoucher();
+            if (remainder <= 0 && getCartSubtotal() > 0) {
+                paymentMethod = 'Paid (Voucher / Card)';
+            } else if (paymentMethod === 'Paid (Voucher / Card)') {
+                paymentMethod = 'Paid (EFTPOS)';
+            }
+            highlightPaymentButtons('voucher');
+            renderCart();
+            await closeVoucherScanModal();
+            showToast(`Applied ${appliedVoucher.code} ($${appliedVoucher.creditAmount.toFixed(2)} credit)`);
         }
 
         function getTodayIsoDate() {
@@ -1472,6 +1783,44 @@
                 return;
             }
 
+            const subtotal = getCartSubtotal();
+            let finalPaymentLabel = paymentMethod;
+            let voucherToRedeem = null;
+
+            if (appliedVoucher) {
+                const { creditAmount, remainder } = recalculateAppliedVoucher();
+                if (creditAmount > 0) {
+                    voucherToRedeem = {
+                        code: appliedVoucher.code,
+                        amount: creditAmount,
+                        note: `POSpad order for ${custName} (${locVal})`
+                    };
+                    if (remainder <= 0) {
+                        finalPaymentLabel = `Paid (${appliedVoucher.code})`;
+                    } else {
+                        const remMethod = paymentMethod === 'Paid (Voucher / Card)' ? 'Paid (EFTPOS)' : paymentMethod;
+                        finalPaymentLabel = `${appliedVoucher.code} -$${creditAmount.toFixed(2)} + $${remainder.toFixed(2)} ${remMethod}`;
+                    }
+                }
+            }
+
+            if (voucherToRedeem) {
+                try {
+                    const redeemRes = await fetch(`${API_BASE}/api/vouchers/redeem`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(voucherToRedeem)
+                    });
+                    const redeemData = await redeemRes.json();
+                    if (!redeemRes.ok) {
+                        throw new Error(redeemData.error || 'Could not redeem voucher/card balance.');
+                    }
+                } catch (err) {
+                    alert(`Voucher/Card redemption error: ${err.message}`);
+                    return;
+                }
+            }
+
             const now = Date.now();
             const formattedItems = cart.map(i =>
                 `${i.name}${i.details ? ' (' + i.details + ')' : ''}${i.notes ? ' [' + i.notes + ']' : ''}`
@@ -1484,8 +1833,8 @@
                 location: locVal,
                 orderType: orderType,
                 items: formattedItems,
-                total: cart.reduce((s, i) => s + Number(i.price || 0), 0),
-                payment: paymentMethod,
+                total: subtotal,
+                payment: finalPaymentLabel,
                 status: 'New',
                 date: getTodayIsoDate(),
                 time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -1493,8 +1842,11 @@
 
             orders.unshift(newOrder);
             cart = [];
+            appliedVoucher = null;
+            lookedUpVoucher = null;
             document.getElementById('posCustomerName').value = '';
             setLocationsDefault();
+            setPosPayment('Paid (EFTPOS)');
             renderCart();
             renderLiveTracker();
             await syncToServer();

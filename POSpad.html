@@ -215,7 +215,7 @@
             <div class="flex items-center justify-between gap-2">
                 <div>
                     <h3 class="text-base font-black text-slate-900">Scan QR or Enter Card / Voucher</h3>
-                    <p class="text-xs text-slate-500">Supports reloadable Coffee Cards &amp; Awesome Citation vouchers</p>
+                    <p class="text-xs text-slate-500">Supports reloadable Coffee Cards &amp; Cafe Vouchers</p>
                 </div>
                 <button type="button" onclick="closeVoucherScanModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 font-black text-base">&times;</button>
             </div>
@@ -1487,7 +1487,7 @@
             }
 
             const { creditAmount, remainder } = recalculateAppliedVoucher();
-            const label = appliedVoucher.type === 'coffee_card' ? 'Coffee Card' : 'Awesome Citation';
+            const label = appliedVoucher.type === 'coffee_card' ? 'Coffee Card' : 'Cafe Vouchers';
             bar.classList.remove('hidden');
             bar.classList.add('flex');
             titleEl.innerText = `${label}: ${appliedVoucher.code} (${appliedVoucher.holder})`;
@@ -1678,7 +1678,7 @@
                 };
 
                 document.getElementById('voucherLookupResult').classList.remove('hidden');
-                document.getElementById('lookupBadge').innerText = v.type === 'coffee_card' ? 'Coffee Card' : 'Awesome Citation';
+                document.getElementById('lookupBadge').innerText = v.type === 'coffee_card' ? 'Coffee Card' : 'Cafe Vouchers';
                 document.getElementById('lookupCodeLabel').innerText = lookedUpVoucher.code;
                 document.getElementById('lookupHolderLabel').innerText = lookedUpVoucher.holder;
                 document.getElementById('lookupBalanceLabel').innerText = `$${bal.toFixed(2)}`;

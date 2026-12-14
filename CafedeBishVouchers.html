@@ -155,7 +155,7 @@
             </div>
             <div class="hidden sm:block">
                 <h1 class="text-sm font-black tracking-tight leading-none">Voucher &amp; Coffee Card Manager</h1>
-                <p class="text-[11px] text-emerald-100/90 font-medium mt-0.5">Staff Recognition &amp; Reloadable Coffee Cards</p>
+                <p class="text-[11px] text-emerald-100/90 font-medium mt-0.5">Cafe Vouchers &amp; Reloadable Coffee Cards</p>
             </div>
         </div>
 
@@ -196,18 +196,18 @@
             <div class="lg:col-span-5 bg-white rounded-3xl border border-emerald-100 shadow-sm p-6 space-y-5">
                 <div>
                     <h2 class="text-lg font-black text-slate-900">Generate Cards or Vouchers</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Print &amp; laminate vouchers using CafeVoucher_2.png, or export laser-cut acrylic Coffee Cards via coffeecard_3.svg.</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Print &amp; laminate Cafe Vouchers using CafeVoucher_2.png, or export high-res Coffee Card PNGs via CoffeeCard.png.</p>
                 </div>
 
                 <!-- Type Switcher -->
                 <div class="grid grid-cols-2 gap-2.5">
                     <button type="button" id="btnTypeCitation" onclick="setIssueType('citation')" class="p-3.5 rounded-2xl border-2 border-[#005b45] bg-emerald-50 text-left transition">
-                        <div class="text-xs font-black text-[#005b45]">Awesome Citation</div>
+                        <div class="text-xs font-black text-[#005b45]">Cafe Voucher</div>
                         <div class="text-[11px] text-slate-600 mt-0.5">Spends down to $0.00 &bull; Print &amp; Laminate</div>
                     </button>
                     <button type="button" id="btnTypeCoffeeCard" onclick="setIssueType('coffee_card')" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-emerald-50/40 text-left transition">
                         <div class="text-xs font-black text-slate-800">Coffee Card</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">Reloadable $ balance &bull; Laser SVG</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Reloadable $ balance &bull; Acrylic PNG</div>
                     </button>
                 </div>
 
@@ -239,18 +239,18 @@
                     <input type="text" id="issueHolder" placeholder="Mount Austin High (or e.g. Awesome Citations)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#005b45]">
                 </div>
 
-                <!-- Citation / Card Note -->
+                <!-- Voucher / Card Note -->
                 <div>
                     <label for="issueNote" id="issueNoteLabel" class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Internal Log Note (Optional)</label>
                     <input type="text" id="issueNote" placeholder="e.g. Executive visitor batch or Week 8 staff meeting" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#005b45]">
                 </div>
 
                 <button type="button" id="generateBtn" onclick="handleGenerateVouchers()" class="w-full py-3.5 bg-[#005b45] hover:bg-emerald-900 active:scale-[0.99] text-white font-black rounded-2xl text-sm shadow-md transition">
-                    Generate Awesome Citation Voucher
+                    Generate Cafe Vouchers
                 </button>
             </div>
 
-            <!-- Right 7 Cols: Generated Template Preview, Print & Laser Cut Export -->
+            <!-- Right 7 Cols: Generated Template Preview, Print & PNG Export -->
             <div class="lg:col-span-7 bg-white rounded-3xl border border-emerald-100 shadow-sm p-6 flex flex-col justify-between min-h-[460px]">
                 <div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
@@ -262,19 +262,19 @@
                             <button type="button" id="printVouchersBtn" onclick="window.print()" class="px-4 py-2 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold shadow-xs transition">
                                 Print Vouchers
                             </button>
-                            <button type="button" id="downloadSvgBtn" onclick="downloadCoffeeCardSvg()" class="hidden px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold shadow-xs transition">
-                                Download Laser SVG
+                            <button type="button" id="downloadPngBtn" onclick="downloadCoffeeCardPng()" class="hidden px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold shadow-xs transition">
+                                Download Coffee Card PNG
                             </button>
                         </div>
                     </div>
 
-                    <!-- Coffee Card Laser-Cutting Instruction Banner (shown when Coffee Card is selected/generated) -->
+                    <!-- Coffee Card Laser-Cutting Instruction Banner (shown when Coffee Card is generated) -->
                     <div id="acrylicLaserNotice" class="hidden mt-4 bg-amber-50 border border-amber-300 rounded-2xl p-4 flex items-start gap-3">
                         <div class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center shrink-0">!</div>
                         <div class="text-xs text-amber-950 leading-relaxed">
                             <div class="font-black text-sm text-slate-900">Laser-Cut Acrylic Coffee Card Instructions</div>
                             <p class="mt-1">
-                                Because reloadable Coffee Cards are laser cut from <code>coffeecard_3.svg</code>, please click <strong>Download Laser SVG</strong> and email <strong>as an attachment</strong> to <code>kristian.ryan@det.nsw.edu.au</code> so it can be laser cut with its unique ID and QR code.
+                                Because reloadable Coffee Cards are laser cut from acrylic, click <strong>Download Coffee Card PNG</strong> and email it <strong>as an attachment</strong> to <code>kristian.ryan@det.nsw.edu.au</code> so it can be prepared for laser cutting with its unique ID and QR code.
                             </p>
                         </div>
                     </div>
@@ -284,7 +284,7 @@
                         <div class="py-16 text-center border-2 border-dashed border-emerald-100 rounded-3xl bg-emerald-50/30 px-6">
                             <div class="text-sm font-extrabold text-[#005b45]">Ready to Generate</div>
                             <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                                Enter an amount and optional name or batch label (defaults to <strong>Mount Austin High</strong>), then click Generate to build print-ready vouchers or a laser-cut Coffee Card SVG.
+                                Enter an amount and optional name or batch label (defaults to <strong>Mount Austin High</strong>), then click Generate to build print-ready Cafe Vouchers or a Coffee Card PNG.
                             </p>
                         </div>
                     </div>
@@ -298,7 +298,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="setDirectoryFilter('all', this)" class="dir-filter-btn px-3.5 py-2 bg-[#005b45] text-white rounded-xl text-xs font-extrabold transition">All</button>
                     <button type="button" onclick="setDirectoryFilter('coffee_card', this)" class="dir-filter-btn px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Coffee Cards</button>
-                    <button type="button" onclick="setDirectoryFilter('citation', this)" class="dir-filter-btn px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Awesome Citations</button>
+                    <button type="button" onclick="setDirectoryFilter('citation', this)" class="dir-filter-btn px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Cafe Vouchers</button>
                 </div>
                 <div class="flex items-center gap-2">
                     <input type="text" id="directorySearchInput" oninput="renderDirectory()" placeholder="Search ID, name or note..." class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs w-56 sm:w-72 focus:outline-none focus:border-[#005b45]">
@@ -388,19 +388,20 @@
     <div id="mgrToast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#005b45] text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-extrabold hidden z-50 border border-emerald-300/40"></div>
 
     <script>
-        const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+        const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
             ? 'http://localhost:8000'
             : window.location.origin;
 
         const DEFAULT_HOLDER_NAME = 'Mount Austin High';
-        const CAFE_LOGO_PRIMARY = 'CafedeBishLogo.png';
-        const CAFE_LOGO_FALLBACK = 'https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/7ccc8997b30f96d235569602aa133b10d79ae936/CafedeBishLogo.png';
-        const MAHS_LOGO_PRIMARY = 'MAHS Logo.svg';
-        const MAHS_LOGO_FALLBACK = 'https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/7ccc8997b30f96d235569602aa133b10d79ae936/MAHS%20Logo.svg';
         const VOUCHER_TEMPLATE_PRIMARY = 'CafeVoucher_2.png';
         const VOUCHER_TEMPLATE_FALLBACK = 'https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/main/CafeVoucher_2.png';
-        const COFFEE_CARD_SVG_PRIMARY = 'coffeecard_3.svg';
-        const COFFEE_CARD_SVG_FALLBACK = 'https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/main/coffeecard_3.svg';
+
+        const COFFEE_CARD_SOURCES = [
+            'CoffeeCard.png',
+            'https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/main/CoffeeCard.png',
+            'coffeecard_3.png',
+            'https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/main/coffeecard_3.png'
+        ];
 
         let allVouchers = [];
         let issueType = 'citation';
@@ -408,33 +409,32 @@
         let lastGeneratedBatch = [];
         let activeTopupCode = '';
         let activeDetailVoucher = null;
-        let cachedCoffeeCardSvgText = '';
 
         window.onload = async function () {
             setIssueType('citation');
-            preloadCoffeeCardSvg();
             await fetchVouchers();
         };
 
-        async function preloadCoffeeCardSvg() {
-            for (const src of [COFFEE_CARD_SVG_PRIMARY, COFFEE_CARD_SVG_FALLBACK]) {
+        async function fetchWithRetry(url, options = {}, retries = 2) {
+            let lastErr;
+            for (let attempt = 0; attempt <= retries; attempt++) {
                 try {
-                    const res = await fetch(src, { cache: 'no-store' });
-                    if (res.ok) {
-                        cachedCoffeeCardSvgText = await res.text();
-                        return;
+                    return await fetch(url, options);
+                } catch (err) {
+                    lastErr = err;
+                    if (attempt < retries) {
+                        await new Promise(r => setTimeout(r, 900 * (attempt + 1)));
                     }
-                } catch (_) {
-                    // Try fallback
                 }
             }
+            throw lastErr;
         }
 
         function showToast(msg) {
             const el = document.getElementById('mgrToast');
             el.innerText = msg;
             el.classList.remove('hidden');
-            setTimeout(() => el.classList.add('hidden'), 2600);
+            setTimeout(() => el.classList.add('hidden'), 2800);
         }
 
         function setSyncIndicator(ok) {
@@ -446,7 +446,7 @@
 
         async function fetchVouchers(notify = false) {
             try {
-                const res = await fetch(`${API_BASE}/api/vouchers`, { cache: 'no-store' });
+                const res = await fetchWithRetry(`${API_BASE}/api/vouchers`, { cache: 'no-store' }, 2);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 allVouchers = Array.isArray(data.vouchers) ? data.vouchers : [];
@@ -501,7 +501,7 @@
                 holderInput.placeholder = 'Mount Austin High (or Staff Member Name)';
                 noteLabel.innerText = 'Card Note (Optional)';
                 noteInput.placeholder = 'e.g. Reloadable Staff Coffee Card';
-                genBtn.innerText = 'Generate Coffee Card Laser SVG';
+                genBtn.innerText = 'Generate Coffee Card PNG';
                 if (lastGeneratedBatch.length > 0 && lastGeneratedBatch[0].type === 'coffee_card') {
                     laserNotice.classList.remove('hidden');
                 }
@@ -512,9 +512,9 @@
                 batchWrap.classList.remove('hidden');
                 holderLabel.innerText = 'Recipient or Batch Label (Defaults to Mount Austin High)';
                 holderInput.placeholder = 'Mount Austin High (or e.g. Awesome Citations)';
-                noteLabel.innerText = 'Citation / Batch Note (Optional)';
+                noteLabel.innerText = 'Voucher / Batch Note (Optional)';
                 noteInput.placeholder = 'e.g. Executive visitor batch or Week 8 staff meeting';
-                genBtn.innerText = 'Generate Awesome Citation Vouchers';
+                genBtn.innerText = 'Generate Cafe Vouchers';
                 laserNotice.classList.add('hidden');
                 setPresetAmount(5);
             }
@@ -548,7 +548,7 @@
             btn.innerText = 'Generating...';
 
             try {
-                const res = await fetch(`${API_BASE}/api/vouchers/create`, {
+                const res = await fetchWithRetry(`${API_BASE}/api/vouchers/create`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -558,7 +558,7 @@
                         holder: holder,
                         note: note
                     })
-                });
+                }, 2);
                 const data = await res.json();
                 if (!res.ok) {
                     throw new Error(data.error || `HTTP ${res.status}`);
@@ -573,19 +573,19 @@
                 setSyncIndicator(true);
                 renderGeneratedTemplates(lastGeneratedBatch);
                 renderDirectory();
-                showToast(`Generated ${lastGeneratedBatch.length} ${issueType === 'coffee_card' ? 'Coffee Card' : 'voucher(s)'} for ${holder}!`);
+                showToast(`Generated ${lastGeneratedBatch.length} ${issueType === 'coffee_card' ? 'Coffee Card' : 'Cafe Voucher(s)'} for ${holder}!`);
             } catch (err) {
-                alert(`Could not generate: ${err.message}`);
+                setSyncIndicator(false);
+                alert(`Could not connect to server (${err.message}). If Render just woke up, click Generate again.`);
             } finally {
                 btn.disabled = false;
                 btn.innerText = origText;
             }
         }
 
-        function renderQrInto(containerEl, codeText, sizePx = 104) {
+        function renderQrInto(containerEl, codeText, sizePx = 128) {
             if (!containerEl) return;
             containerEl.innerHTML = '';
-            // Encode raw unique ID for fast, reliable QR scanning
             if (typeof QRCode !== 'undefined') {
                 new QRCode(containerEl, {
                     text: String(codeText),
@@ -598,14 +598,6 @@
             } else {
                 containerEl.innerHTML = `<div class="text-[10px] font-mono font-bold p-2 border border-slate-300 rounded">${escapeHtml(codeText)}</div>`;
             }
-        }
-
-        function getQrDataUrlFromElement(containerEl) {
-            if (!containerEl) return '';
-            const canvas = containerEl.querySelector('canvas');
-            if (canvas) return canvas.toDataURL('image/png');
-            const img = containerEl.querySelector('img');
-            return img && img.src ? img.src : '';
         }
 
         function buildVoucherTemplateHtml(voucher, qrElementId) {
@@ -631,11 +623,21 @@
             `;
         }
 
+        function handleCardBgFallback(imgEl) {
+            const nextIdx = Number(imgEl.dataset.srcIdx || '0') + 1;
+            if (nextIdx < COFFEE_CARD_SOURCES.length) {
+                imgEl.dataset.srcIdx = String(nextIdx);
+                imgEl.src = COFFEE_CARD_SOURCES[nextIdx];
+            } else {
+                imgEl.onerror = null;
+            }
+        }
+
         function renderGeneratedTemplates(items) {
             const area = document.getElementById('generatedPreviewArea');
             const actions = document.getElementById('previewActionButtons');
             const printBtn = document.getElementById('printVouchersBtn');
-            const svgBtn = document.getElementById('downloadSvgBtn');
+            const pngBtn = document.getElementById('downloadPngBtn');
             const printSheet = document.getElementById('printOnlySheet');
 
             if (!items || items.length === 0) return;
@@ -644,10 +646,10 @@
             const isCoffeeCard = items[0].type === 'coffee_card';
 
             if (isCoffeeCard) {
-                document.getElementById('previewHeading').innerText = 'Laser-Cut Acrylic Coffee Card (coffeecard_3.svg)';
-                document.getElementById('previewSubheading').innerText = 'Download the SVG with unique ID & QR code and email to kristian.ryan@det.nsw.edu.au';
+                document.getElementById('previewHeading').innerText = 'Coffee Card Template (CoffeeCard.png)';
+                document.getElementById('previewSubheading').innerText = 'Download the high-res PNG with unique ID & QR code and email to kristian.ryan@det.nsw.edu.au';
                 printBtn.classList.add('hidden');
-                svgBtn.classList.remove('hidden');
+                pngBtn.classList.remove('hidden');
                 document.getElementById('acrylicLaserNotice').classList.remove('hidden');
                 printSheet.innerHTML = '';
 
@@ -655,21 +657,24 @@
                 const holderText = resolveHolderName(card.holder);
                 area.innerHTML = `
                     <div class="space-y-4">
-                        <div class="max-w-md mx-auto rounded-2xl border-2 border-red-500 bg-white p-4 shadow-md space-y-3">
-                            <div class="relative w-full aspect-[463/296] rounded-xl overflow-hidden border border-slate-200 bg-white">
+                        <div class="max-w-md mx-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-md space-y-3">
+                            <div class="relative w-full aspect-[1024/654] rounded-xl overflow-hidden bg-white">
                                 <img
-                                    src="${COFFEE_CARD_SVG_PRIMARY}"
-                                    onerror="this.onerror=null;this.src='${COFFEE_CARD_SVG_FALLBACK}';"
+                                    id="coffeeCardBgImg"
+                                    crossorigin="anonymous"
+                                    data-src-idx="0"
+                                    src="${COFFEE_CARD_SOURCES[0]}"
+                                    onerror="handleCardBgFallback(this)"
                                     alt="Cafe de Bish Coffee Card Template"
-                                    class="w-full h-full object-contain block"
+                                    class="w-full h-full object-fill block"
                                 >
-                                <div class="absolute left-[5.6%] top-[62.2%] w-[57.7%] h-[13.5%] flex items-center px-2.5 bg-white/95 rounded text-xs sm:text-sm font-black text-black truncate">
+                                <div class="absolute left-[5.6%] top-[60.2%] w-[57.6%] h-[15.2%] flex items-center px-3 text-xs sm:text-sm font-black text-black truncate">
                                     ${escapeHtml(holderText)}
                                 </div>
-                                <div class="absolute left-[5.6%] top-[80.4%] w-[57.7%] h-[13.5%] flex items-center px-2.5 bg-white/95 rounded font-mono text-xs sm:text-sm font-black text-black truncate">
+                                <div class="absolute left-[5.6%] top-[79.2%] w-[57.6%] h-[14.2%] flex items-center px-3 font-mono text-xs sm:text-sm font-black text-black truncate">
                                     ${escapeHtml(card.code)}
                                 </div>
-                                <div class="absolute left-[69.1%] top-[52.0%] w-[25.5%] h-[41.9%] flex items-center justify-center p-1 bg-white rounded">
+                                <div class="absolute left-[69.3%] top-[51.4%] w-[25.3%] h-[42.2%] flex items-center justify-center p-1.5">
                                     <div id="qr-preview-0" class="w-full h-full flex items-center justify-center"></div>
                                 </div>
                             </div>
@@ -680,8 +685,8 @@
                         </div>
 
                         <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                            <button type="button" onclick="downloadCoffeeCardSvg()" class="px-4 py-2.5 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold shadow transition">
-                                Download Laser SVG (${escapeHtml(card.code)}.svg)
+                            <button type="button" onclick="downloadCoffeeCardPng()" class="px-4 py-2.5 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold shadow transition">
+                                Download Coffee Card PNG (${escapeHtml(card.code)}.png)
                             </button>
                             <button type="button" onclick="openMailtoKristian()" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold shadow transition">
                                 Email Kristian for Laser Cut
@@ -689,13 +694,13 @@
                         </div>
                     </div>
                 `;
-                renderQrInto(document.getElementById('qr-preview-0'), card.code, 112);
+                renderQrInto(document.getElementById('qr-preview-0'), card.code, 220);
             } else {
                 const holderSummary = resolveHolderName(items[0].holder);
-                document.getElementById('previewHeading').innerText = `Generated Vouchers (${items.length})`;
+                document.getElementById('previewHeading').innerText = `Generated Cafe Vouchers (${items.length})`;
                 document.getElementById('previewSubheading').innerText = `Template: CafeVoucher_2.png • Label/Holder: ${holderSummary} • Ready to print & laminate`;
                 printBtn.classList.remove('hidden');
-                svgBtn.classList.add('hidden');
+                pngBtn.classList.add('hidden');
                 document.getElementById('acrylicLaserNotice').classList.add('hidden');
 
                 area.innerHTML = `
@@ -721,61 +726,154 @@
             }
         }
 
-        async function getBaseCoffeeCardSvgString() {
-            if (cachedCoffeeCardSvgText) return cachedCoffeeCardSvgText;
-            for (const src of [COFFEE_CARD_SVG_PRIMARY, COFFEE_CARD_SVG_FALLBACK]) {
-                try {
-                    const res = await fetch(src, { cache: 'no-store' });
-                    if (res.ok) {
-                        cachedCoffeeCardSvgText = await res.text();
-                        return cachedCoffeeCardSvgText;
+        function loadFirstAvailableImage(urls) {
+            return new Promise((resolve) => {
+                let idx = 0;
+                function tryNext() {
+                    if (idx >= urls.length) {
+                        resolve(null);
+                        return;
                     }
-                } catch (_) {
-                    // Try fallback
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => resolve(img);
+                    img.onerror = () => {
+                        idx++;
+                        tryNext();
+                    };
+                    img.src = urls[idx];
                 }
-            }
-            return '';
+                tryNext();
+            });
         }
 
-        async function downloadCoffeeCardSvg() {
+        function generateFreshQrCanvas(codeText, pxSize) {
+            return new Promise((resolve) => {
+                const tempDiv = document.createElement('div');
+                tempDiv.style.position = 'fixed';
+                tempDiv.style.left = '-9999px';
+                document.body.appendChild(tempDiv);
+
+                new QRCode(tempDiv, {
+                    text: String(codeText),
+                    width: pxSize,
+                    height: pxSize,
+                    colorDark: '#000000',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+
+                setTimeout(() => {
+                    const canvas = tempDiv.querySelector('canvas');
+                    document.body.removeChild(tempDiv);
+                    resolve(canvas || null);
+                }, 40);
+            });
+        }
+
+        function drawFittedCanvasText(ctx, text, x, y, maxWidth, fontWeight, fontFamily, startPx) {
+            let size = startPx;
+            while (size > 14) {
+                ctx.font = `${fontWeight} ${size}px ${fontFamily}`;
+                if (ctx.measureText(text).width <= maxWidth) break;
+                size -= 2;
+            }
+            ctx.fillText(text, x, y);
+        }
+
+        async function downloadCoffeeCardPng() {
             if (!lastGeneratedBatch || lastGeneratedBatch.length === 0) return;
             const card = lastGeneratedBatch[0];
             const holderText = resolveHolderName(card.holder);
             const codeText = String(card.code || '');
-            const qrDataUrl = getQrDataUrlFromElement(document.getElementById('qr-preview-0'));
 
-            let baseSvg = await getBaseCoffeeCardSvgString();
-            const overlayGroup = `
-  <g id="card-dynamic-fields">
-    <text x="31" y="201" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="800" fill="#000000">${escapeXml(holderText)}</text>
-    <text x="31" y="255" font-family="Courier New, monospace" font-size="14" font-weight="900" fill="#000000">${escapeXml(codeText)}</text>
-    <rect x="320" y="154" width="118" height="124" rx="8" fill="#ffffff" stroke="#000000" stroke-width="1"/>
-    ${qrDataUrl ? `<image href="${qrDataUrl}" x="327" y="161" width="104" height="110" preserveAspectRatio="xMidYMid meet"/>` : ''}
-  </g>
-</svg>`;
+            const bgImg = await loadFirstAvailableImage(COFFEE_CARD_SOURCES);
+            const W = bgImg && bgImg.naturalWidth ? bgImg.naturalWidth : 1536;
+            const H = bgImg && bgImg.naturalHeight ? bgImg.naturalHeight : 981;
 
-            let finalSvg = '';
-            if (baseSvg && /<\/svg\s*>/i.test(baseSvg)) {
-                finalSvg = baseSvg.replace(/<\/svg\s*>/i, overlayGroup);
-            } else {
-                finalSvg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="85.6mm" height="54mm" viewBox="0 0 463 296">
-  <rect x="2" y="2" width="459" height="292" rx="18" ry="18" fill="#ffffff" stroke="#ff0000" stroke-width="1"/>
-  <rect x="26" y="184" width="267" height="40" rx="8" fill="#ffffff" stroke="#000000" stroke-width="1"/>
-  <rect x="26" y="238" width="267" height="40" rx="8" fill="#ffffff" stroke="#000000" stroke-width="1"/>
-  ${overlayGroup}`;
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            if (bgImg) {
+                ctx.drawImage(bgImg, 0, 0, W, H);
             }
 
-            const blob = new Blob([finalSvg], { type: 'image/svg+xml;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${codeText}-Acrylic-Coffee-Card.svg`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Laser SVG downloaded — attach it to your email to Kristian!');
+            // Holder slot inside upper rounded white box
+            const holderBox = {
+                x: Math.round(W * 0.056),
+                y: Math.round(H * 0.602),
+                w: Math.round(W * 0.576),
+                h: Math.round(H * 0.152)
+            };
+
+            // Code slot inside lower rounded white box
+            const codeBox = {
+                x: Math.round(W * 0.056),
+                y: Math.round(H * 0.792),
+                w: Math.round(W * 0.576),
+                h: Math.round(H * 0.142)
+            };
+
+            ctx.fillStyle = '#000000';
+            ctx.textBaseline = 'middle';
+            const padX = Math.round(W * 0.022);
+            const baseFontPx = Math.max(24, Math.round(H * 0.044));
+
+            drawFittedCanvasText(
+                ctx,
+                holderText,
+                holderBox.x + padX,
+                holderBox.y + holderBox.h / 2,
+                holderBox.w - padX * 2,
+                '800',
+                'Inter, Arial, sans-serif',
+                baseFontPx
+            );
+            drawFittedCanvasText(
+                ctx,
+                codeText,
+                codeBox.x + padX,
+                codeBox.y + codeBox.h / 2,
+                codeBox.w - padX * 2,
+                '900',
+                'Courier New, monospace',
+                baseFontPx
+            );
+
+            // QR slot inside right rounded white box
+            const qrBox = {
+                x: Math.round(W * 0.693),
+                y: Math.round(H * 0.514),
+                w: Math.round(W * 0.253),
+                h: Math.round(H * 0.422)
+            };
+
+            const inset = Math.max(12, Math.round(Math.min(qrBox.w, qrBox.h) * 0.08));
+            const qrSize = Math.min(qrBox.w, qrBox.h) - inset * 2;
+            const qrCanvas = await generateFreshQrCanvas(codeText, qrSize);
+            if (qrCanvas) {
+                const qrX = qrBox.x + Math.round((qrBox.w - qrSize) / 2);
+                const qrY = qrBox.y + Math.round((qrBox.h - qrSize) / 2);
+                ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
+            }
+
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${codeText}-Coffee-Card.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Coffee Card PNG downloaded — attach it to your email to Kristian!');
+            }, 'image/png');
         }
 
         function openMailtoKristian() {
@@ -785,11 +883,11 @@
             const subject = encodeURIComponent(`Cafe de Bish Acrylic Coffee Card - ${card.code} (${holderText})`);
             const body = encodeURIComponent(
                 `Hi Kristian,\n\n` +
-                `Please find attached the laser-cut SVG generated from coffeecard_3.svg for a new Coffee Card:\n\n` +
+                `Please find attached the Coffee Card PNG for a new Acrylic Coffee Card:\n\n` +
                 `Card ID: ${card.code}\n` +
                 `Holder: ${holderText}\n` +
                 `Starting Balance: $${Number(card.balance).toFixed(2)}\n\n` +
-                `(Remember to attach the downloaded ${card.code}-Acrylic-Coffee-Card.svg file before sending!)\n`
+                `(Remember to attach the downloaded ${card.code}-Coffee-Card.png file before sending!)\n`
             );
             window.location.href = `mailto:kristian.ryan@det.nsw.edu.au?subject=${subject}&body=${body}`;
         }
@@ -821,7 +919,7 @@
             });
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full py-12 text-center bg-white rounded-3xl border border-slate-200 text-slate-400 text-xs">No matching Coffee Cards or Awesome Citation vouchers found.</div>`;
+                grid.innerHTML = `<div class="col-span-full py-12 text-center bg-white rounded-3xl border border-slate-200 text-slate-400 text-xs">No matching Coffee Cards or Cafe Vouchers found.</div>`;
                 return;
             }
 
@@ -837,7 +935,7 @@
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${isCard ? 'bg-amber-100 text-amber-950' : 'bg-emerald-100 text-[#005b45]'}">
-                                    ${isCard ? 'Coffee Card' : 'Awesome Citation'}
+                                    ${isCard ? 'Coffee Card' : 'Cafe Voucher'}
                                 </span>
                                 <span class="font-mono text-xs font-black text-slate-700">${escapeHtml(v.code)}</span>
                             </div>
@@ -891,7 +989,7 @@
             }
 
             try {
-                const res = await fetch(`${API_BASE}/api/vouchers/topup`, {
+                const res = await fetchWithRetry(`${API_BASE}/api/vouchers/topup`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -899,7 +997,7 @@
                         amount: amt,
                         note: note || 'Manager top-up'
                     })
-                });
+                }, 2);
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
@@ -918,7 +1016,7 @@
             activeDetailVoucher = { ...v, holder: resolveHolderName(v.holder) };
 
             const isCard = v.type === 'coffee_card';
-            document.getElementById('detailTypePill').innerText = isCard ? 'Coffee Card' : 'Awesome Citation';
+            document.getElementById('detailTypePill').innerText = isCard ? 'Coffee Card' : 'Cafe Voucher';
             document.getElementById('detailCodeHeading').innerText = v.code;
             document.getElementById('detailHolderSub').innerText = activeDetailVoucher.holder;
             document.getElementById('detailBalanceText').innerText = `$${Number(v.balance || 0).toFixed(2)}`;
@@ -972,15 +1070,6 @@
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;');
-        }
-
-        function escapeXml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&apos;');
         }
 
         function escapeJs(str) {

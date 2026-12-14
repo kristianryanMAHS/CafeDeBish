@@ -17,6 +17,18 @@ PORT = int(os.environ.get("PORT", 8000))
 STATE_LOCK = threading.Lock()
 
 
+def _now_iso():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _parse_positive_amount(raw_val):
+    try:
+        val = round(float(raw_val), 2)
+    except (TypeError, ValueError):
+        return 0.0
+    return val if val > 0 else 0.0
+
+
 def load_state(force_remote=False):
     with STATE_LOCK:
         return external_store.get_state(force_remote=force_remote)
@@ -51,11 +63,17 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
         self.wfile.write(body)
+
+    def end_headers(self):
+        if self.path.endswith(".html") or self.path == "/":
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -106,6 +124,9 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
         elif clean_path == "/":
             self.path = "/POSpad.html"
             super().do_GET()
+        elif clean_path == "/vouchers":
+            self.path = "/CafedeBishVouchers.html"
+            super().do_GET()
         else:
             super().do_GET()
 
@@ -129,7 +150,7 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                     state["cafeOpen"] = bool(payload["isOpen"])
                 else:
                     state["cafeOpen"] = not bool(state.get("cafeOpen", True))
-                state["lastUpdated"] = datetime.now(timezone.utc).isoformat()
+                state["lastUpdated"] = _now_iso()
                 saved = external_store.commit_state(state)
             self._send_json(200, {"status": "success", "cafeOpen": saved["cafeOpen"], "state": saved})
             return
@@ -140,28 +161,20 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                 return
 
             v_type = "coffee_card" if str(payload.get("type", "")).strip().lower() == "coffee_card" else "citation"
-            try:
-                amount = round(float(payload.get("amount", 0)), 2)
-            except (TypeError, ValueError):
-                amount = 0.0
-
+            amount = _parse_positive_amount(payload.get("amount", 0))
             if amount <= 0:
                 self._send_json(400, {"error": "Amount must be greater than $0.00."})
                 return
 
-            raw_count = payload.get("count", 1)
             try:
-                count = int(raw_count)
+                count = int(payload.get("count", 1))
             except (TypeError, ValueError):
                 count = 1
-            if v_type == "coffee_card":
-                count = 1
-            else:
-                count = min(50, max(1, count))
+            count = 1 if v_type == "coffee_card" else min(50, max(1, count))
 
             holder = str(payload.get("holder") or "").strip() or external_store.DEFAULT_VOUCHER_HOLDER
             note = str(payload.get("note") or "").strip()
-            now_iso = datetime.now(timezone.utc).isoformat()
+            now_iso = _now_iso()
 
             with STATE_LOCK:
                 state = dict(external_store.get_state())
@@ -211,55 +224,45 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                 return
 
             code = str(payload.get("code") or "").strip().upper()
-            try:
-                add_amount = round(float(payload.get("amount", 0)), 2)
-            except (TypeError, ValueError):
-                add_amount = 0.0
-
+            add_amount = _parse_positive_amount(payload.get("amount", 0))
             if not code or add_amount <= 0:
                 self._send_json(400, {"error": "Valid card code and top-up amount greater than $0.00 are required."})
                 return
 
             note = str(payload.get("note") or "").strip() or "Coffee card top-up"
-            now_iso = datetime.now(timezone.utc).isoformat()
+            now_iso = _now_iso()
 
             with STATE_LOCK:
                 state = dict(external_store.get_state())
                 vouchers = list(external_store.normalize_vouchers(state.get("vouchers")))
-                updated_voucher = None
-
-                for v in vouchers:
-                    if v["code"] == code:
-                        if v["type"] != "coffee_card":
-                            self._send_json(400, {"error": "Only Coffee Cards can be topped up."})
-                            return
-                        new_balance = round(float(v["balance"]) + add_amount, 2)
-                        v["balance"] = new_balance
-                        v["amount"] = max(float(v["amount"]), new_balance)
-                        txs = list(v.get("transactions") or [])
-                        txs.insert(0, {
-                            "id": f"tx_{code}_{int(datetime.now(timezone.utc).timestamp() * 1000)}",
-                            "kind": "topup",
-                            "amount": add_amount,
-                            "balanceAfter": new_balance,
-                            "note": note,
-                            "createdAt": now_iso,
-                        })
-                        v["transactions"] = txs
-                        updated_voucher = v
-                        break
-
-                if not updated_voucher:
+                target = next((v for v in vouchers if v["code"] == code), None)
+                if not target:
                     self._send_json(404, {"error": f"Coffee Card '{code}' not found."})
                     return
+                if target["type"] != "coffee_card":
+                    self._send_json(400, {"error": "Only Coffee Cards can be topped up."})
+                    return
 
+                new_balance = round(float(target["balance"]) + add_amount, 2)
+                target["balance"] = new_balance
+                target["amount"] = max(float(target["amount"]), new_balance)
+                txs = list(target.get("transactions") or [])
+                txs.insert(0, {
+                    "id": f"tx_{code}_{int(datetime.now(timezone.utc).timestamp() * 1000)}",
+                    "kind": "topup",
+                    "amount": add_amount,
+                    "balanceAfter": new_balance,
+                    "note": note,
+                    "createdAt": now_iso,
+                })
+                target["transactions"] = txs
                 state["vouchers"] = vouchers
                 state["lastUpdated"] = now_iso
                 saved = external_store.commit_state(state)
 
             self._send_json(200, {
                 "status": "success",
-                "voucher": updated_voucher,
+                "voucher": target,
                 "vouchers": saved.get("vouchers", []),
             })
             return
@@ -270,57 +273,48 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                 return
 
             code = str(payload.get("code") or "").strip().upper()
-            try:
-                redeem_amount = round(float(payload.get("amount", 0)), 2)
-            except (TypeError, ValueError):
-                redeem_amount = 0.0
-
+            redeem_amount = _parse_positive_amount(payload.get("amount", 0))
             if not code or redeem_amount <= 0:
                 self._send_json(400, {"error": "Valid voucher/card code and redemption amount greater than $0.00 are required."})
                 return
 
             note = str(payload.get("note") or "").strip() or "Redeemed at Cafe de Bish"
-            now_iso = datetime.now(timezone.utc).isoformat()
+            now_iso = _now_iso()
 
             with STATE_LOCK:
                 state = dict(external_store.get_state())
                 vouchers = list(external_store.normalize_vouchers(state.get("vouchers")))
-                updated_voucher = None
-
-                for v in vouchers:
-                    if v["code"] == code:
-                        current_bal = round(float(v["balance"]), 2)
-                        if current_bal < redeem_amount:
-                            self._send_json(409, {
-                                "error": f"Insufficient balance on {code} (${current_bal:.2f} available)."
-                            })
-                            return
-                        new_balance = round(current_bal - redeem_amount, 2)
-                        v["balance"] = new_balance
-                        txs = list(v.get("transactions") or [])
-                        txs.insert(0, {
-                            "id": f"tx_{code}_{int(datetime.now(timezone.utc).timestamp() * 1000)}",
-                            "kind": "redeem",
-                            "amount": redeem_amount,
-                            "balanceAfter": new_balance,
-                            "note": note,
-                            "createdAt": now_iso,
-                        })
-                        v["transactions"] = txs
-                        updated_voucher = v
-                        break
-
-                if not updated_voucher:
+                target = next((v for v in vouchers if v["code"] == code), None)
+                if not target:
                     self._send_json(404, {"error": f"Voucher or Coffee Card '{code}' not found."})
                     return
 
+                current_bal = round(float(target["balance"]), 2)
+                if current_bal < redeem_amount:
+                    self._send_json(409, {
+                        "error": f"Insufficient balance on {code} (${current_bal:.2f} available)."
+                    })
+                    return
+
+                new_balance = round(current_bal - redeem_amount, 2)
+                target["balance"] = new_balance
+                txs = list(target.get("transactions") or [])
+                txs.insert(0, {
+                    "id": f"tx_{code}_{int(datetime.now(timezone.utc).timestamp() * 1000)}",
+                    "kind": "redeem",
+                    "amount": redeem_amount,
+                    "balanceAfter": new_balance,
+                    "note": note,
+                    "createdAt": now_iso,
+                })
+                target["transactions"] = txs
                 state["vouchers"] = vouchers
                 state["lastUpdated"] = now_iso
                 saved = external_store.commit_state(state)
 
             self._send_json(200, {
                 "status": "success",
-                "voucher": updated_voucher,
+                "voucher": target,
                 "vouchers": saved.get("vouchers", []),
             })
             return
@@ -358,10 +352,10 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                     if "orders" in payload and isinstance(payload["orders"], list):
                         incoming_orders = payload["orders"]
                         existing_ids = {
-                            o.get("id") for o in current.get("orders", []) if isinstance(o, dict)
+                            str(o.get("id")) for o in current.get("orders", []) if isinstance(o, dict)
                         }
                         has_new_order = any(
-                            isinstance(o, dict) and o.get("id") not in existing_ids
+                            isinstance(o, dict) and str(o.get("id")) not in existing_ids
                             for o in incoming_orders
                         )
                         if not is_open and has_new_order:
@@ -394,7 +388,7 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                         return
                     current["orders"] = payload
 
-                current["lastUpdated"] = datetime.now(timezone.utc).isoformat()
+                current["lastUpdated"] = _now_iso()
                 saved = external_store.commit_state(current)
             self._send_json(200, {"status": "success", "state": saved})
             return

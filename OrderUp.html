@@ -61,11 +61,17 @@
                 <span id="liveBadge" class="bg-emerald-900 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
             </button>
             <button onclick="switchTab('menu')" id="tab-menu" class="text-emerald-100 hover:text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">Menu &amp; Stock</button>
+            <button onclick="switchTab('vouchers')" id="tab-vouchers" class="text-emerald-100 hover:text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">Coffee Cards &amp; Vouchers</button>
             <button onclick="switchTab('analytics')" id="tab-analytics" class="text-emerald-100 hover:text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">Stats &amp; History</button>
             <button onclick="switchTab('quickorder')" id="tab-quickorder" class="text-emerald-100 hover:text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">+ New Order</button>
         </nav>
 
         <div class="flex items-center gap-2.5">
+            <!-- Quick QR Scan Button -->
+            <button type="button" onclick="openQrScannerModal()" title="Scan QR code for Coffee Card or Awesome Citation Voucher" class="flex items-center gap-1.5 bg-[#ffb612] hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm transition shrink-0">
+                <span>Scan QR</span>
+            </button>
+
             <!-- Cafe Open / Closed Toggle (Sync remains active even when closed) -->
             <button type="button" id="cafeStatusToggleBtn" onclick="toggleCafeStatus()" title="Open or close Cafe de Bish for new POSpad orders (sync stays active)" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-300/60 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm transition shrink-0">
                 <span id="cafeStatusDot" class="w-2.5 h-2.5 rounded-full bg-white"></span>
@@ -163,7 +169,121 @@
             </div>
         </section>
 
-        <!-- VIEW 3: STATS & ORDER HISTORY -->
+        <!-- VIEW 3: DIGITAL COFFEE CARDS & AWESOME CITATIONS VOUCHER DATABASE -->
+        <section id="view-vouchers" class="flex-1 hidden flex-col overflow-y-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-6 gap-6">
+            <!-- Top KPI Summary -->
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 shrink-0">
+                <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200/70">
+                    <span class="text-xs font-bold text-emerald-800 uppercase">Active Coffee Cards</span>
+                    <div class="text-2xl font-black text-emerald-950 mt-1" id="statActiveCoffeeCards">0</div>
+                </div>
+                <div class="bg-amber-50/70 p-4 rounded-2xl border border-amber-200/70">
+                    <span class="text-xs font-bold text-amber-900 uppercase">Free Coffees Ready</span>
+                    <div class="text-2xl font-black text-amber-950 mt-1" id="statFreeCoffeesReady">0</div>
+                </div>
+                <div class="bg-blue-50/70 p-4 rounded-2xl border border-blue-200/70">
+                    <span class="text-xs font-bold text-blue-800 uppercase">Available Citations</span>
+                    <div class="text-2xl font-black text-blue-950 mt-1" id="statActiveVouchers">0</div>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <span class="text-xs font-bold text-slate-600 uppercase">Redeemed Vouchers</span>
+                    <div class="text-2xl font-black text-slate-900 mt-1" id="statRedeemedVouchers">0</div>
+                </div>
+            </div>
+
+            <!-- QR / Code Lookup Bar -->
+            <div class="bg-[#fdfbf7] border border-amber-200/90 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div class="flex-1 min-w-[240px]">
+                    <label for="voucherLookupInput" class="block text-[11px] font-extrabold uppercase text-slate-700 mb-1">
+                        Quick QR / Code Lookup (Coffee Card or Awesome Citation Voucher)
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="voucherLookupInput" onkeydown="if(event.key==='Enter') runVoucherLookup()" placeholder="Enter or scan code (e.g. CC-1001 or AC-2026-01) or holder name" class="flex-1 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+                        <button type="button" onclick="runVoucherLookup()" class="px-4 py-2 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-bold transition">
+                            Find
+                        </button>
+                        <button type="button" onclick="openQrScannerModal()" class="px-4 py-2 bg-[#ffb612] hover:bg-amber-400 text-slate-950 rounded-xl text-xs font-extrabold transition">
+                            Camera QR Scan
+                        </button>
+                    </div>
+                </div>
+                <div id="voucherLookupResult" class="text-xs text-slate-600 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 min-w-[260px]">
+                    Scan or enter a QR code to view punches, remaining value, or redeem directly.
+                </div>
+            </div>
+
+            <!-- Two-Column Workspace: Digital Coffee Cards + Awesome Citations Vouchers -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <!-- Left: Digital Coffee Cards -->
+                <div class="border border-slate-200 rounded-2xl p-4 flex flex-col gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">Digital Coffee Cards</h3>
+                            <p class="text-xs text-slate-500">QR-scannable loyalty cards: <span id="coffeeCardTargetText" class="font-bold text-slate-700">6 punches = 1 free coffee</span>.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="coffeeCardGoalInput" class="text-[11px] font-bold text-slate-600">Goal:</label>
+                            <input type="number" id="coffeeCardGoalInput" min="2" max="20" value="6" onchange="updateCoffeeCardGoal(this.value)" class="w-14 px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-center">
+                            <button type="button" onclick="openIssueCoffeeCardModal()" class="px-3.5 py-2 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-bold transition">
+                                + Issue Coffee Card
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-400">
+                                    <th class="py-2.5 px-3">Card / QR</th>
+                                    <th class="py-2.5 px-3">Holder</th>
+                                    <th class="py-2.5 px-3">Punches</th>
+                                    <th class="py-2.5 px-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coffeeCardsTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right: Staff "Awesome Citations" Voucher Database -->
+                <div class="border border-slate-200 rounded-2xl p-4 flex flex-col gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">Awesome Citations Voucher Database</h3>
+                            <p class="text-xs text-slate-500">Staff recognition vouchers redeemable in New Order or at the counter.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="voucherFilterSelect" onchange="renderVouchersDatabase()" class="px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700">
+                                <option value="all">All Vouchers</option>
+                                <option value="active">Active</option>
+                                <option value="redeemed">Redeemed</option>
+                                <option value="void">Void</option>
+                            </select>
+                            <button type="button" onclick="openIssueVoucherModal()" class="px-3.5 py-2 bg-[#ffb612] hover:bg-amber-400 text-slate-950 rounded-xl text-xs font-extrabold transition">
+                                + Issue Citation
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-400">
+                                    <th class="py-2.5 px-3">Code / QR</th>
+                                    <th class="py-2.5 px-3">Recipient &amp; Citation</th>
+                                    <th class="py-2.5 px-3">Value</th>
+                                    <th class="py-2.5 px-3">Status</th>
+                                    <th class="py-2.5 px-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vouchersTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: STATS & ORDER HISTORY -->
         <section id="view-analytics" class="flex-1 hidden flex-col overflow-y-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-6 gap-6">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 shrink-0">
                 <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200/60">
@@ -233,7 +353,7 @@
             </div>
         </section>
 
-        <!-- VIEW 4: QUICK ORDER ENTRY (New Order inside OrderUp) -->
+        <!-- VIEW 5: QUICK ORDER ENTRY (New Order inside OrderUp) -->
         <section id="view-quickorder" class="flex-1 hidden grid-cols-1 lg:grid-cols-3 gap-5 overflow-hidden">
             <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-5 flex flex-col overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
@@ -262,16 +382,22 @@
                             <input type="text" id="qoLocation" value="Café Pickup" oninput="handleQOLocationInput()" placeholder="Location (e.g. Café Pickup or D4)" class="flex-1 min-w-0 p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
                         </div>
 
-                        <!-- Visible Payment Buttons -->
+                        <!-- Visible Payment Buttons (Includes Coffee Card & Citation Voucher) -->
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Payment Method</label>
-                            <div class="grid grid-cols-3 gap-2">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase">Payment Method</label>
+                                <button type="button" onclick="openQrScannerModal()" class="text-[10px] font-extrabold text-[#005b45] hover:underline">Scan QR</button>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5">
                                 <button type="button" id="qoPayCash" onclick="setQOPayment('Paid (Cash)')" class="py-2 px-2 bg-[#ffb612] text-slate-950 rounded-xl text-xs font-bold shadow-sm transition">Cash</button>
                                 <button type="button" id="qoPayEftpos" onclick="setQOPayment('Paid (EFTPOS)')" class="py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">EFTPOS</button>
                                 <button type="button" id="qoPayLater" onclick="setQOPayment('Unpaid (Pay Later)')" class="py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Pay Later</button>
+                                <button type="button" id="qoPayCoffeeCard" onclick="setQOPayment('Paid (Coffee Card)')" class="py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Coffee Card</button>
+                                <button type="button" id="qoPayVoucher" onclick="setQOPayment('Paid (Citation Voucher)')" class="col-span-2 py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Awesome Citation Voucher</button>
                             </div>
                         </div>
 
+                        <!-- Cash Change Calculator -->
                         <div id="qoCashBox" class="bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200 grid grid-cols-2 items-center gap-2 text-xs">
                             <div class="flex items-center gap-1 font-bold text-amber-950 min-w-0">
                                 <label for="qoCashGiven" class="shrink-0">Cash:</label>
@@ -285,12 +411,52 @@
                                 <span id="qoChangeDue" class="text-emerald-600 text-xs font-black truncate">$0.00</span>
                             </div>
                         </div>
+
+                        <!-- Digital Coffee Card Selection / Punch Box -->
+                        <div id="qoCoffeeCardBox" class="hidden bg-emerald-50/80 p-3 rounded-xl border border-emerald-200 space-y-2 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="qoCoffeeCardSelect" class="font-bold text-emerald-950">Digital Coffee Card</label>
+                                <span id="qoCoffeeCardStatus" class="text-[11px] font-bold text-emerald-800">Select card</span>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <select id="qoCoffeeCardSelect" onchange="updateQOCoffeeCardPreview()" class="flex-1 p-2 bg-white border border-emerald-300 rounded-xl text-xs font-semibold">
+                                    <option value="">-- Choose Coffee Card --</option>
+                                </select>
+                                <button type="button" onclick="openQrScannerModal()" class="px-2.5 py-2 bg-white hover:bg-emerald-100 border border-emerald-300 rounded-xl text-[11px] font-extrabold text-emerald-950">QR</button>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span id="qoCoffeeCardDetail" class="text-emerald-900 font-medium">No card selected.</span>
+                                <label class="flex items-center gap-1.5 font-bold text-emerald-950 cursor-pointer">
+                                    <input type="checkbox" id="qoRedeemFreeCoffee" onchange="renderQOCart()" class="w-3.5 h-3.5 rounded accent-[#005b45]">
+                                    <span>Redeem Free Coffee</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Awesome Citations Voucher Selection Box -->
+                        <div id="qoVoucherBox" class="hidden bg-amber-50/90 p-3 rounded-xl border border-amber-300 space-y-2 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="qoVoucherSelect" class="font-bold text-amber-950">Awesome Citation Voucher</label>
+                                <span id="qoVoucherCreditBadge" class="text-[11px] font-extrabold text-amber-900">$0.00 credit</span>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <select id="qoVoucherSelect" onchange="updateQOVoucherPreview()" class="flex-1 p-2 bg-white border border-amber-300 rounded-xl text-xs font-semibold">
+                                    <option value="">-- Choose Active Voucher --</option>
+                                </select>
+                                <button type="button" onclick="openQrScannerModal()" class="px-2.5 py-2 bg-white hover:bg-amber-100 border border-amber-300 rounded-xl text-[11px] font-extrabold text-amber-950">QR</button>
+                            </div>
+                            <div id="qoVoucherDetail" class="text-[11px] text-amber-900 font-medium">No voucher selected.</div>
+                        </div>
                     </div>
                     <div class="flex-1 overflow-y-auto space-y-2 border-t border-slate-100 pt-2" id="qoCartList"></div>
                 </div>
-                <div class="pt-3 border-t border-slate-200">
-                    <div class="flex justify-between font-bold text-sm mb-3">
-                        <span>Total</span>
+                <div class="pt-3 border-t border-slate-200 space-y-1.5">
+                    <div id="qoDiscountRow" class="hidden flex justify-between text-xs font-bold text-emerald-700">
+                        <span id="qoDiscountLabel">Voucher / Card Credit</span>
+                        <span id="qoDiscountAmount">-$0.00</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-sm mb-2">
+                        <span>Total Due</span>
                         <span id="qoTotal">$0.00</span>
                     </div>
                     <button onclick="submitQO()" class="w-full py-3 bg-[#ffb612] hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow transition">
@@ -490,7 +656,7 @@
         </div>
     </div>
 
-    <!-- Edit Order Modal (Visible Buttons for Payment Type + Status Selector) -->
+    <!-- Edit Order Modal (Includes Coffee Card & Citation Voucher Payment Options) -->
     <div id="editOrderModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
         <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 space-y-4">
             <h3 class="text-base font-bold text-slate-900">Edit Order</h3>
@@ -510,10 +676,12 @@
                 </div>
                 <div>
                     <label class="block font-bold text-slate-600 uppercase mb-1">Payment Type</label>
-                    <div class="grid grid-cols-3 gap-2">
+                    <div class="grid grid-cols-3 gap-1.5">
                         <button type="button" id="editPayCash" onclick="setEditOrderPayment('Paid (Cash)')" class="py-2 px-2 bg-slate-100 text-slate-700 rounded-xl font-bold transition">Cash</button>
                         <button type="button" id="editPayEftpos" onclick="setEditOrderPayment('Paid (EFTPOS)')" class="py-2 px-2 bg-slate-100 text-slate-700 rounded-xl font-bold transition">EFTPOS</button>
                         <button type="button" id="editPayLater" onclick="setEditOrderPayment('Unpaid (Pay Later)')" class="py-2 px-2 bg-slate-100 text-slate-700 rounded-xl font-bold transition">Pay Later</button>
+                        <button type="button" id="editPayCoffeeCard" onclick="setEditOrderPayment('Paid (Coffee Card)')" class="py-2 px-2 bg-slate-100 text-slate-700 rounded-xl font-bold transition">Coffee Card</button>
+                        <button type="button" id="editPayVoucher" onclick="setEditOrderPayment('Paid (Citation Voucher)')" class="col-span-2 py-2 px-2 bg-slate-100 text-slate-700 rounded-xl font-bold transition">Awesome Citation Voucher</button>
                     </div>
                 </div>
                 <div>
@@ -531,6 +699,88 @@
             <div class="flex gap-2 pt-2">
                 <button onclick="closeEditOrderModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
                 <button onclick="saveOrderEdits()" class="flex-1 py-2.5 bg-[#ffb612] text-slate-950 rounded-xl text-xs font-bold shadow">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Issue Digital Coffee Card Modal -->
+    <div id="issueCoffeeCardModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-emerald-200 space-y-4">
+            <h3 class="text-base font-bold text-slate-900">Issue Digital Coffee Card</h3>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label for="ccHolderName" class="block font-bold text-slate-600 uppercase mb-1">Card Holder Name</label>
+                    <input type="text" id="ccHolderName" placeholder="e.g. Ms Taylor or Student Name" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label for="ccCodeInput" class="block font-bold text-slate-600 uppercase mb-1">QR / Card Code</label>
+                    <input type="text" id="ccCodeInput" placeholder="Auto-generated if left blank (e.g. CC-1004)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono">
+                </div>
+                <div>
+                    <label for="ccInitialPunches" class="block font-bold text-slate-600 uppercase mb-1">Starting Punches</label>
+                    <input type="number" id="ccInitialPunches" min="0" max="20" value="0" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="closeIssueCoffeeCardModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
+                <button type="button" onclick="saveNewCoffeeCard()" class="flex-1 py-2.5 bg-[#005b45] text-white rounded-xl text-xs font-bold shadow">Create Coffee Card</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Issue Awesome Citation Voucher Modal -->
+    <div id="issueVoucherModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-amber-300 space-y-4">
+            <h3 class="text-base font-bold text-slate-900">Issue Awesome Citation Voucher</h3>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label for="vcRecipientName" class="block font-bold text-slate-600 uppercase mb-1">Recipient Name</label>
+                    <input type="text" id="vcRecipientName" placeholder="e.g. Mr K. Ryan or Student Name" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label for="vcCitationNote" class="block font-bold text-slate-600 uppercase mb-1">Awesome Citation Reason</label>
+                    <input type="text" id="vcCitationNote" placeholder="e.g. Helping with practical setup or Peer support" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="vcCodeInput" class="block font-bold text-slate-600 uppercase mb-1">Voucher / QR Code</label>
+                        <input type="text" id="vcCodeInput" placeholder="Auto (e.g. AC-501)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono">
+                    </div>
+                    <div>
+                        <label for="vcValueInput" class="block font-bold text-slate-600 uppercase mb-1">Voucher Value ($ AUD)</label>
+                        <input type="number" step="0.50" min="0" id="vcValueInput" value="5.00" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="closeIssueVoucherModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
+                <button type="button" onclick="saveNewVoucher()" class="flex-1 py-2.5 bg-[#ffb612] text-slate-950 rounded-xl text-xs font-extrabold shadow">Issue Voucher</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Scanner & Manual Entry Modal -->
+    <div id="qrScannerModal" class="fixed inset-0 bg-black/65 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">Scan QR / Enter Card or Voucher Code</h3>
+                <button type="button" onclick="closeQrScannerModal()" class="text-slate-400 hover:text-slate-700 font-bold text-sm">Close</button>
+            </div>
+            <div class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 relative h-48 flex items-center justify-center">
+                <video id="qrVideoPreview" class="w-full h-full object-cover hidden" playsinline muted></video>
+                <div id="qrCameraFallback" class="text-center px-4 text-xs text-slate-300 space-y-1">
+                    <div class="font-bold text-white">Camera QR Scanner Ready</div>
+                    <div>Use camera scan on supported browsers or enter/paste a QR payload or code below.</div>
+                </div>
+            </div>
+            <div class="space-y-2 text-xs">
+                <label for="qrManualCodeInput" class="block font-bold text-slate-600 uppercase">Code or QR Payload</label>
+                <input type="text" id="qrManualCodeInput" onkeydown="if(event.key==='Enter') handleScannedOrEnteredCode(this.value)" placeholder="e.g. CC-1001 or AC-501" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold">
+            </div>
+            <div id="qrScanMatchBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs space-y-2"></div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" id="qrStartCameraBtn" onclick="startCameraQrScan()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition">Start Camera</button>
+                <button type="button" onclick="handleScannedOrEnteredCode(document.getElementById('qrManualCodeInput').value)" class="flex-1 py-2.5 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-bold shadow transition">Look Up Code</button>
             </div>
         </div>
     </div>
@@ -601,6 +851,16 @@
         const OVERDUE_MS = 10 * 60 * 1000;
 
         let orders = [];
+        let coffeeCards = [
+            { id: 'cc-1001', code: 'CC-1001', holder: 'Staff Loyalty Card', punches: 2, goal: 6, freeCoffeesEarned: 0, updatedAt: Date.now() }
+        ];
+        let citationVouchers = [
+            { id: 'vc-501', code: 'AC-501', recipient: 'Staff Citation Holder', citation: 'Awesome Citation Recognition', value: 5.00, status: 'active', redeemedOrderId: null, updatedAt: Date.now() }
+        ];
+        let coffeeCardGoal = 6;
+        let selectedCoffeeCardId = '';
+        let selectedVoucherId = '';
+
         let extrasStock = {
             whippedCream: true,
             butterscotchShot: true,
@@ -662,6 +922,8 @@
         let cafeOpenState = true;
         let lastSeenUpdated = '';
         let syncTimerId = null;
+        let qrStream = null;
+        let qrScanLoopId = null;
 
         function normalizeExtrasStock(raw) {
             const base = {
@@ -678,6 +940,35 @@
                 }
             });
             return base;
+        }
+
+        function normalizeCoffeeCards(rawList) {
+            if (!Array.isArray(rawList)) return [];
+            return rawList.map((c, idx) => ({
+                id: String(c.id || `cc-${Date.now()}-${idx}`),
+                code: String(c.code || `CC-${1001 + idx}`).trim().toUpperCase(),
+                holder: String(c.holder || 'Coffee Card Holder').trim(),
+                punches: Math.max(0, Number(c.punches || 0)),
+                goal: Math.max(2, Number(c.goal || coffeeCardGoal || 6)),
+                freeCoffeesEarned: Math.max(0, Number(c.freeCoffeesEarned || 0)),
+                updatedAt: c.updatedAt || Date.now()
+            }));
+        }
+
+        function normalizeVouchers(rawList) {
+            if (!Array.isArray(rawList)) return [];
+            return rawList.map((v, idx) => ({
+                id: String(v.id || `vc-${Date.now()}-${idx}`),
+                code: String(v.code || `AC-${501 + idx}`).trim().toUpperCase(),
+                recipient: String(v.recipient || 'Staff Citation Recipient').trim(),
+                citation: String(v.citation || 'Awesome Citation').trim(),
+                value: Math.max(0, Number(v.value ?? 5.00)),
+                status: ['active', 'redeemed', 'void'].includes(String(v.status || '').toLowerCase())
+                    ? String(v.status).toLowerCase()
+                    : 'active',
+                redeemedOrderId: v.redeemedOrderId || null,
+                updatedAt: v.updatedAt || Date.now()
+            }));
         }
 
         function sanitizeImageSrc(imgVal) {
@@ -801,6 +1092,7 @@
             renderLiveOrders();
             renderMenuTable();
             renderExtrasStock();
+            renderVouchersAndCards();
             renderAnalytics();
             filterQO('coffee');
             setQOCafePickup();
@@ -859,11 +1151,21 @@
                 } else {
                     products = cleanProductList(products);
                 }
+                if (Number.isFinite(Number(data.coffeeCardGoal)) && Number(data.coffeeCardGoal) >= 2) {
+                    coffeeCardGoal = Number(data.coffeeCardGoal);
+                }
+                if (Array.isArray(data.coffeeCards)) {
+                    coffeeCards = normalizeCoffeeCards(data.coffeeCards);
+                }
+                if (Array.isArray(data.citationVouchers)) {
+                    citationVouchers = normalizeVouchers(data.citationVouchers);
+                }
 
                 setSyncStatus(true);
                 renderLiveOrders();
                 renderMenuTable();
                 renderExtrasStock();
+                renderVouchersAndCards();
                 renderAnalytics();
                 filterQO(qoActiveCat);
             } catch (e) {
@@ -997,7 +1299,10 @@
                         orders: orders,
                         products: cleanProductList(products),
                         extrasStock: normalizeExtrasStock(extrasStock),
-                        cafeOpen: cafeOpenState
+                        cafeOpen: cafeOpenState,
+                        coffeeCardGoal: coffeeCardGoal,
+                        coffeeCards: normalizeCoffeeCards(coffeeCards),
+                        citationVouchers: normalizeVouchers(citationVouchers)
                     })
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1016,7 +1321,7 @@
         }
 
         function switchTab(tab) {
-            ['live', 'menu', 'analytics', 'quickorder'].forEach(t => {
+            ['live', 'menu', 'vouchers', 'analytics', 'quickorder'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
                 document.getElementById(`view-${t}`).classList.remove('flex', 'grid');
                 document.getElementById(`tab-${t}`).classList.remove('tab-active');
@@ -1030,6 +1335,12 @@
             const targetTab = document.getElementById(`tab-${tab}`);
             targetTab.classList.add('tab-active');
             targetTab.classList.remove('text-emerald-100');
+
+            if (tab === 'vouchers') {
+                renderVouchersAndCards();
+            } else if (tab === 'quickorder') {
+                populatePaymentSelectors();
+            }
         }
 
         function findOrderById(id) {
@@ -1260,6 +1571,8 @@
         function normalizePaymentChoice(rawPay) {
             const lower = String(rawPay || '').toLowerCase();
             if (lower.includes('cash')) return 'Paid (Cash)';
+            if (lower.includes('coffee card')) return 'Paid (Coffee Card)';
+            if (lower.includes('citation') || lower.includes('voucher')) return 'Paid (Citation Voucher)';
             if (lower.includes('later') || lower.includes('unpaid')) return 'Unpaid (Pay Later)';
             return 'Paid (EFTPOS)';
         }
@@ -1269,14 +1582,20 @@
             const buttons = [
                 { id: 'editPayCash', val: 'Paid (Cash)' },
                 { id: 'editPayEftpos', val: 'Paid (EFTPOS)' },
-                { id: 'editPayLater', val: 'Unpaid (Pay Later)' }
+                { id: 'editPayLater', val: 'Unpaid (Pay Later)' },
+                { id: 'editPayCoffeeCard', val: 'Paid (Coffee Card)' },
+                { id: 'editPayVoucher', val: 'Paid (Citation Voucher)' }
             ];
             buttons.forEach(b => {
                 const el = document.getElementById(b.id);
                 if (!el) return;
                 el.className = b.val === payValue
-                    ? 'py-2 px-2 bg-[#ffb612] text-slate-950 rounded-xl font-bold shadow-sm transition'
-                    : 'py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition';
+                    ? (b.val === 'Paid (Citation Voucher)'
+                        ? 'col-span-2 py-2 px-2 bg-[#ffb612] text-slate-950 rounded-xl font-bold shadow-sm transition'
+                        : 'py-2 px-2 bg-[#ffb612] text-slate-950 rounded-xl font-bold shadow-sm transition')
+                    : (b.val === 'Paid (Citation Voucher)'
+                        ? 'col-span-2 py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition'
+                        : 'py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition');
             });
         }
 
@@ -1323,6 +1642,401 @@
             renderLiveOrders();
             renderAnalytics();
             await syncToServer();
+        }
+
+        // --- Digital Coffee Cards & Awesome Citations Voucher Database ---
+        function updateCoffeeCardGoal(val) {
+            const num = Math.min(20, Math.max(2, parseInt(val, 10) || 6));
+            coffeeCardGoal = num;
+            coffeeCards = coffeeCards.map(c => ({ ...c, goal: num }));
+            renderVouchersAndCards();
+            syncToServer();
+        }
+
+        function renderVouchersAndCards() {
+            coffeeCards = normalizeCoffeeCards(coffeeCards);
+            citationVouchers = normalizeVouchers(citationVouchers);
+
+            const goalEl = document.getElementById('coffeeCardGoalInput');
+            if (goalEl) goalEl.value = String(coffeeCardGoal);
+            const targetText = document.getElementById('coffeeCardTargetText');
+            if (targetText) targetText.textContent = `${coffeeCardGoal} punches = 1 free coffee`;
+
+            const freeReadyCount = coffeeCards.reduce((sum, c) => sum + Math.floor(c.punches / (c.goal || coffeeCardGoal)), 0);
+            const activeVouchers = citationVouchers.filter(v => v.status === 'active');
+            const redeemedVouchers = citationVouchers.filter(v => v.status === 'redeemed');
+
+            const elActiveCC = document.getElementById('statActiveCoffeeCards');
+            const elFreeReady = document.getElementById('statFreeCoffeesReady');
+            const elActiveVc = document.getElementById('statActiveVouchers');
+            const elRedeemedVc = document.getElementById('statRedeemedVouchers');
+            if (elActiveCC) elActiveCC.textContent = String(coffeeCards.length);
+            if (elFreeReady) elFreeReady.textContent = String(freeReadyCount);
+            if (elActiveVc) elActiveVc.textContent = String(activeVouchers.length);
+            if (elRedeemedVc) elRedeemedVc.textContent = String(redeemedVouchers.length);
+
+            const ccBody = document.getElementById('coffeeCardsTableBody');
+            if (ccBody) {
+                if (coffeeCards.length === 0) {
+                    ccBody.innerHTML = `<tr><td colspan="4" class="py-5 px-3 text-center text-slate-400">No digital coffee cards issued yet.</td></tr>`;
+                } else {
+                    ccBody.innerHTML = coffeeCards.map(card => {
+                        const safeId = escapeJs(card.id);
+                        const goal = card.goal || coffeeCardGoal;
+                        const freeAvail = Math.floor(card.punches / goal);
+                        return `
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-2.5 px-3 font-mono font-bold text-slate-900">
+                                    <div>${escapeHtml(card.code)}</div>
+                                    <div class="text-[10px] text-slate-400 font-sans">QR: ${escapeHtml(card.code)}</div>
+                                </td>
+                                <td class="py-2.5 px-3 font-bold text-slate-800">
+                                    <div>${escapeHtml(card.holder)}</div>
+                                    ${freeAvail > 0 ? `<span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">${freeAvail} Free Coffee Ready</span>` : ''}
+                                </td>
+                                <td class="py-2.5 px-3 font-mono font-extrabold text-[#005b45]">${card.punches} / ${goal}</td>
+                                <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+                                    <button type="button" onclick="punchCoffeeCard('${safeId}', 1)" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold">+1 Punch</button>
+                                    <button type="button" onclick="redeemCoffeeCardFreebie('${safeId}')" class="px-2.5 py-1 bg-[#ffb612] hover:bg-amber-400 text-slate-950 rounded-lg font-extrabold ${freeAvail > 0 ? '' : 'opacity-40 cursor-not-allowed'}" ${freeAvail > 0 ? '' : 'disabled'}>Redeem</button>
+                                    <button type="button" onclick="selectCoffeeCardForOrder('${safeId}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold">Use</button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+
+            const filterVal = document.getElementById('voucherFilterSelect')?.value || 'all';
+            const vcBody = document.getElementById('vouchersTableBody');
+            if (vcBody) {
+                const shownVouchers = filterVal === 'all'
+                    ? citationVouchers
+                    : citationVouchers.filter(v => v.status === filterVal);
+
+                if (shownVouchers.length === 0) {
+                    vcBody.innerHTML = `<tr><td colspan="5" class="py-5 px-3 text-center text-slate-400">No Awesome Citation vouchers in this view.</td></tr>`;
+                } else {
+                    vcBody.innerHTML = shownVouchers.map(v => {
+                        const safeId = escapeJs(v.id);
+                        const statusBadge = v.status === 'active'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : (v.status === 'redeemed' ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-600');
+                        return `
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-2.5 px-3 font-mono font-bold text-slate-900">
+                                    <div>${escapeHtml(v.code)}</div>
+                                    <div class="text-[10px] text-slate-400 font-sans">QR: ${escapeHtml(v.code)}</div>
+                                </td>
+                                <td class="py-2.5 px-3">
+                                    <div class="font-bold text-slate-800">${escapeHtml(v.recipient)}</div>
+                                    <div class="text-[11px] text-slate-500">${escapeHtml(v.citation)}</div>
+                                </td>
+                                <td class="py-2.5 px-3 font-black text-slate-900">$${Number(v.value).toFixed(2)}</td>
+                                <td class="py-2.5 px-3">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${statusBadge}">${escapeHtml(v.status)}</span>
+                                </td>
+                                <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+                                    ${v.status === 'active' ? `
+                                        <button type="button" onclick="selectVoucherForOrder('${safeId}')" class="px-2.5 py-1 bg-[#ffb612] hover:bg-amber-400 text-slate-950 rounded-lg font-extrabold">Apply</button>
+                                        <button type="button" onclick="redeemCitationVoucherDirect('${safeId}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold">Redeem</button>
+                                        <button type="button" onclick="voidCitationVoucher('${safeId}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg font-bold">Void</button>
+                                    ` : `<span class="text-[11px] text-slate-400">${v.redeemedOrderId ? `Order #${escapeHtml(v.redeemedOrderId)}` : '-'}</span>`}
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+
+            populatePaymentSelectors();
+        }
+
+        function openIssueCoffeeCardModal() {
+            const nextNum = 1001 + coffeeCards.length + Math.floor(Math.random() * 90);
+            document.getElementById('ccHolderName').value = '';
+            document.getElementById('ccCodeInput').value = `CC-${nextNum}`;
+            document.getElementById('ccInitialPunches').value = '0';
+            document.getElementById('issueCoffeeCardModal').classList.remove('hidden');
+        }
+
+        function closeIssueCoffeeCardModal() {
+            document.getElementById('issueCoffeeCardModal').classList.add('hidden');
+        }
+
+        async function saveNewCoffeeCard() {
+            const holder = document.getElementById('ccHolderName').value.trim();
+            const rawCode = document.getElementById('ccCodeInput').value.trim().toUpperCase();
+            const punches = Math.max(0, parseInt(document.getElementById('ccInitialPunches').value, 10) || 0);
+            if (!holder) return alert('Please enter a Coffee Card holder name.');
+
+            const code = rawCode || `CC-${Date.now().toString().slice(-4)}`;
+            const newCard = {
+                id: 'cc-' + Date.now(),
+                code,
+                holder,
+                punches,
+                goal: coffeeCardGoal,
+                freeCoffeesEarned: Math.floor(punches / coffeeCardGoal),
+                updatedAt: Date.now()
+            };
+            coffeeCards.unshift(newCard);
+            selectedCoffeeCardId = newCard.id;
+            closeIssueCoffeeCardModal();
+            renderVouchersAndCards();
+            await syncToServer();
+        }
+
+        async function punchCoffeeCard(cardId, delta = 1) {
+            const card = coffeeCards.find(c => String(c.id) === String(cardId));
+            if (!card) return;
+            const goal = card.goal || coffeeCardGoal;
+            const prevFree = Math.floor(card.punches / goal);
+            card.punches = Math.max(0, card.punches + delta);
+            const nextFree = Math.floor(card.punches / goal);
+            if (nextFree > prevFree) {
+                card.freeCoffeesEarned = (card.freeCoffeesEarned || 0) + (nextFree - prevFree);
+            }
+            card.updatedAt = Date.now();
+            renderVouchersAndCards();
+            await syncToServer();
+        }
+
+        async function redeemCoffeeCardFreebie(cardId, orderRef = null) {
+            const card = coffeeCards.find(c => String(c.id) === String(cardId));
+            if (!card) return;
+            const goal = card.goal || coffeeCardGoal;
+            if (card.punches < goal) {
+                alert(`${card.code} needs ${goal - card.punches} more punch(es) for a free coffee.`);
+                return false;
+            }
+            card.punches = Math.max(0, card.punches - goal);
+            card.updatedAt = Date.now();
+            renderVouchersAndCards();
+            await syncToServer();
+            return true;
+        }
+
+        function openIssueVoucherModal() {
+            const nextNum = 501 + citationVouchers.length + Math.floor(Math.random() * 90);
+            document.getElementById('vcRecipientName').value = '';
+            document.getElementById('vcCitationNote').value = '';
+            document.getElementById('vcCodeInput').value = `AC-${nextNum}`;
+            document.getElementById('vcValueInput').value = '5.00';
+            document.getElementById('issueVoucherModal').classList.remove('hidden');
+        }
+
+        function closeIssueVoucherModal() {
+            document.getElementById('issueVoucherModal').classList.add('hidden');
+        }
+
+        async function saveNewVoucher() {
+            const recipient = document.getElementById('vcRecipientName').value.trim();
+            const citation = document.getElementById('vcCitationNote').value.trim() || 'Awesome Citation Recognition';
+            const rawCode = document.getElementById('vcCodeInput').value.trim().toUpperCase();
+            const val = Math.max(0, parseFloat(document.getElementById('vcValueInput').value) || 0);
+            if (!recipient) return alert('Please enter a recipient name for the Awesome Citation.');
+
+            const code = rawCode || `AC-${Date.now().toString().slice(-4)}`;
+            const newVoucher = {
+                id: 'vc-' + Date.now(),
+                code,
+                recipient,
+                citation,
+                value: val,
+                status: 'active',
+                redeemedOrderId: null,
+                updatedAt: Date.now()
+            };
+            citationVouchers.unshift(newVoucher);
+            selectedVoucherId = newVoucher.id;
+            closeIssueVoucherModal();
+            renderVouchersAndCards();
+            await syncToServer();
+        }
+
+        async function redeemCitationVoucherDirect(voucherId, orderRef = null) {
+            const v = citationVouchers.find(item => String(item.id) === String(voucherId));
+            if (!v || v.status !== 'active') return false;
+            v.status = 'redeemed';
+            v.redeemedOrderId = orderRef || 'Counter';
+            v.updatedAt = Date.now();
+            if (selectedVoucherId === v.id) selectedVoucherId = '';
+            renderVouchersAndCards();
+            await syncToServer();
+            return true;
+        }
+
+        async function voidCitationVoucher(voucherId) {
+            const v = citationVouchers.find(item => String(item.id) === String(voucherId));
+            if (!v) return;
+            v.status = 'void';
+            v.updatedAt = Date.now();
+            if (selectedVoucherId === v.id) selectedVoucherId = '';
+            renderVouchersAndCards();
+            await syncToServer();
+        }
+
+        function selectCoffeeCardForOrder(cardId) {
+            selectedCoffeeCardId = cardId;
+            switchTab('quickorder');
+            setQOPayment('Paid (Coffee Card)');
+            populatePaymentSelectors();
+        }
+
+        function selectVoucherForOrder(voucherId) {
+            selectedVoucherId = voucherId;
+            switchTab('quickorder');
+            setQOPayment('Paid (Citation Voucher)');
+            populatePaymentSelectors();
+        }
+
+        function findCardOrVoucherByCode(rawQuery) {
+            const q = String(rawQuery || '').trim().toUpperCase();
+            if (!q) return null;
+            const card = coffeeCards.find(c =>
+                c.code.toUpperCase() === q || c.holder.toUpperCase().includes(q)
+            );
+            if (card) return { kind: 'coffeeCard', item: card };
+
+            const voucher = citationVouchers.find(v =>
+                v.code.toUpperCase() === q || v.recipient.toUpperCase().includes(q)
+            );
+            if (voucher) return { kind: 'voucher', item: voucher };
+            return null;
+        }
+
+        function runVoucherLookup() {
+            const input = document.getElementById('voucherLookupInput');
+            const out = document.getElementById('voucherLookupResult');
+            if (!input || !out) return;
+            const match = findCardOrVoucherByCode(input.value);
+            if (!match) {
+                out.innerHTML = `<span class="text-rose-700 font-bold">No Coffee Card or Citation Voucher found for "${escapeHtml(input.value)}".</span>`;
+                return;
+            }
+            if (match.kind === 'coffeeCard') {
+                const c = match.item;
+                const goal = c.goal || coffeeCardGoal;
+                const freeReady = Math.floor(c.punches / goal);
+                out.innerHTML = `
+                    <div class="font-extrabold text-emerald-900">Coffee Card ${escapeHtml(c.code)} &mdash; ${escapeHtml(c.holder)}</div>
+                    <div class="text-slate-600 mt-0.5">Punches: <strong>${c.punches}/${goal}</strong> &bull; Free Coffees Ready: <strong>${freeReady}</strong></div>
+                    <div class="mt-1.5 flex gap-1.5">
+                        <button type="button" onclick="punchCoffeeCard('${escapeJs(c.id)}', 1); runVoucherLookup();" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-bold text-[11px]">+1 Punch</button>
+                        <button type="button" onclick="selectCoffeeCardForOrder('${escapeJs(c.id)}')" class="px-2.5 py-1 bg-[#ffb612] text-slate-950 rounded-lg font-extrabold text-[11px]">Use in Order</button>
+                    </div>
+                `;
+            } else {
+                const v = match.item;
+                out.innerHTML = `
+                    <div class="font-extrabold text-amber-950">Citation ${escapeHtml(v.code)} &mdash; ${escapeHtml(v.recipient)}</div>
+                    <div class="text-slate-600 mt-0.5">Value: <strong>$${Number(v.value).toFixed(2)}</strong> &bull; Status: <strong class="uppercase">${escapeHtml(v.status)}</strong></div>
+                    ${v.status === 'active' ? `<div class="mt-1.5"><button type="button" onclick="selectVoucherForOrder('${escapeJs(v.id)}')" class="px-2.5 py-1 bg-[#ffb612] text-slate-950 rounded-lg font-extrabold text-[11px]">Apply to Order</button></div>` : ''}
+                `;
+            }
+        }
+
+        // --- QR Camera Scanner & Manual Code Modal ---
+        function openQrScannerModal() {
+            document.getElementById('qrManualCodeInput').value = '';
+            document.getElementById('qrScanMatchBox').classList.add('hidden');
+            document.getElementById('qrScannerModal').classList.remove('hidden');
+        }
+
+        function closeQrScannerModal() {
+            stopCameraQrScan();
+            document.getElementById('qrScannerModal').classList.add('hidden');
+        }
+
+        async function startCameraQrScan() {
+            const video = document.getElementById('qrVideoPreview');
+            const fallback = document.getElementById('qrCameraFallback');
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    alert('Camera access is not available on this device. Enter or paste the QR code below.');
+                    return;
+                }
+                qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = qrStream;
+                video.classList.remove('hidden');
+                fallback.classList.add('hidden');
+                await video.play();
+
+                if ('BarcodeDetector' in window) {
+                    const detector = new BarcodeDetector({ formats: ['qr_code'] });
+                    const scanTick = async () => {
+                        if (!qrStream || video.hidden) return;
+                        try {
+                            const codes = await detector.detect(video);
+                            if (codes && codes.length > 0 && codes[0].rawValue) {
+                                document.getElementById('qrManualCodeInput').value = codes[0].rawValue;
+                                handleScannedOrEnteredCode(codes[0].rawValue);
+                                return;
+                            }
+                        } catch (_) {}
+                        qrScanLoopId = requestAnimationFrame(scanTick);
+                    };
+                    qrScanLoopId = requestAnimationFrame(scanTick);
+                }
+            } catch (err) {
+                console.warn('QR camera error:', err);
+                alert('Could not start camera. You can still type or paste a QR code.');
+            }
+        }
+
+        function stopCameraQrScan() {
+            if (qrScanLoopId) {
+                cancelAnimationFrame(qrScanLoopId);
+                qrScanLoopId = null;
+            }
+            if (qrStream) {
+                qrStream.getTracks().forEach(t => t.stop());
+                qrStream = null;
+            }
+            const video = document.getElementById('qrVideoPreview');
+            const fallback = document.getElementById('qrCameraFallback');
+            if (video) {
+                video.pause();
+                video.srcObject = null;
+                video.classList.add('hidden');
+            }
+            if (fallback) fallback.classList.remove('hidden');
+        }
+
+        function handleScannedOrEnteredCode(rawVal) {
+            const matchBox = document.getElementById('qrScanMatchBox');
+            const match = findCardOrVoucherByCode(rawVal);
+            if (!matchBox) return;
+            matchBox.classList.remove('hidden');
+
+            if (!match) {
+                matchBox.className = 'bg-rose-50 border border-rose-200 rounded-2xl p-3 text-xs text-rose-800 font-bold';
+                matchBox.textContent = `No Coffee Card or Citation Voucher matched "${String(rawVal || '').trim()}".`;
+                return;
+            }
+
+            if (match.kind === 'coffeeCard') {
+                const c = match.item;
+                const goal = c.goal || coffeeCardGoal;
+                const freeReady = Math.floor(c.punches / goal);
+                matchBox.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs space-y-2';
+                matchBox.innerHTML = `
+                    <div class="font-extrabold text-emerald-950">Coffee Card: ${escapeHtml(c.code)} (${escapeHtml(c.holder)})</div>
+                    <div class="text-slate-700">Current punches: <strong>${c.punches}/${goal}</strong> &bull; Free coffees available: <strong>${freeReady}</strong></div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="punchCoffeeCard('${escapeJs(c.id)}', 1); handleScannedOrEnteredCode('${escapeJs(c.code)}');" class="px-3 py-1.5 bg-emerald-600 text-white rounded-xl font-bold">+1 Punch</button>
+                        <button type="button" onclick="closeQrScannerModal(); selectCoffeeCardForOrder('${escapeJs(c.id)}');" class="px-3 py-1.5 bg-[#ffb612] text-slate-950 rounded-xl font-extrabold">Use in New Order</button>
+                    </div>
+                `;
+            } else {
+                const v = match.item;
+                matchBox.className = 'bg-amber-50 border border-amber-300 rounded-2xl p-3 text-xs space-y-2';
+                matchBox.innerHTML = `
+                    <div class="font-extrabold text-amber-950">Citation Voucher: ${escapeHtml(v.code)} (${escapeHtml(v.recipient)})</div>
+                    <div class="text-slate-700">Value: <strong>$${Number(v.value).toFixed(2)}</strong> &bull; Status: <strong class="uppercase">${escapeHtml(v.status)}</strong></div>
+                    ${v.status === 'active' ? `<button type="button" onclick="closeQrScannerModal(); selectVoucherForOrder('${escapeJs(v.id)}');" class="px-3 py-1.5 bg-[#ffb612] text-slate-950 rounded-xl font-extrabold">Apply to New Order</button>` : ''}
+                `;
+            }
         }
 
         // --- Menu & Stock Management + Extras Stock ---
@@ -1660,7 +2374,7 @@
             a.click();
         }
 
-        // --- New Order Entry (Pop-up Quantity, Drinks & Food/Snacks Pop-ups, Extras Stock) ---
+        // --- New Order Entry (Pop-up Quantity, Drinks & Food/Snacks Pop-ups, Extras Stock, Coffee Card & Vouchers) ---
         function stepModalQty(mode, delta) {
             if (mode === 'drink') {
                 currentDrinkQty = Math.min(50, Math.max(1, currentDrinkQty + delta));
@@ -1827,6 +2541,7 @@
             for (let n = 0; n < qty; n++) {
                 qoCart.push({
                     name: currentDrinkItem.name,
+                    category: currentDrinkItem.category || 'drinks',
                     price: selectedDrinkPrice,
                     details: details,
                     notes: notes
@@ -1858,6 +2573,7 @@
             for (let n = 0; n < qty; n++) {
                 qoCart.push({
                     name: currentFoodItem.name,
+                    category: currentFoodItem.category || 'food',
                     price: Number(currentFoodItem.price),
                     details: '',
                     notes: notes
@@ -1916,10 +2632,122 @@
             openFoodOptionsModal(prod, 1);
         }
 
+        function populatePaymentSelectors() {
+            const ccSelect = document.getElementById('qoCoffeeCardSelect');
+            if (ccSelect) {
+                ccSelect.innerHTML = `<option value="">-- Choose Coffee Card --</option>` +
+                    coffeeCards.map(c => {
+                        const goal = c.goal || coffeeCardGoal;
+                        const freeReady = Math.floor(c.punches / goal);
+                        return `<option value="${escapeHtml(c.id)}">${escapeHtml(c.code)} &mdash; ${escapeHtml(c.holder)} (${c.punches}/${goal} punches${freeReady > 0 ? `, ${freeReady} free` : ''})</option>`;
+                    }).join('');
+                if (selectedCoffeeCardId) {
+                    ccSelect.value = selectedCoffeeCardId;
+                }
+            }
+            updateQOCoffeeCardPreview();
+
+            const vcSelect = document.getElementById('qoVoucherSelect');
+            if (vcSelect) {
+                const activeList = citationVouchers.filter(v => v.status === 'active');
+                vcSelect.innerHTML = `<option value="">-- Choose Active Voucher --</option>` +
+                    activeList.map(v => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.code)} &mdash; ${escapeHtml(v.recipient)} ($${Number(v.value).toFixed(2)})</option>`).join('');
+                if (selectedVoucherId) {
+                    vcSelect.value = selectedVoucherId;
+                }
+            }
+            updateQOVoucherPreview();
+        }
+
+        function updateQOCoffeeCardPreview() {
+            const sel = document.getElementById('qoCoffeeCardSelect');
+            const detailEl = document.getElementById('qoCoffeeCardDetail');
+            const statusEl = document.getElementById('qoCoffeeCardStatus');
+            const redeemCb = document.getElementById('qoRedeemFreeCoffee');
+            if (!sel || !detailEl) return;
+
+            selectedCoffeeCardId = sel.value;
+            const card = coffeeCards.find(c => String(c.id) === String(selectedCoffeeCardId));
+            if (!card) {
+                detailEl.textContent = 'Select a card to punch (+1 per coffee) or redeem a free coffee.';
+                if (statusEl) statusEl.textContent = 'No card';
+                if (redeemCb) redeemCb.checked = false;
+                renderQOCart();
+                return;
+            }
+            const goal = card.goal || coffeeCardGoal;
+            const freeReady = Math.floor(card.punches / goal);
+            detailEl.textContent = `${card.holder}: ${card.punches}/${goal} punches (${freeReady} free coffee ready).`;
+            if (statusEl) statusEl.textContent = freeReady > 0 ? `${freeReady} Free Ready` : `${goal - (card.punches % goal)} to free`;
+            if (redeemCb && freeReady === 0) redeemCb.checked = false;
+            renderQOCart();
+        }
+
+        function updateQOVoucherPreview() {
+            const sel = document.getElementById('qoVoucherSelect');
+            const detailEl = document.getElementById('qoVoucherDetail');
+            const badgeEl = document.getElementById('qoVoucherCreditBadge');
+            if (!sel || !detailEl) return;
+
+            selectedVoucherId = sel.value;
+            const v = citationVouchers.find(item => String(item.id) === String(selectedVoucherId) && item.status === 'active');
+            if (!v) {
+                detailEl.textContent = 'Select an active Awesome Citation voucher to apply credit.';
+                if (badgeEl) badgeEl.textContent = '$0.00 credit';
+                renderQOCart();
+                return;
+            }
+            detailEl.textContent = `${v.recipient}: "${v.citation}" ($${Number(v.value).toFixed(2)}).`;
+            if (badgeEl) badgeEl.textContent = `$${Number(v.value).toFixed(2)} credit`;
+            renderQOCart();
+        }
+
+        function computeCartCreditAndTotal() {
+            const subtotal = qoCart.reduce((s, i) => s + Number(i.price || 0), 0);
+            let discount = 0;
+            let label = '';
+
+            if (qoPaymentMethod === 'Paid (Coffee Card)') {
+                const redeemCb = document.getElementById('qoRedeemFreeCoffee');
+                const card = coffeeCards.find(c => String(c.id) === String(selectedCoffeeCardId));
+                const goal = card ? (card.goal || coffeeCardGoal) : coffeeCardGoal;
+                if (card && redeemCb && redeemCb.checked && card.punches >= goal) {
+                    const coffeeItem = qoCart.find(i => String(i.category).toLowerCase() === 'coffee') || qoCart[0];
+                    if (coffeeItem) {
+                        discount = Math.min(subtotal, Number(coffeeItem.price || 0));
+                        label = `Free Coffee (${card.code})`;
+                    }
+                }
+            } else if (qoPaymentMethod === 'Paid (Citation Voucher)') {
+                const v = citationVouchers.find(item => String(item.id) === String(selectedVoucherId) && item.status === 'active');
+                if (v) {
+                    discount = Math.min(subtotal, Number(v.value || 0));
+                    label = `Citation Voucher (${v.code})`;
+                }
+            }
+
+            const totalDue = Math.max(0, subtotal - discount);
+            return { subtotal, discount, label, totalDue };
+        }
+
         function renderQOCart() {
             const list = document.getElementById('qoCartList');
-            const total = qoCart.reduce((s, i) => s + i.price, 0);
-            document.getElementById('qoTotal').innerText = `$${total.toFixed(2)}`;
+            const { discount, label, totalDue } = computeCartCreditAndTotal();
+
+            const discRow = document.getElementById('qoDiscountRow');
+            const discLabel = document.getElementById('qoDiscountLabel');
+            const discAmt = document.getElementById('qoDiscountAmount');
+            if (discRow && discLabel && discAmt) {
+                if (discount > 0) {
+                    discRow.classList.remove('hidden');
+                    discLabel.textContent = label;
+                    discAmt.textContent = `-$${discount.toFixed(2)}`;
+                } else {
+                    discRow.classList.add('hidden');
+                }
+            }
+
+            document.getElementById('qoTotal').innerText = `$${totalDue.toFixed(2)}`;
             list.innerHTML = qoCart.map((item, idx) => `
                 <div class="flex justify-between items-center text-xs bg-slate-50 p-2 rounded-xl gap-2">
                     <div class="min-w-0 flex-1">
@@ -1939,32 +2767,36 @@
         function setQOPayment(payValue) {
             qoPaymentMethod = payValue;
             const buttons = [
-                { id: 'qoPayCash', val: 'Paid (Cash)' },
-                { id: 'qoPayEftpos', val: 'Paid (EFTPOS)' },
-                { id: 'qoPayLater', val: 'Unpaid (Pay Later)' }
+                { id: 'qoPayCash', val: 'Paid (Cash)', extraClass: '' },
+                { id: 'qoPayEftpos', val: 'Paid (EFTPOS)', extraClass: '' },
+                { id: 'qoPayLater', val: 'Unpaid (Pay Later)', extraClass: '' },
+                { id: 'qoPayCoffeeCard', val: 'Paid (Coffee Card)', extraClass: '' },
+                { id: 'qoPayVoucher', val: 'Paid (Citation Voucher)', extraClass: 'col-span-2 ' }
             ];
             buttons.forEach(b => {
                 const el = document.getElementById(b.id);
                 if (!el) return;
                 el.className = b.val === payValue
-                    ? 'py-2 px-2 bg-[#ffb612] text-slate-950 rounded-xl text-xs font-bold shadow-sm transition'
-                    : 'py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition';
+                    ? `${b.extraClass}py-2 px-2 bg-[#ffb612] text-slate-950 rounded-xl text-xs font-bold shadow-sm transition`
+                    : `${b.extraClass}py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition`;
             });
 
             const cashBox = document.getElementById('qoCashBox');
-            if (!cashBox) return;
-            if (payValue === 'Paid (Cash)') {
-                cashBox.classList.remove('hidden');
-                calculateQOChange();
-            } else {
-                cashBox.classList.add('hidden');
-            }
+            const ccBox = document.getElementById('qoCoffeeCardBox');
+            const vcBox = document.getElementById('qoVoucherBox');
+
+            if (cashBox) cashBox.classList.toggle('hidden', payValue !== 'Paid (Cash)');
+            if (ccBox) ccBox.classList.toggle('hidden', payValue !== 'Paid (Coffee Card)');
+            if (vcBox) vcBox.classList.toggle('hidden', payValue !== 'Paid (Citation Voucher)');
+
+            populatePaymentSelectors();
+            renderQOCart();
         }
 
         function calculateQOChange() {
-            const total = qoCart.reduce((s, i) => s + i.price, 0);
+            const { totalDue } = computeCartCreditAndTotal();
             const given = parseFloat(document.getElementById('qoCashGiven').value) || 0;
-            const change = given - total;
+            const change = given - totalDue;
             const changeEl = document.getElementById('qoChangeDue');
             if (!changeEl) return;
             if (change >= 0) {
@@ -2024,6 +2856,41 @@
                 `${i.name}${i.details ? ' (' + i.details + ')' : ''}${i.notes ? ' [' + i.notes + ']' : ''}`
             ).join(', ');
 
+            const { totalDue } = computeCartCreditAndTotal();
+            let paymentLabel = qoPaymentMethod;
+
+            if (qoPaymentMethod === 'Paid (Coffee Card)' && selectedCoffeeCardId) {
+                const card = coffeeCards.find(c => String(c.id) === String(selectedCoffeeCardId));
+                const redeemCb = document.getElementById('qoRedeemFreeCoffee');
+                const coffeeCount = qoCart.filter(i => String(i.category).toLowerCase() === 'coffee').length;
+                if (card) {
+                    const goal = card.goal || coffeeCardGoal;
+                    if (redeemCb && redeemCb.checked && card.punches >= goal) {
+                        card.punches = Math.max(0, card.punches - goal);
+                        paymentLabel = `Paid (Coffee Card ${card.code} - Free Coffee)`;
+                    } else {
+                        const addPunches = Math.max(1, coffeeCount);
+                        const prevFree = Math.floor(card.punches / goal);
+                        card.punches += addPunches;
+                        const nextFree = Math.floor(card.punches / goal);
+                        if (nextFree > prevFree) {
+                            card.freeCoffeesEarned = (card.freeCoffeesEarned || 0) + (nextFree - prevFree);
+                        }
+                        paymentLabel = `Paid (Coffee Card ${card.code} +${addPunches} punch)`;
+                    }
+                    card.updatedAt = now;
+                }
+            } else if (qoPaymentMethod === 'Paid (Citation Voucher)' && selectedVoucherId) {
+                const v = citationVouchers.find(item => String(item.id) === String(selectedVoucherId) && item.status === 'active');
+                if (v) {
+                    v.status = 'redeemed';
+                    v.redeemedOrderId = String(now);
+                    v.updatedAt = now;
+                    paymentLabel = `Paid (Citation ${v.code})`;
+                    selectedVoucherId = '';
+                }
+            }
+
             const newOrder = normalizeOrder({
                 id: now,
                 createdAt: now,
@@ -2031,8 +2898,8 @@
                 location: rawLoc,
                 orderType: isPickup ? 'Pickup' : 'Delivery',
                 items: formattedItems,
-                total: qoCart.reduce((s, i) => s + i.price, 0),
-                payment: qoPaymentMethod,
+                total: totalDue,
+                payment: paymentLabel,
                 status: 'New',
                 date: getTodayIsoDate(),
                 time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -2041,9 +2908,12 @@
             qoCart = [];
             document.getElementById('qoCustomer').value = '';
             document.getElementById('qoCashGiven').value = '';
+            const redeemCb = document.getElementById('qoRedeemFreeCoffee');
+            if (redeemCb) redeemCb.checked = false;
             setQOCafePickup();
             renderQOCart();
             renderLiveOrders();
+            renderVouchersAndCards();
             await syncToServer();
             switchTab('live');
         }

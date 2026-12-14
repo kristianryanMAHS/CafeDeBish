@@ -33,6 +33,7 @@ DEFAULT_EXTRAS_STOCK = {
 }
 
 DEFAULT_VOUCHER_HOLDER = "Mount Austin High"
+ALLOWED_TX_KINDS = {"issue", "topup", "redeem", "adjust", "cancel", "reactivate"}
 
 _STORE_LOCK = threading.Lock()
 _MEMORY_STATE = None
@@ -63,6 +64,13 @@ def normalize_voucher(raw):
     amount = round(max(0.0, float(raw.get("amount", raw.get("balance", 0)) or 0)), 2)
     balance = round(max(0.0, float(raw.get("balance", amount) or 0)), 2)
     created_at = str(raw.get("createdAt") or datetime.now(timezone.utc).isoformat())
+    updated_at = str(raw.get("updatedAt") or created_at)
+
+    is_cancelled = bool(
+        raw.get("cancelled") is True
+        or str(raw.get("status", "")).strip().lower() == "cancelled"
+    )
+    status = "cancelled" if is_cancelled else "active"
 
     raw_txs = raw.get("transactions")
     transactions = []
@@ -71,16 +79,22 @@ def normalize_voucher(raw):
             if not isinstance(tx, dict):
                 continue
             kind = str(tx.get("kind") or "issue").strip().lower()
-            if kind not in ("issue", "topup", "redeem"):
+            if kind not in ALLOWED_TX_KINDS:
                 kind = "issue"
-            transactions.append({
+            norm_tx = {
                 "id": str(tx.get("id") or f"tx_{int(datetime.now(timezone.utc).timestamp() * 1000)}"),
                 "kind": kind,
                 "amount": round(max(0.0, float(tx.get("amount", 0) or 0)), 2),
                 "balanceAfter": round(max(0.0, float(tx.get("balanceAfter", balance) or 0)), 2),
                 "note": str(tx.get("note") or "").strip(),
                 "createdAt": str(tx.get("createdAt") or created_at),
-            })
+            }
+            if "delta" in tx and tx.get("delta") is not None:
+                try:
+                    norm_tx["delta"] = round(float(tx.get("delta")), 2)
+                except (TypeError, ValueError):
+                    pass
+            transactions.append(norm_tx)
 
     return {
         "id": str(raw.get("id") or code),
@@ -90,7 +104,10 @@ def normalize_voucher(raw):
         "note": note,
         "amount": amount,
         "balance": balance,
+        "status": status,
+        "cancelled": is_cancelled,
         "createdAt": created_at,
+        "updatedAt": updated_at,
         "transactions": transactions,
     }
 

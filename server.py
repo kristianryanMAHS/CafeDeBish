@@ -29,6 +29,28 @@ def _parse_positive_amount(raw_val):
     return val if val > 0 else 0.0
 
 
+def _parse_non_negative_amount(raw_val):
+    try:
+        val = round(float(raw_val), 2)
+    except (TypeError, ValueError):
+        return None
+    return val if val >= 0 else None
+
+
+def _is_voucher_cancelled(voucher):
+    if not isinstance(voucher, dict):
+        return False
+    return bool(
+        voucher.get("cancelled") is True
+        or str(voucher.get("status", "")).strip().lower() == "cancelled"
+    )
+
+
+def _apply_cancelled_state(voucher, is_cancelled):
+    voucher["cancelled"] = bool(is_cancelled)
+    voucher["status"] = "cancelled" if is_cancelled else "active"
+
+
 def load_state(force_remote=False):
     with STATE_LOCK:
         return external_store.get_state(force_remote=force_remote)
@@ -95,7 +117,7 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
         elif clean_path == "/api/vouchers":
             try:
                 state = load_state()
-                vouchers = list(state.get("vouchers", []))
+                vouchers = list(external_store.normalize_vouchers(state.get("vouchers")))
                 requested_code = str((query.get("code") or [""])[0]).strip().upper()
                 if requested_code:
                     match = next(
@@ -192,6 +214,8 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
                         "note": note,
                         "amount": amount,
                         "balance": amount,
+                        "status": "active",
+                        "cancelled": False,
                         "createdAt": now_iso,
                         "transactions": [
                             {
@@ -235,9 +259,12 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
             with STATE_LOCK:
                 state = dict(external_store.get_state())
                 vouchers = list(external_store.normalize_vouchers(state.get("vouchers")))
-                target = next((v for v in vouchers if v["code"] == code), None)
+                target = next((v for v in vouchers if str(v.get("code", "")).strip().upper() == code), None)
                 if not target:
                     self._send_json(404, {"error": f"Coffee Card '{code}' not found."})
+                    return
+                if _is_voucher_cancelled(target):
+                    self._send_json(409, {"error": f"Coffee Card '{code}' is cancelled and cannot be topped up."})
                     return
                 if target["type"] != "coffee_card":
                     self._send_json(400, {"error": "Only Coffee Cards can be topped up."})
@@ -284,9 +311,12 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
             with STATE_LOCK:
                 state = dict(external_store.get_state())
                 vouchers = list(external_store.normalize_vouchers(state.get("vouchers")))
-                target = next((v for v in vouchers if v["code"] == code), None)
+                target = next((v for v in vouchers if str(v.get("code", "")).strip().upper() == code), None)
                 if not target:
                     self._send_json(404, {"error": f"Voucher or Coffee Card '{code}' not found."})
+                    return
+                if _is_voucher_cancelled(target):
+                    self._send_json(409, {"error": f"Voucher or Coffee Card '{code}' is cancelled."})
                     return
 
                 current_bal = round(float(target["balance"]), 2)
@@ -315,6 +345,124 @@ class CafeHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json(200, {
                 "status": "success",
                 "voucher": target,
+                "vouchers": saved.get("vouchers", []),
+            })
+            return
+
+        if clean_path == "/api/vouchers/update":
+            if not isinstance(payload, dict):
+                self._send_json(400, {"error": "Request body must be a JSON object."})
+                return
+
+            code = str(payload.get("code") or "").strip().upper()
+            if not code:
+                self._send_json(400, {"error": "Voucher or Coffee Card code is required."})
+                return
+
+            reason = str(payload.get("reason") or "").strip() or "Updated in Voucher Manager"
+            now_iso = _now_iso()
+
+            with STATE_LOCK:
+                state = dict(external_store.get_state())
+                vouchers = list(external_store.normalize_vouchers(state.get("vouchers")))
+                target = next((v for v in vouchers if str(v.get("code", "")).strip().upper() == code), None)
+                if not target:
+                    self._send_json(404, {"error": f"Voucher or Coffee Card '{code}' not found."})
+                    return
+
+                txs = list(target.get("transactions") or [])
+                tx_seq = int(datetime.now(timezone.utc).timestamp() * 1000)
+
+                if "holder" in payload and payload.get("holder") is not None:
+                    cleaned_holder = str(payload.get("holder") or "").strip() or external_store.DEFAULT_VOUCHER_HOLDER
+                    target["holder"] = cleaned_holder
+
+                if "note" in payload and payload.get("note") is not None:
+                    target["note"] = str(payload.get("note") or "").strip()
+
+                if "balance" in payload and payload.get("balance") is not None:
+                    new_bal = _parse_non_negative_amount(payload.get("balance"))
+                    if new_bal is None:
+                        self._send_json(400, {"error": "Balance must be $0.00 or higher."})
+                        return
+                    old_bal = round(float(target.get("balance", 0)), 2)
+                    delta = round(new_bal - old_bal, 2)
+                    target["balance"] = new_bal
+                    if new_bal > round(float(target.get("amount", 0)), 2):
+                        target["amount"] = new_bal
+                    if delta != 0:
+                        txs.insert(0, {
+                            "id": f"tx_{code}_adj_{tx_seq}",
+                            "kind": "adjust",
+                            "delta": delta,
+                            "amount": abs(delta),
+                            "balanceAfter": new_bal,
+                            "note": reason,
+                            "createdAt": now_iso,
+                        })
+
+                was_cancelled = _is_voucher_cancelled(target)
+                next_cancelled = was_cancelled
+                if "cancelled" in payload and payload.get("cancelled") is not None:
+                    next_cancelled = bool(payload.get("cancelled"))
+                elif "status" in payload and payload.get("status") is not None:
+                    next_cancelled = str(payload.get("status") or "").strip().lower() == "cancelled"
+
+                if next_cancelled != was_cancelled:
+                    _apply_cancelled_state(target, next_cancelled)
+                    txs.insert(0, {
+                        "id": f"tx_{code}_st_{tx_seq + 1}",
+                        "kind": "cancel" if next_cancelled else "reactivate",
+                        "amount": 0.0,
+                        "balanceAfter": round(float(target.get("balance", 0)), 2),
+                        "note": reason if reason != "Updated in Voucher Manager" else (
+                            "Cancelled / voided" if next_cancelled else "Reactivated"
+                        ),
+                        "createdAt": now_iso,
+                    })
+                else:
+                    _apply_cancelled_state(target, next_cancelled)
+
+                target["updatedAt"] = now_iso
+                target["transactions"] = txs
+                state["vouchers"] = vouchers
+                state["lastUpdated"] = now_iso
+                saved = external_store.commit_state(state)
+
+            self._send_json(200, {
+                "status": "success",
+                "voucher": target,
+                "vouchers": saved.get("vouchers", []),
+            })
+            return
+
+        if clean_path == "/api/vouchers/delete":
+            if not isinstance(payload, dict):
+                self._send_json(400, {"error": "Request body must be a JSON object."})
+                return
+
+            code = str(payload.get("code") or "").strip().upper()
+            if not code:
+                self._send_json(400, {"error": "Voucher or Coffee Card code is required."})
+                return
+
+            now_iso = _now_iso()
+
+            with STATE_LOCK:
+                state = dict(external_store.get_state())
+                vouchers = list(external_store.normalize_vouchers(state.get("vouchers")))
+                remaining = [v for v in vouchers if str(v.get("code", "")).strip().upper() != code]
+                if len(remaining) == len(vouchers):
+                    self._send_json(404, {"error": f"Voucher or Coffee Card '{code}' not found."})
+                    return
+
+                state["vouchers"] = remaining
+                state["lastUpdated"] = now_iso
+                saved = external_store.commit_state(state)
+
+            self._send_json(200, {
+                "status": "success",
+                "deletedCode": code,
                 "vouchers": saved.get("vouchers", []),
             })
             return

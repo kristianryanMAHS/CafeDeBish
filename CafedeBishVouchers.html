@@ -14,9 +14,9 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         .tab-active {
             background-color: #ffffff;
-            color: #005b45;
+            color: #191968;
             font-weight: 800;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
         }
 
         /* Exact voucher overlay positioning calibrated to CafeVoucher_2.png (aspect ~1.557:1) */
@@ -82,7 +82,7 @@
             padding: 0 3.2%;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-weight: 800;
-            color: #055b45;
+            color: #191968;
             line-height: 1.1;
             white-space: nowrap;
             overflow: hidden;
@@ -109,7 +109,7 @@
             display: block;
         }
 
-        /* Print sheet styling for A4 laminated vouchers */
+        /* Print sheet styling for A4 laminated vouchers & receipts */
         @page {
             size: A4 portrait;
             margin: 10mm;
@@ -129,7 +129,7 @@
             .voucher-print-wrap {
                 break-inside: avoid;
                 page-break-inside: avoid;
-                border: 1.5px dashed #005b45;
+                border: 1.5px dashed #191968;
                 border-radius: 14px;
                 padding: 2mm;
                 background: #ffffff !important;
@@ -142,40 +142,47 @@
 </head>
 <body class="min-h-screen flex flex-col text-slate-800">
 
-    <!-- Top Emerald Green Header (OrderUp Theme) -->
-    <header class="no-print h-16 bg-[#005b45] text-white px-5 flex items-center justify-between shrink-0 shadow-md sticky top-0 z-30">
-        <div class="flex items-center gap-3">
-            <div class="h-11 flex items-center justify-center shrink-0 bg-white/95 px-2.5 py-1 rounded-xl shadow-xs">
+    <!-- Top Blue Header (#191968) -->
+    <header class="no-print h-20 bg-[#191968] text-white px-5 flex items-center justify-between shrink-0 shadow-md sticky top-0 z-30 gap-3">
+        <div class="flex items-center gap-3.5 min-w-0">
+            <div class="h-14 flex items-center justify-center shrink-0">
                 <img
                     src="CafedeBishLogo.png"
                     onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/7ccc8997b30f96d235569602aa133b10d79ae936/CafedeBishLogo.png';"
                     alt="Cafe de Bish"
-                    class="h-full w-auto max-w-[160px] object-contain"
+                    class="h-full w-auto max-w-[205px] object-contain"
                 >
             </div>
-            <div class="hidden sm:block">
+            <div class="hidden xl:block">
                 <h1 class="text-sm font-black tracking-tight leading-none">Voucher &amp; Coffee Card Manager</h1>
-                <p class="text-[11px] text-emerald-100/90 font-medium mt-0.5">Cafe Vouchers &amp; Reloadable Coffee Cards</p>
+                <p class="text-[11px] text-indigo-200 font-medium mt-1">Cafe Vouchers, Reloadable Coffee Cards &amp; POS</p>
             </div>
         </div>
 
         <!-- Navigation Tabs -->
-        <nav class="flex items-center gap-1.5 bg-emerald-950/40 p-1.5 rounded-2xl border border-emerald-400/20">
-            <button type="button" onclick="switchManagerTab('create')" id="tab-create" class="tab-active px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">
+        <nav class="flex flex-wrap items-center gap-1 bg-[#0e0e42]/75 p-1.5 rounded-2xl border border-indigo-300/20">
+            <button type="button" onclick="switchManagerTab('create')" id="tab-create" class="tab-active px-3 py-1.5 rounded-xl text-xs font-semibold transition">
                 Create &amp; Issue
             </button>
-            <button type="button" onclick="switchManagerTab('directory')" id="tab-directory" class="text-emerald-100 hover:bg-emerald-800/60 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+            <button type="button" onclick="switchManagerTab('directory')" id="tab-directory" class="text-indigo-100 hover:bg-indigo-900/70 px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
                 All Cards &amp; Vouchers
                 <span id="directoryCountBadge" class="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
             </button>
+            <button type="button" onclick="switchManagerTab('history')" id="tab-history" class="text-indigo-100 hover:bg-indigo-900/70 px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                Transaction History
+                <span id="historyCountBadge" class="bg-indigo-800 text-indigo-100 text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+            </button>
+            <button type="button" onclick="switchManagerTab('pos')" id="tab-pos" class="text-indigo-100 hover:bg-indigo-900/70 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+                POS
+            </button>
         </nav>
 
-        <div class="flex items-center gap-2.5">
-            <div class="flex items-center gap-2 bg-emerald-900/80 text-white px-3 py-1.5 rounded-xl border border-emerald-400/30 text-xs font-semibold">
+        <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-2 bg-[#0e0e42]/80 text-white px-3 py-1.5 rounded-xl border border-indigo-300/25 text-xs font-semibold">
                 <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span id="syncText" class="hidden sm:inline">Connected</span>
             </div>
-            <div class="h-11 w-11 flex items-center justify-center shrink-0 bg-white rounded-xl p-1 shadow-xs" title="Mount Austin High School">
+            <div class="h-14 w-14 flex items-center justify-center shrink-0" title="Mount Austin High School">
                 <img
                     src="MAHS Logo.svg"
                     onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/7ccc8997b30f96d235569602aa133b10d79ae936/MAHS%20Logo.svg';"
@@ -193,19 +200,18 @@
         <section id="view-create" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
             <!-- Left 5 Cols: Generator Form -->
-            <div class="lg:col-span-5 bg-white rounded-3xl border border-emerald-100 shadow-sm p-6 space-y-5">
+            <div class="lg:col-span-5 bg-white rounded-3xl border border-indigo-100 shadow-sm p-6 space-y-5">
                 <div>
                     <h2 class="text-lg font-black text-slate-900">Generate Cards or Vouchers</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Print &amp; laminate Cafe Vouchers using CafeVoucher_2.png, or export high-res Coffee Card PNGs via CoffeeCard.png.</p>
                 </div>
 
                 <!-- Type Switcher -->
                 <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" id="btnTypeCitation" onclick="setIssueType('citation')" class="p-3.5 rounded-2xl border-2 border-[#005b45] bg-emerald-50 text-left transition">
-                        <div class="text-xs font-black text-[#005b45]">Cafe Voucher</div>
+                    <button type="button" id="btnTypeCitation" onclick="setIssueType('citation')" class="p-3.5 rounded-2xl border-2 border-[#191968] bg-indigo-50/70 text-left transition">
+                        <div class="text-xs font-black text-[#191968]">Cafe Voucher</div>
                         <div class="text-[11px] text-slate-600 mt-0.5">Spends down to $0.00 &bull; Print &amp; Laminate</div>
                     </button>
-                    <button type="button" id="btnTypeCoffeeCard" onclick="setIssueType('coffee_card')" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-emerald-50/40 text-left transition">
+                    <button type="button" id="btnTypeCoffeeCard" onclick="setIssueType('coffee_card')" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-indigo-50/40 text-left transition">
                         <div class="text-xs font-black text-slate-800">Coffee Card</div>
                         <div class="text-[11px] text-slate-500 mt-0.5">Reloadable $ balance &bull; Acrylic PNG</div>
                     </button>
@@ -215,52 +221,55 @@
                 <div>
                     <label class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">Dollar Value (AUD)</label>
                     <div class="grid grid-cols-4 gap-2 mb-2">
-                        <button type="button" onclick="setPresetAmount(5)" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl text-xs font-extrabold transition">$5.00</button>
-                        <button type="button" onclick="setPresetAmount(10)" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl text-xs font-extrabold transition">$10.00</button>
-                        <button type="button" onclick="setPresetAmount(25)" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl text-xs font-extrabold transition">$25.00</button>
-                        <button type="button" onclick="setPresetAmount(50)" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl text-xs font-extrabold transition">$50.00</button>
+                        <button type="button" onclick="setPresetAmount(5)" class="py-2 bg-indigo-50 hover:bg-[#191968] text-[#191968] hover:text-white border border-indigo-200 rounded-xl text-xs font-extrabold transition">$5.00</button>
+                        <button type="button" onclick="setPresetAmount(10)" class="py-2 bg-indigo-50 hover:bg-[#191968] text-[#191968] hover:text-white border border-indigo-200 rounded-xl text-xs font-extrabold transition">$10.00</button>
+                        <button type="button" onclick="setPresetAmount(25)" class="py-2 bg-indigo-50 hover:bg-[#191968] text-[#191968] hover:text-white border border-indigo-200 rounded-xl text-xs font-extrabold transition">$25.00</button>
+                        <button type="button" onclick="setPresetAmount(50)" class="py-2 bg-indigo-50 hover:bg-[#191968] text-[#191968] hover:text-white border border-indigo-200 rounded-xl text-xs font-extrabold transition">$50.00</button>
                     </div>
                     <div class="relative">
                         <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-black text-sm">$</span>
-                        <input type="number" id="issueAmount" step="0.50" min="0.50" value="5.00" class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-extrabold text-slate-900 focus:outline-none focus:border-[#005b45]">
+                        <input type="number" id="issueAmount" step="0.50" min="0.50" value="5.00" class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-extrabold text-slate-900 focus:outline-none focus:border-[#191968]">
                     </div>
                 </div>
 
                 <!-- Quantity (Batch) -->
                 <div id="batchCountWrapper">
                     <label for="issueCount" class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Number of Vouchers to Generate</label>
-                    <input type="number" id="issueCount" min="1" max="50" value="1" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-[#005b45]">
+                    <input type="number" id="issueCount" min="1" max="50" value="1" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-[#191968]">
                     <p class="text-[11px] text-slate-400 mt-1">Batch-create up to 50 unique vouchers for staff meetings or executive visitor packs.</p>
                 </div>
 
                 <!-- Recipient / Batch Label -->
                 <div>
                     <label for="issueHolder" id="issueHolderLabel" class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Recipient or Batch Label (Defaults to Mount Austin High)</label>
-                    <input type="text" id="issueHolder" placeholder="Mount Austin High (or e.g. Awesome Citations)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#005b45]">
+                    <input type="text" id="issueHolder" placeholder="Mount Austin High (or e.g. Awesome Citations)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#191968]">
                 </div>
 
                 <!-- Voucher / Card Note -->
                 <div>
                     <label for="issueNote" id="issueNoteLabel" class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Internal Log Note (Optional)</label>
-                    <input type="text" id="issueNote" placeholder="e.g. Executive visitor batch or Week 8 staff meeting" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#005b45]">
+                    <input type="text" id="issueNote" placeholder="e.g. Executive visitor batch or Week 8 staff meeting" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#191968]">
                 </div>
 
-                <button type="button" id="generateBtn" onclick="handleGenerateVouchers()" class="w-full py-3.5 bg-[#005b45] hover:bg-emerald-900 active:scale-[0.99] text-white font-black rounded-2xl text-sm shadow-md transition">
+                <button type="button" id="generateBtn" onclick="handleGenerateVouchers()" class="w-full py-3.5 bg-[#191968] hover:bg-indigo-950 active:scale-[0.99] text-white font-black rounded-2xl text-sm shadow-md transition">
                     Generate Cafe Vouchers
                 </button>
             </div>
 
             <!-- Right 7 Cols: Generated Template Preview, Print & PNG Export -->
-            <div class="lg:col-span-7 bg-white rounded-3xl border border-emerald-100 shadow-sm p-6 flex flex-col justify-between min-h-[460px]">
+            <div class="lg:col-span-7 bg-white rounded-3xl border border-indigo-100 shadow-sm p-6 flex flex-col justify-between min-h-[460px]">
                 <div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
                         <div>
                             <h2 class="text-lg font-black text-slate-900" id="previewHeading">Generated Voucher Template</h2>
                             <p class="text-xs text-slate-500" id="previewSubheading">Unique IDs and scannable QR codes populate directly into your template</p>
                         </div>
-                        <div id="previewActionButtons" class="hidden flex items-center gap-2">
-                            <button type="button" id="printVouchersBtn" onclick="window.print()" class="px-4 py-2 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold shadow-xs transition">
+                        <div id="previewActionButtons" class="hidden flex flex-wrap items-center gap-2">
+                            <button type="button" id="printVouchersBtn" onclick="window.print()" class="px-4 py-2 bg-[#191968] hover:bg-indigo-950 text-white rounded-xl text-xs font-extrabold shadow-xs transition">
                                 Print Vouchers
+                            </button>
+                            <button type="button" id="downloadVouchersBtn" onclick="downloadGeneratedVouchersPng()" class="px-4 py-2 bg-indigo-100 hover:bg-indigo-200 text-[#191968] border border-indigo-200 rounded-xl text-xs font-extrabold shadow-xs transition">
+                                Download Vouchers
                             </button>
                             <button type="button" id="downloadPngBtn" onclick="downloadCoffeeCardPng()" class="hidden px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold shadow-xs transition">
                                 Download Coffee Card PNG
@@ -281,8 +290,8 @@
 
                     <!-- Preview Container -->
                     <div id="generatedPreviewArea" class="mt-4">
-                        <div class="py-16 text-center border-2 border-dashed border-emerald-100 rounded-3xl bg-emerald-50/30 px-6">
-                            <div class="text-sm font-extrabold text-[#005b45]">Ready to Generate</div>
+                        <div class="py-16 text-center border-2 border-dashed border-indigo-100 rounded-3xl bg-indigo-50/30 px-6">
+                            <div class="text-sm font-extrabold text-[#191968]">Ready to Generate</div>
                             <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
                                 Enter an amount and optional name or batch label (defaults to <strong>Mount Austin High</strong>), then click Generate to build print-ready Cafe Vouchers or a Coffee Card PNG.
                             </p>
@@ -294,16 +303,16 @@
 
         <!-- TAB 2: DIRECTORY, EDIT, CANCEL & TOP-UP -->
         <section id="view-directory" class="hidden space-y-4">
-            <div class="bg-white rounded-3xl border border-emerald-100 shadow-sm p-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="bg-white rounded-3xl border border-indigo-100 shadow-sm p-5 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="setDirectoryFilter('all', this)" class="dir-filter-btn px-3.5 py-2 bg-[#005b45] text-white rounded-xl text-xs font-extrabold transition">All</button>
+                    <button type="button" onclick="setDirectoryFilter('all', this)" class="dir-filter-btn px-3.5 py-2 bg-[#191968] text-white rounded-xl text-xs font-extrabold transition">All</button>
                     <button type="button" onclick="setDirectoryFilter('coffee_card', this)" class="dir-filter-btn px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Coffee Cards</button>
                     <button type="button" onclick="setDirectoryFilter('citation', this)" class="dir-filter-btn px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Cafe Vouchers</button>
                     <button type="button" onclick="setDirectoryFilter('cancelled', this)" class="dir-filter-btn px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Cancelled</button>
                 </div>
                 <div class="flex items-center gap-2">
-                    <input type="text" id="directorySearchInput" oninput="renderDirectory()" placeholder="Search ID, name or note..." class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs w-56 sm:w-72 focus:outline-none focus:border-[#005b45]">
-                    <button type="button" onclick="fetchVouchers(true)" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-[#005b45] border border-emerald-200 rounded-xl text-xs font-extrabold transition">
+                    <input type="text" id="directorySearchInput" oninput="renderDirectory()" placeholder="Search ID, name or note..." class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs w-56 sm:w-72 focus:outline-none focus:border-[#191968]">
+                    <button type="button" onclick="fetchVouchers(true)" class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-[#191968] border border-indigo-200 rounded-xl text-xs font-extrabold transition">
                         Refresh
                     </button>
                 </div>
@@ -312,14 +321,159 @@
             <div id="directoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
+        <!-- TAB 3: TRANSACTION HISTORY & RECEIPTS (NO QR CODES OR ID NUMBERS) -->
+        <section id="view-history" class="hidden space-y-4">
+            <div class="bg-white rounded-3xl border border-indigo-100 shadow-sm p-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-black text-slate-900">Permanent Transaction History</h2>
+                    <p class="text-xs text-slate-500">Print or save receipts containing card/voucher type, holder, amount, payment method, and status.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="historyKindFilter" onchange="renderTransactionHistory()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700">
+                        <option value="all">All Transactions</option>
+                        <option value="issue_voucher">Voucher Issued</option>
+                        <option value="issue_card">Coffee Card Issued</option>
+                        <option value="topup">Coffee Card Top-Up</option>
+                        <option value="redeem">Redemption / Charge</option>
+                        <option value="adjust">Balance / Status Adjustment</option>
+                    </select>
+                    <button type="button" onclick="exportAllTransactionsCsv()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-extrabold transition">
+                        Save Log CSV
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-indigo-100 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                                <th class="py-3 px-4">Date &amp; Time</th>
+                                <th class="py-3 px-4">Type</th>
+                                <th class="py-3 px-4">Holder / Recipient</th>
+                                <th class="py-3 px-4">Action</th>
+                                <th class="py-3 px-4">Payment</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Amount</th>
+                                <th class="py-3 px-4 text-right">Balance After</th>
+                                <th class="py-3 px-4 text-right">Receipt</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionHistoryBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: POS SYSTEM -->
+        <section id="view-pos" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 bg-white rounded-3xl border border-indigo-100 shadow-sm p-6 space-y-5">
+                <div>
+                    <h2 class="text-lg font-black text-slate-900">Cafe de Bish POS</h2>
+                    <p class="text-xs text-slate-500">Take payment for new vouchers, new coffee cards, card top-ups, or balance redemptions.</p>
+                </div>
+
+                <!-- POS Mode -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button type="button" id="posModeVoucher" onclick="setPosMode('issue_voucher')" class="p-3 rounded-2xl border-2 border-[#191968] bg-indigo-50 text-left transition">
+                        <div class="text-xs font-black text-[#191968]">Sell Voucher</div>
+                        <div class="text-[10px] text-slate-600 mt-0.5">Issue &amp; collect payment</div>
+                    </button>
+                    <button type="button" id="posModeCard" onclick="setPosMode('issue_card')" class="p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 text-left transition">
+                        <div class="text-xs font-black text-slate-800">Sell Coffee Card</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">New reloadable card</div>
+                    </button>
+                    <button type="button" id="posModeTopup" onclick="setPosMode('topup')" class="p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 text-left transition">
+                        <div class="text-xs font-black text-slate-800">Card Top-Up</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">Add credit to card</div>
+                    </button>
+                    <button type="button" id="posModeRedeem" onclick="setPosMode('redeem')" class="p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 text-left transition">
+                        <div class="text-xs font-black text-slate-800">Redeem / Spend</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">Deduct from balance</div>
+                    </button>
+                </div>
+
+                <!-- Existing Card/Voucher Selector for Top-Up or Redeem -->
+                <div id="posExistingAccountWrap" class="hidden space-y-2 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <label for="posAccountSelect" class="block text-[11px] font-extrabold uppercase text-slate-500">Select Account</label>
+                    <select id="posAccountSelect" onchange="syncPosAccountHolder()" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900"></select>
+                    <div class="flex gap-2">
+                        <input type="text" id="posManualCodeInput" placeholder="Or type code manually..." class="flex-1 p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono">
+                        <button type="button" onclick="selectPosCodeFromInput()" class="px-3.5 py-2 bg-indigo-100 hover:bg-indigo-200 text-[#191968] rounded-xl text-xs font-extrabold">Find</button>
+                    </div>
+                </div>
+
+                <!-- Holder Name -->
+                <div>
+                    <label for="posHolderInput" class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Holder / Recipient Name</label>
+                    <input type="text" id="posHolderInput" placeholder="Mount Austin High" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+                </div>
+
+                <!-- Amount & Payment Method -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="posAmountInput" class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Amount (AUD)</label>
+                        <div class="grid grid-cols-4 gap-1.5 mb-2">
+                            <button type="button" onclick="document.getElementById('posAmountInput').value='5.00'" class="py-1.5 bg-indigo-50 text-[#191968] rounded-lg text-xs font-extrabold">$5</button>
+                            <button type="button" onclick="document.getElementById('posAmountInput').value='10.00'" class="py-1.5 bg-indigo-50 text-[#191968] rounded-lg text-xs font-extrabold">$10</button>
+                            <button type="button" onclick="document.getElementById('posAmountInput').value='20.00'" class="py-1.5 bg-indigo-50 text-[#191968] rounded-lg text-xs font-extrabold">$20</button>
+                            <button type="button" onclick="document.getElementById('posAmountInput').value='50.00'" class="py-1.5 bg-indigo-50 text-[#191968] rounded-lg text-xs font-extrabold">$50</button>
+                        </div>
+                        <input type="number" id="posAmountInput" step="0.50" min="0.50" value="10.00" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-black text-slate-900">
+                    </div>
+
+                    <div>
+                        <label for="posPaymentMethod" class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Payment Option</label>
+                        <select id="posPaymentMethod" onchange="togglePosCashTender()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900">
+                            <option value="EFTPOS / Card">EFTPOS / Card</option>
+                            <option value="Cash">Cash</option>
+                            <option value="School / Admin Invoice">School / Admin Invoice</option>
+                            <option value="Card / Voucher Balance">Card / Voucher Balance</option>
+                        </select>
+                        <div id="posCashTenderWrap" class="hidden mt-2">
+                            <label for="posCashTendered" class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Cash Tendered ($)</label>
+                            <input type="number" id="posCashTendered" step="0.50" min="0" placeholder="0.00" oninput="updatePosChangeDisplay()" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                            <div id="posChangeText" class="text-[11px] font-extrabold text-emerald-700 mt-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="posNoteInput" class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Receipt / Order Note (Optional)</label>
+                    <input type="text" id="posNoteInput" placeholder="e.g. Staff morning coffee top-up" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                </div>
+
+                <button type="button" id="posSubmitBtn" onclick="handlePosCheckout()" class="w-full py-3.5 bg-[#191968] hover:bg-indigo-950 text-white font-black rounded-2xl text-sm shadow-md transition">
+                    Complete Payment &amp; Generate Receipt
+                </button>
+            </div>
+
+            <!-- Right 5 Cols: Live Receipt Preview -->
+            <div class="lg:col-span-5 bg-white rounded-3xl border border-indigo-100 shadow-sm p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="text-base font-black text-slate-900">Receipt Preview</h3>
+                        <p class="text-[11px] text-slate-500">Card &amp; voucher details without QR codes or ID numbers</p>
+                    </div>
+                    <div id="posReceiptActions" class="hidden flex items-center gap-2">
+                        <button type="button" onclick="printActiveReceipt()" class="px-3 py-1.5 bg-[#191968] text-white rounded-xl text-xs font-extrabold">Print</button>
+                        <button type="button" onclick="saveActiveReceiptFile()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-extrabold">Save</button>
+                    </div>
+                </div>
+                <div id="posReceiptBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-600 min-h-[260px] flex items-center justify-center text-center">
+                    Complete a POS transaction to generate a receipt.
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <!-- Print-Only Sheet (Renders Cleanly When Printing Vouchers for Lamination) -->
+    <!-- Print-Only Sheet (Renders Cleanly When Printing Vouchers or Receipts) -->
     <div id="printOnlySheet" class="hidden p-4"></div>
 
     <!-- Top-Up Coffee Card Modal -->
     <div id="topupModal" class="no-print fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-emerald-200 space-y-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-indigo-200 space-y-4">
             <div>
                 <h3 class="text-base font-black text-slate-900">Top Up Coffee Card</h3>
                 <p id="topupModalSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
@@ -328,10 +482,18 @@
                 <div>
                     <label class="block font-bold text-slate-600 uppercase mb-1">Quick Add Amount</label>
                     <div class="grid grid-cols-3 gap-2">
-                        <button type="button" onclick="document.getElementById('topupAmountInput').value='10.00'" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl font-extrabold transition">+$10</button>
-                        <button type="button" onclick="document.getElementById('topupAmountInput').value='20.00'" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl font-extrabold transition">+$20</button>
-                        <button type="button" onclick="document.getElementById('topupAmountInput').value='50.00'" class="py-2 bg-emerald-50 hover:bg-[#005b45] text-[#005b45] hover:text-white border border-emerald-200 rounded-xl font-extrabold transition">+$50</button>
+                        <button type="button" onclick="document.getElementById('topupAmountInput').value='10.00'" class="py-2 bg-indigo-50 hover:bg-[#191968] text-[#191968] hover:text-white border border-indigo-200 rounded-xl font-extrabold transition">+$10</button>
+                        <button type="button" onclick="document.getElementById('topupAmountInput').value='20.00'" class="py-2 bg-indigo-50 hover:bg-[#191968] text-[#191968] hover:text-white border border-indigo-200 rounded-xl font-extrabold transition">+$20</button>
+                        <button type="button" onclick="document.getElementById('topupAmountInput').value='50.00'" class="py-2 bg-indigo-50 hover:bg-[#191968] text-[#191968] hover:text-white border border-indigo-200 rounded-xl font-extrabold transition">+$50</button>
                     </div>
+                </div>
+                <div>
+                    <label for="topupPaymentSelect" class="block font-bold text-slate-600 uppercase mb-1">Payment Option</label>
+                    <select id="topupPaymentSelect" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+                        <option value="EFTPOS / Card">EFTPOS / Card</option>
+                        <option value="Cash">Cash</option>
+                        <option value="School / Admin Invoice">School / Admin Invoice</option>
+                    </select>
                 </div>
                 <div>
                     <label for="topupAmountInput" class="block font-bold text-slate-600 uppercase mb-1">Top-Up Amount ($)</label>
@@ -344,19 +506,19 @@
             </div>
             <div class="flex gap-2 pt-1">
                 <button type="button" onclick="closeTopupModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
-                <button type="button" onclick="submitTopup()" class="flex-1 py-2.5 bg-[#005b45] text-white rounded-xl text-xs font-extrabold shadow">Add Credit</button>
+                <button type="button" onclick="submitTopup()" class="flex-1 py-2.5 bg-[#191968] text-white rounded-xl text-xs font-extrabold shadow">Add Credit</button>
             </div>
         </div>
     </div>
 
     <!-- Edit Voucher / Coffee Card Modal -->
     <div id="editModal" class="no-print fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-emerald-200 space-y-4">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-indigo-200 space-y-4">
             <div class="flex items-start justify-between gap-2">
                 <div>
-                    <span id="editModalTypeBadge" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#005b45]"></span>
-                    <h3 class="text-base font-black text-slate-900 mt-1">Edit <span id="editModalCodeText" class="font-mono text-[#005b45]"></span></h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Update holder name, balance, internal note, or active/cancelled status.</p>
+                    <span id="editModalTypeBadge" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-indigo-100 text-[#191968]"></span>
+                    <h3 class="text-base font-black text-slate-900 mt-1">Edit <span id="editModalCodeText" class="font-mono text-[#191968]"></span></h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Update holder name, balance, internal note, status, or regenerate.</p>
                 </div>
                 <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 font-black text-base">&times;</button>
             </div>
@@ -364,17 +526,17 @@
             <div class="space-y-3 text-xs">
                 <div>
                     <label for="editHolderInput" class="block font-bold text-slate-600 uppercase mb-1">Recipient / Holder Name</label>
-                    <input type="text" id="editHolderInput" placeholder="Mount Austin High" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:outline-none focus:border-[#005b45]">
+                    <input type="text" id="editHolderInput" placeholder="Mount Austin High" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900 focus:outline-none focus:border-[#191968]">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="editBalanceInput" class="block font-bold text-slate-600 uppercase mb-1">Current Balance ($)</label>
-                        <input type="number" id="editBalanceInput" step="0.05" min="0" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-extrabold text-sm text-slate-900 focus:outline-none focus:border-[#005b45]">
+                        <input type="number" id="editBalanceInput" step="0.05" min="0" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-extrabold text-sm text-slate-900 focus:outline-none focus:border-[#191968]">
                     </div>
                     <div>
                         <label for="editStatusSelect" class="block font-bold text-slate-600 uppercase mb-1">Status</label>
-                        <select id="editStatusSelect" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 focus:outline-none focus:border-[#005b45]">
+                        <select id="editStatusSelect" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 focus:outline-none focus:border-[#191968]">
                             <option value="active">Active</option>
                             <option value="cancelled">Cancelled / Void</option>
                         </select>
@@ -383,12 +545,23 @@
 
                 <div>
                     <label for="editNoteInput" class="block font-bold text-slate-600 uppercase mb-1">Internal Note</label>
-                    <input type="text" id="editNoteInput" placeholder="Optional note..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#005b45]">
+                    <input type="text" id="editNoteInput" placeholder="Optional note..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#191968]">
                 </div>
 
                 <div>
                     <label for="editReasonInput" class="block font-bold text-slate-600 uppercase mb-1">Audit Log Reason (Optional)</label>
-                    <input type="text" id="editReasonInput" placeholder="e.g. Corrected starting balance or name typo" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#005b45]">
+                    <input type="text" id="editReasonInput" placeholder="e.g. Reprint after print jam or name update" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#191968]">
+                </div>
+
+                <!-- Regenerate Voucher / Card Option -->
+                <div class="p-3 bg-indigo-50/70 border border-indigo-200 rounded-2xl flex items-center justify-between gap-2">
+                    <div>
+                        <div class="font-extrabold text-[#191968]">Regenerate Voucher / Card</div>
+                        <div class="text-[11px] text-slate-600">Open in template preview to reprint or download after a failed print.</div>
+                    </div>
+                    <button type="button" onclick="regenerateFromEditModal()" class="px-3 py-2 bg-[#191968] hover:bg-indigo-950 text-white rounded-xl text-[11px] font-extrabold shrink-0 transition">
+                        Regenerate
+                    </button>
                 </div>
             </div>
 
@@ -400,7 +573,7 @@
                     <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
                         Cancel
                     </button>
-                    <button type="button" id="saveEditBtn" onclick="submitEditVoucher()" class="px-4 py-2.5 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold shadow transition">
+                    <button type="button" id="saveEditBtn" onclick="submitEditVoucher()" class="px-4 py-2.5 bg-[#191968] hover:bg-indigo-950 text-white rounded-xl text-xs font-extrabold shadow transition">
                         Save Changes
                     </button>
                 </div>
@@ -429,11 +602,11 @@
 
     <!-- Card / Voucher Detail & History Modal -->
     <div id="detailModal" class="no-print fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl p-6 max-w-md w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-emerald-200 space-y-4">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-indigo-200 space-y-4">
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <div class="flex items-center gap-1.5">
-                        <span id="detailTypePill" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#005b45]"></span>
+                        <span id="detailTypePill" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-indigo-100 text-[#191968]"></span>
                         <span id="detailCancelledPill" class="hidden text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">Cancelled</span>
                     </div>
                     <h3 id="detailCodeHeading" class="text-lg font-black text-slate-900 mt-1"></h3>
@@ -442,16 +615,17 @@
                 <button type="button" onclick="closeDetailModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 font-black text-base">&times;</button>
             </div>
 
-            <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+            <div class="flex items-center justify-between bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4">
                 <div>
-                    <div class="text-[11px] font-bold uppercase text-emerald-800">Current Balance</div>
-                    <div id="detailBalanceText" class="text-2xl font-black text-[#005b45]">$0.00</div>
+                    <div class="text-[11px] font-bold uppercase text-[#191968]">Current Balance</div>
+                    <div id="detailBalanceText" class="text-2xl font-black text-[#191968]">$0.00</div>
+                    <p class="text-[10px] text-slate-500 mt-1">Right-click QR &rarr; Open in new tab (240&times;240 px)</p>
                 </div>
-                <div id="detailQrBox" class="bg-white p-2 rounded-xl border border-emerald-200"></div>
+                <div id="detailQrBox" class="bg-white p-2 rounded-xl border border-indigo-200"></div>
             </div>
 
             <div>
-                <h4 class="text-xs font-extrabold uppercase text-slate-500 mb-2">Transaction History</h4>
+                <h4 class="text-xs font-extrabold uppercase text-slate-500 mb-2">Card / Voucher Log</h4>
                 <div id="detailTxList" class="space-y-2 text-xs"></div>
             </div>
 
@@ -460,7 +634,7 @@
                     Edit
                 </button>
                 <button type="button" onclick="reopenInTemplatePreview()" class="py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold transition">
-                    Template / QR
+                    View Card
                 </button>
                 <button type="button" onclick="closeDetailModal()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
                     Close
@@ -469,8 +643,23 @@
         </div>
     </div>
 
+    <!-- Receipt Modal (for viewing/printing/saving from Transaction History) -->
+    <div id="receiptModal" class="no-print fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-indigo-200 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-black text-slate-900">Transaction Receipt</h3>
+                <button type="button" onclick="closeReceiptModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 font-black text-base">&times;</button>
+            </div>
+            <div id="receiptModalBody" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs"></div>
+            <div class="flex gap-2">
+                <button type="button" onclick="printActiveReceipt()" class="flex-1 py-2.5 bg-[#191968] hover:bg-indigo-950 text-white rounded-xl text-xs font-extrabold">Print Receipt</button>
+                <button type="button" onclick="saveActiveReceiptFile()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-extrabold">Save Receipt</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast -->
-    <div id="mgrToast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#005b45] text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-extrabold hidden z-50 border border-emerald-300/40"></div>
+    <div id="mgrToast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#191968] text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-extrabold hidden z-50 border border-indigo-300/40"></div>
 
     <script>
         const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
@@ -480,6 +669,8 @@
         const DEFAULT_HOLDER_NAME = 'Mount Austin High';
         const VOUCHER_TEMPLATE_PRIMARY = 'CafeVoucher_2.png';
         const VOUCHER_TEMPLATE_FALLBACK = 'https://raw.githubusercontent.com/kristianryanMAHS/CafeDeBish/main/CafeVoucher_2.png';
+        const QR_EXPORT_SIZE_PX = 240;
+        const HISTORY_STORAGE_KEY = 'cafedebish_permanent_transactions_v1';
 
         const COFFEE_CARD_SOURCES = [
             'CoffeeCard.png',
@@ -489,6 +680,7 @@
         ];
 
         let allVouchers = [];
+        let permanentTransactions = [];
         let issueType = 'citation';
         let directoryFilter = 'all';
         let lastGeneratedBatch = [];
@@ -496,11 +688,90 @@
         let activeEditCode = '';
         let activeDetailVoucher = null;
         let pendingConfirmAction = null;
+        let posMode = 'issue_voucher';
+        let activeReceiptRecord = null;
 
         window.onload = async function () {
+            loadLocalTransactions();
             setIssueType('citation');
+            setPosMode('issue_voucher');
             await fetchVouchers();
+            await fetchTransactionsFromServer();
+            renderTransactionHistory();
         };
+
+        function loadLocalTransactions() {
+            try {
+                const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                permanentTransactions = Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                permanentTransactions = [];
+            }
+            updateHistoryBadge();
+        }
+
+        function saveLocalTransactions() {
+            try {
+                localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(permanentTransactions));
+            } catch (_) {}
+            updateHistoryBadge();
+        }
+
+        function updateHistoryBadge() {
+            const badge = document.getElementById('historyCountBadge');
+            if (badge) badge.innerText = String(permanentTransactions.length);
+        }
+
+        async function fetchTransactionsFromServer() {
+            try {
+                const res = await fetch(`${API_BASE}/api/transactions`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const serverList = Array.isArray(data.transactions) ? data.transactions : [];
+                if (serverList.length > 0) {
+                    const seen = new Set(serverList.map(t => t.receiptId));
+                    const merged = [
+                        ...serverList,
+                        ...permanentTransactions.filter(t => !seen.has(t.receiptId))
+                    ];
+                    permanentTransactions = merged.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                    saveLocalTransactions();
+                }
+            } catch (_) {
+                // Backend /api/transactions optional; localStorage remains persistent
+            }
+        }
+
+        async function persistTransactionRecord(entry) {
+            const normalized = {
+                receiptId: entry.receiptId || `RCPT-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`,
+                createdAt: entry.createdAt || new Date().toISOString(),
+                cardTypeLabel: entry.cardTypeLabel || 'Cafe Voucher',
+                holder: resolveHolderName(entry.holder),
+                actionLabel: entry.actionLabel || 'Issued',
+                kind: entry.kind || 'issue_voucher',
+                paymentMethod: entry.paymentMethod || 'EFTPOS / Card',
+                statusLabel: entry.statusLabel || 'Active',
+                amount: Number(entry.amount || 0),
+                balanceAfter: Number(entry.balanceAfter || 0),
+                note: entry.note || ''
+            };
+
+            permanentTransactions.unshift(normalized);
+            saveLocalTransactions();
+            renderTransactionHistory();
+
+            try {
+                await fetch(`${API_BASE}/api/transactions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(normalized)
+                });
+            } catch (_) {}
+
+            return normalized;
+        }
 
         async function fetchWithRetry(url, options = {}, retries = 2) {
             let lastErr;
@@ -544,6 +815,7 @@
                 document.getElementById('directoryCountBadge').innerText = String(allVouchers.length);
                 setSyncIndicator(true);
                 renderDirectory();
+                populatePosAccountSelect();
                 if (notify) showToast('Voucher register refreshed');
             } catch (err) {
                 setSyncIndicator(false);
@@ -552,23 +824,32 @@
         }
 
         function switchManagerTab(tab) {
-            const createSec = document.getElementById('view-create');
-            const dirSec = document.getElementById('view-directory');
-            const tabCreate = document.getElementById('tab-create');
-            const tabDir = document.getElementById('tab-directory');
+            const sections = {
+                create: document.getElementById('view-create'),
+                directory: document.getElementById('view-directory'),
+                history: document.getElementById('view-history'),
+                pos: document.getElementById('view-pos')
+            };
+            const tabs = {
+                create: document.getElementById('tab-create'),
+                directory: document.getElementById('tab-directory'),
+                history: document.getElementById('tab-history'),
+                pos: document.getElementById('tab-pos')
+            };
 
-            if (tab === 'create') {
-                createSec.classList.remove('hidden');
-                dirSec.classList.add('hidden');
-                tabCreate.className = 'tab-active px-3.5 py-1.5 rounded-xl text-xs font-semibold transition';
-                tabDir.className = 'text-emerald-100 hover:bg-emerald-800/60 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5';
-            } else {
-                createSec.classList.add('hidden');
-                dirSec.classList.remove('hidden');
-                tabDir.className = 'tab-active px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5';
-                tabCreate.className = 'text-emerald-100 hover:bg-emerald-800/60 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition';
-                renderDirectory();
-            }
+            Object.keys(sections).forEach(key => {
+                if (key === tab) {
+                    sections[key].classList.remove('hidden');
+                    tabs[key].className = 'tab-active px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5';
+                } else {
+                    sections[key].classList.add('hidden');
+                    tabs[key].className = 'text-indigo-100 hover:bg-indigo-900/70 px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5';
+                }
+            });
+
+            if (tab === 'directory') renderDirectory();
+            if (tab === 'history') renderTransactionHistory();
+            if (tab === 'pos') populatePosAccountSelect();
         }
 
         function setIssueType(type) {
@@ -584,8 +865,8 @@
             const laserNotice = document.getElementById('acrylicLaserNotice');
 
             if (type === 'coffee_card') {
-                ccBtn.className = 'p-3.5 rounded-2xl border-2 border-[#005b45] bg-emerald-50 text-left transition';
-                citBtn.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-emerald-50/40 text-left transition';
+                ccBtn.className = 'p-3.5 rounded-2xl border-2 border-[#191968] bg-indigo-50/70 text-left transition';
+                citBtn.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-indigo-50/40 text-left transition';
                 batchWrap.classList.add('hidden');
                 document.getElementById('issueCount').value = '1';
                 holderLabel.innerText = 'Card Holder Name (Defaults to Mount Austin High)';
@@ -598,8 +879,8 @@
                 }
                 setPresetAmount(20);
             } else {
-                citBtn.className = 'p-3.5 rounded-2xl border-2 border-[#005b45] bg-emerald-50 text-left transition';
-                ccBtn.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-emerald-50/40 text-left transition';
+                citBtn.className = 'p-3.5 rounded-2xl border-2 border-[#191968] bg-indigo-50/70 text-left transition';
+                ccBtn.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-indigo-50/40 text-left transition';
                 batchWrap.classList.remove('hidden');
                 holderLabel.innerText = 'Recipient or Batch Label (Defaults to Mount Austin High)';
                 holderInput.placeholder = 'Mount Austin High (or e.g. Awesome Citations)';
@@ -664,6 +945,22 @@
                 setSyncIndicator(true);
                 renderGeneratedTemplates(lastGeneratedBatch);
                 renderDirectory();
+                populatePosAccountSelect();
+
+                for (const item of lastGeneratedBatch) {
+                    await persistTransactionRecord({
+                        cardTypeLabel: item.type === 'coffee_card' ? 'Coffee Card' : 'Cafe Voucher',
+                        holder: item.holder,
+                        actionLabel: item.type === 'coffee_card' ? 'Coffee Card Issued' : 'Voucher Issued',
+                        kind: item.type === 'coffee_card' ? 'issue_card' : 'issue_voucher',
+                        paymentMethod: 'Issued via Manager',
+                        statusLabel: 'Active',
+                        amount: Number(item.balance ?? amount),
+                        balanceAfter: Number(item.balance ?? amount),
+                        note: note
+                    });
+                }
+
                 showToast(`Generated ${lastGeneratedBatch.length} ${issueType === 'coffee_card' ? 'Coffee Card' : 'Cafe Voucher(s)'} for ${holder}!`);
             } catch (err) {
                 setSyncIndicator(false);
@@ -674,7 +971,7 @@
             }
         }
 
-        function renderQrInto(containerEl, codeText, sizePx = 128) {
+        function renderQrInto(containerEl, codeText, sizePx = QR_EXPORT_SIZE_PX) {
             if (!containerEl) return;
             containerEl.innerHTML = '';
             if (typeof QRCode !== 'undefined') {
@@ -697,7 +994,7 @@
             const codeText = String(voucher.code || '');
 
             return `
-                <div class="voucher-card-frame shadow-sm border border-emerald-900/20">
+                <div class="voucher-card-frame shadow-sm border border-indigo-950/20">
                     <img
                         src="${VOUCHER_TEMPLATE_PRIMARY}"
                         onerror="this.onerror=null;this.src='${VOUCHER_TEMPLATE_FALLBACK}';"
@@ -728,6 +1025,7 @@
             const area = document.getElementById('generatedPreviewArea');
             const actions = document.getElementById('previewActionButtons');
             const printBtn = document.getElementById('printVouchersBtn');
+            const dlVouchersBtn = document.getElementById('downloadVouchersBtn');
             const pngBtn = document.getElementById('downloadPngBtn');
             const printSheet = document.getElementById('printOnlySheet');
 
@@ -740,6 +1038,7 @@
                 document.getElementById('previewHeading').innerText = 'Coffee Card Template (CoffeeCard.png)';
                 document.getElementById('previewSubheading').innerText = 'Download the high-res PNG with unique ID & QR code and email to kristian.ryan@det.nsw.edu.au';
                 printBtn.classList.add('hidden');
+                dlVouchersBtn.classList.add('hidden');
                 pngBtn.classList.remove('hidden');
                 document.getElementById('acrylicLaserNotice').classList.remove('hidden');
                 printSheet.innerHTML = '';
@@ -771,12 +1070,12 @@
                             </div>
                             <div class="flex items-center justify-between text-xs text-slate-600 px-1">
                                 <span>Holder: <strong class="text-slate-900">${escapeHtml(holderText)}</strong></span>
-                                <span>Starting Balance: <strong class="text-[#005b45]">$${Number(card.balance).toFixed(2)}</strong></span>
+                                <span>Starting Balance: <strong class="text-[#191968]">$${Number(card.balance).toFixed(2)}</strong></span>
                             </div>
                         </div>
 
                         <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                            <button type="button" onclick="downloadCoffeeCardPng()" class="px-4 py-2.5 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold shadow transition">
+                            <button type="button" onclick="downloadCoffeeCardPng()" class="px-4 py-2.5 bg-[#191968] hover:bg-indigo-950 text-white rounded-xl text-xs font-extrabold shadow transition">
                                 Download Coffee Card PNG (${escapeHtml(card.code)}.png)
                             </button>
                             <button type="button" onclick="openMailtoKristian()" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-extrabold shadow transition">
@@ -785,12 +1084,13 @@
                         </div>
                     </div>
                 `;
-                renderQrInto(document.getElementById('qr-preview-0'), card.code, 220);
+                renderQrInto(document.getElementById('qr-preview-0'), card.code, QR_EXPORT_SIZE_PX);
             } else {
                 const holderSummary = resolveHolderName(items[0].holder);
                 document.getElementById('previewHeading').innerText = `Generated Cafe Vouchers (${items.length})`;
-                document.getElementById('previewSubheading').innerText = `Template: CafeVoucher_2.png • Label/Holder: ${holderSummary} • Ready to print & laminate`;
+                document.getElementById('previewSubheading').innerText = `Template: CafeVoucher_2.png • Label/Holder: ${holderSummary} • Ready to print, download & laminate`;
                 printBtn.classList.remove('hidden');
+                dlVouchersBtn.classList.remove('hidden');
                 pngBtn.classList.add('hidden');
                 document.getElementById('acrylicLaserNotice').classList.add('hidden');
 
@@ -811,8 +1111,8 @@
                 `;
 
                 items.forEach((v, idx) => {
-                    renderQrInto(document.getElementById(`qr-preview-${idx}`), v.code, 120);
-                    renderQrInto(document.getElementById(`qr-print-${idx}`), v.code, 140);
+                    renderQrInto(document.getElementById(`qr-preview-${idx}`), v.code, QR_EXPORT_SIZE_PX);
+                    renderQrInto(document.getElementById(`qr-print-${idx}`), v.code, QR_EXPORT_SIZE_PX);
                 });
             }
         }
@@ -838,7 +1138,7 @@
             });
         }
 
-        function generateFreshQrCanvas(codeText, pxSize) {
+        function generateFreshQrCanvas(codeText, pxSize = QR_EXPORT_SIZE_PX) {
             return new Promise((resolve) => {
                 const tempDiv = document.createElement('div');
                 tempDiv.style.position = 'fixed';
@@ -870,6 +1170,101 @@
                 size -= 2;
             }
             ctx.fillText(text, x, y);
+        }
+
+        async function renderSingleVoucherCanvas(voucher, bgImg) {
+            const W = bgImg && bgImg.naturalWidth ? bgImg.naturalWidth : 1536;
+            const H = bgImg && bgImg.naturalHeight ? bgImg.naturalHeight : 981;
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+            if (bgImg) {
+                ctx.drawImage(bgImg, 0, 0, W, H);
+            }
+
+            const amountText = Number(voucher.balance ?? voucher.amount ?? 0).toFixed(2);
+            const holderText = resolveHolderName(voucher.holder);
+            const codeText = String(voucher.code || '');
+
+            ctx.fillStyle = '#052e2b';
+            ctx.textBaseline = 'middle';
+            drawFittedCanvasText(
+                ctx,
+                amountText,
+                Math.round(W * 0.143) + Math.round(W * 0.01),
+                Math.round(H * 0.358) + Math.round(H * 0.135) / 2,
+                Math.round(W * 0.20),
+                '900',
+                'Inter, Arial, sans-serif',
+                Math.max(24, Math.round(H * 0.046))
+            );
+
+            ctx.fillStyle = '#062825';
+            drawFittedCanvasText(
+                ctx,
+                holderText,
+                Math.round(W * 0.052) + Math.round(W * 0.015),
+                Math.round(H * 0.611) + Math.round(H * 0.133) / 2,
+                Math.round(W * 0.54),
+                '800',
+                'Inter, Arial, sans-serif',
+                Math.max(22, Math.round(H * 0.040))
+            );
+
+            ctx.fillStyle = '#191968';
+            drawFittedCanvasText(
+                ctx,
+                codeText,
+                Math.round(W * 0.052) + Math.round(W * 0.015),
+                Math.round(H * 0.798) + Math.round(H * 0.133) / 2,
+                Math.round(W * 0.54),
+                '800',
+                'Courier New, monospace',
+                Math.max(20, Math.round(H * 0.036))
+            );
+
+            const qrBox = {
+                x: Math.round(W * 0.692),
+                y: Math.round(H * 0.518),
+                w: Math.round(W * 0.253),
+                h: Math.round(H * 0.416)
+            };
+            const inset = Math.max(10, Math.round(Math.min(qrBox.w, qrBox.h) * 0.06));
+            const qrSize = Math.min(qrBox.w, qrBox.h) - inset * 2;
+            const qrCanvas = await generateFreshQrCanvas(codeText, Math.max(QR_EXPORT_SIZE_PX, qrSize));
+            if (qrCanvas) {
+                const qrX = qrBox.x + Math.round((qrBox.w - qrSize) / 2);
+                const qrY = qrBox.y + Math.round((qrBox.h - qrSize) / 2);
+                ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
+            }
+
+            return canvas;
+        }
+
+        async function downloadGeneratedVouchersPng() {
+            const vouchers = lastGeneratedBatch.filter(v => v.type !== 'coffee_card');
+            if (!vouchers.length) return;
+
+            const bgImg = await loadFirstAvailableImage([VOUCHER_TEMPLATE_PRIMARY, VOUCHER_TEMPLATE_FALLBACK]);
+            for (let i = 0; i < vouchers.length; i++) {
+                const v = vouchers[i];
+                const canvas = await renderSingleVoucherCanvas(v, bgImg);
+                const url = canvas.toDataURL('image/png');
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${v.code || `Voucher-${i + 1}`}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                if (vouchers.length > 1) {
+                    await new Promise(r => setTimeout(r, 140));
+                }
+            }
+            showToast(`Downloaded ${vouchers.length} voucher PNG${vouchers.length > 1 ? 's' : ''}`);
         }
 
         async function downloadCoffeeCardPng() {
@@ -943,7 +1338,7 @@
 
             const inset = Math.max(12, Math.round(Math.min(qrBox.w, qrBox.h) * 0.08));
             const qrSize = Math.min(qrBox.w, qrBox.h) - inset * 2;
-            const qrCanvas = await generateFreshQrCanvas(codeText, qrSize);
+            const qrCanvas = await generateFreshQrCanvas(codeText, Math.max(QR_EXPORT_SIZE_PX, qrSize));
             if (qrCanvas) {
                 const qrX = qrBox.x + Math.round((qrBox.w - qrSize) / 2);
                 const qrY = qrBox.y + Math.round((qrBox.h - qrSize) / 2);
@@ -987,9 +1382,18 @@
                 b.className = 'dir-filter-btn px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition';
             });
             if (btn) {
-                btn.className = 'dir-filter-btn px-3.5 py-2 bg-[#005b45] text-white rounded-xl text-xs font-extrabold transition';
+                btn.className = 'dir-filter-btn px-3.5 py-2 bg-[#191968] text-white rounded-xl text-xs font-extrabold transition';
             }
             renderDirectory();
+        }
+
+        function openCardInCreateTab(code) {
+            const v = allVouchers.find(item => item.code === code);
+            if (!v) return;
+            switchManagerTab('create');
+            setIssueType(v.type);
+            lastGeneratedBatch = [{ ...v, holder: resolveHolderName(v.holder) }];
+            renderGeneratedTemplates(lastGeneratedBatch);
         }
 
         function renderDirectory() {
@@ -1032,14 +1436,14 @@
                     ? 'border-rose-200 bg-rose-50/30 opacity-85'
                     : depleted
                         ? 'border-slate-200 opacity-75'
-                        : 'border-emerald-100';
+                        : 'border-indigo-100';
 
                 return `
                     <div class="bg-white rounded-3xl border ${borderClass} shadow-sm p-5 flex flex-col justify-between gap-4">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <div class="flex items-center gap-1.5">
-                                    <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${isCard ? 'bg-amber-100 text-amber-950' : 'bg-emerald-100 text-[#005b45]'}">
+                                    <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${isCard ? 'bg-amber-100 text-amber-950' : 'bg-indigo-100 text-[#191968]'}">
                                         ${isCard ? 'Coffee Card' : 'Cafe Voucher'}
                                     </span>
                                     ${cancelled ? `<span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Cancelled</span>` : ''}
@@ -1053,17 +1457,15 @@
                         <div class="pt-3 border-t border-slate-100 space-y-2">
                             <div class="flex items-baseline justify-between">
                                 <span class="text-[11px] font-bold uppercase text-slate-400">Remaining Balance</span>
-                                <span class="text-xl font-black ${cancelled ? 'text-rose-600 line-through' : depleted ? 'text-rose-600' : 'text-[#005b45]'}">$${bal.toFixed(2)}</span>
+                                <span class="text-xl font-black ${cancelled ? 'text-rose-600 line-through' : depleted ? 'text-rose-600' : 'text-[#191968]'}">$${bal.toFixed(2)}</span>
                             </div>
 
-                            <!-- Primary Row: Top Up (if active Coffee Card) + Edit + QR & History -->
-                            <div class="grid ${isCard && !cancelled ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5">
-                                ${isCard && !cancelled ? `
-                                    <button type="button" onclick="openTopupModal('${safeCode}')" class="py-2 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold transition">
-                                        + Top Up
-                                    </button>
-                                ` : ''}
-                                <button type="button" onclick="openEditModal('${safeCode}')" class="py-2 bg-emerald-50 hover:bg-emerald-100 text-[#005b45] border border-emerald-200 rounded-xl text-xs font-extrabold transition">
+                            <!-- Primary Row: Bring Back Card/Voucher + Edit + QR & Log -->
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button type="button" onclick="openCardInCreateTab('${safeCode}')" class="py-2 bg-[#191968] hover:bg-indigo-950 text-white rounded-xl text-[11px] font-extrabold transition">
+                                    ${isCard ? 'View Card' : 'View Voucher'}
+                                </button>
+                                <button type="button" onclick="openEditModal('${safeCode}')" class="py-2 bg-indigo-50 hover:bg-indigo-100 text-[#191968] border border-indigo-200 rounded-xl text-xs font-extrabold transition">
                                     Edit
                                 </button>
                                 <button type="button" onclick="openDetailModal('${safeCode}')" class="py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition">
@@ -1071,8 +1473,13 @@
                                 </button>
                             </div>
 
-                            <!-- Secondary Row: Cancel/Reactivate + Delete -->
-                            <div class="grid grid-cols-2 gap-1.5">
+                            <!-- Secondary Row: Top Up (if active card) or Cancel/Reactivate + Delete -->
+                            <div class="grid ${isCard && !cancelled ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5">
+                                ${isCard && !cancelled ? `
+                                    <button type="button" onclick="openTopupModal('${safeCode}')" class="py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-[11px] font-extrabold transition">
+                                        + Top Up
+                                    </button>
+                                ` : ''}
                                 ${cancelled ? `
                                     <button type="button" onclick="promptToggleCancel('${safeCode}', false)" class="py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 rounded-xl text-[11px] font-extrabold transition">
                                         Reactivate
@@ -1111,6 +1518,7 @@
         async function submitTopup() {
             const amt = parseFloat(document.getElementById('topupAmountInput').value);
             const note = document.getElementById('topupNoteInput').value.trim();
+            const paymentMethod = document.getElementById('topupPaymentSelect').value || 'EFTPOS / Card';
             if (!activeTopupCode || !Number.isFinite(amt) || amt <= 0) {
                 alert('Enter a valid top-up amount greater than $0.00.');
                 return;
@@ -1130,15 +1538,33 @@
                 if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
                 allVouchers = Array.isArray(data.vouchers) ? data.vouchers : allVouchers;
+                const updated = data.voucher || allVouchers.find(x => x.code === activeTopupCode);
+                const holderName = resolveHolderName(updated ? updated.holder : '');
+                const newBal = Number(updated ? updated.balance : amt);
+
                 closeTopupModal();
                 renderDirectory();
-                showToast(`Topped up $${amt.toFixed(2)}! New balance: $${Number(data.voucher.balance).toFixed(2)}`);
+                populatePosAccountSelect();
+
+                await persistTransactionRecord({
+                    cardTypeLabel: 'Coffee Card',
+                    holder: holderName,
+                    actionLabel: 'Coffee Card Top-Up',
+                    kind: 'topup',
+                    paymentMethod: paymentMethod,
+                    statusLabel: isVoucherCancelled(updated) ? 'Cancelled' : 'Active',
+                    amount: amt,
+                    balanceAfter: newBal,
+                    note: note
+                });
+
+                showToast(`Topped up $${amt.toFixed(2)}! New balance: $${newBal.toFixed(2)}`);
             } catch (err) {
                 alert(`Top-up failed: ${err.message}`);
             }
         }
 
-        // --- Edit Voucher / Card ---
+        // --- Edit Voucher / Card & Regenerate ---
         function openEditModal(code) {
             const v = allVouchers.find(item => item.code === code);
             if (!v) return;
@@ -1147,7 +1573,7 @@
             const isCard = v.type === 'coffee_card';
             const badge = document.getElementById('editModalTypeBadge');
             badge.innerText = isCard ? 'Coffee Card' : 'Cafe Voucher';
-            badge.className = `text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${isCard ? 'bg-amber-100 text-amber-950' : 'bg-emerald-100 text-[#005b45]'}`;
+            badge.className = `text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${isCard ? 'bg-amber-100 text-amber-950' : 'bg-indigo-100 text-[#191968]'}`;
 
             document.getElementById('editModalCodeText').innerText = v.code;
             document.getElementById('editHolderInput').value = resolveHolderName(v.holder);
@@ -1162,6 +1588,14 @@
         function closeEditModal() {
             document.getElementById('editModal').classList.add('hidden');
             activeEditCode = '';
+        }
+
+        function regenerateFromEditModal() {
+            if (!activeEditCode) return;
+            const code = activeEditCode;
+            closeEditModal();
+            openCardInCreateTab(code);
+            showToast(`Loaded ${code} for regeneration`);
         }
 
         function openEditFromDetail() {
@@ -1186,6 +1620,7 @@
             const cancelled = status === 'cancelled';
             const note = document.getElementById('editNoteInput').value.trim();
             const reason = document.getElementById('editReasonInput').value.trim();
+            const existing = allVouchers.find(item => item.code === activeEditCode);
 
             if (!Number.isFinite(balance) || balance < 0) {
                 alert('Balance must be $0.00 or higher.');
@@ -1222,7 +1657,22 @@
                 document.getElementById('directoryCountBadge').innerText = String(allVouchers.length);
                 closeEditModal();
                 renderDirectory();
-                showToast(`Updated ${data.voucher ? data.voucher.code : activeEditCode}`);
+                populatePosAccountSelect();
+
+                const updatedObj = data.voucher || existing || { type: 'citation', code: activeEditCode };
+                await persistTransactionRecord({
+                    cardTypeLabel: updatedObj.type === 'coffee_card' ? 'Coffee Card' : 'Cafe Voucher',
+                    holder: holder,
+                    actionLabel: 'Details / Balance Updated',
+                    kind: 'adjust',
+                    paymentMethod: 'Manager Adjustment',
+                    statusLabel: cancelled ? 'Cancelled' : 'Active',
+                    amount: Number(balance.toFixed(2)),
+                    balanceAfter: Number(balance.toFixed(2)),
+                    note: reason || note
+                });
+
+                showToast(`Updated ${updatedObj.code}`);
             } catch (err) {
                 alert(`Could not save changes: ${err.message}`);
             } finally {
@@ -1256,12 +1706,12 @@
                 submitBtn.className = 'flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-xs font-extrabold shadow transition';
             } else {
                 badge.innerText = 'Reactivate';
-                badge.className = 'text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#005b45]';
+                badge.className = 'text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-indigo-100 text-[#191968]';
                 document.getElementById('confirmActionTitle').innerText = `Reactivate ${label} ${code}?`;
                 document.getElementById('confirmActionBody').innerText =
                     `This restores ${code} (${resolveHolderName(v.holder)}) to active status with its current balance of $${Number(v.balance || 0).toFixed(2)}.`;
                 submitBtn.innerText = 'Reactivate';
-                submitBtn.className = 'flex-1 py-2.5 bg-[#005b45] hover:bg-emerald-900 text-white rounded-xl text-xs font-extrabold shadow transition';
+                submitBtn.className = 'flex-1 py-2.5 bg-[#191968] hover:bg-indigo-950 text-white rounded-xl text-xs font-extrabold shadow transition';
             }
 
             document.getElementById('confirmActionModal').classList.remove('hidden');
@@ -1300,6 +1750,7 @@
         async function executeConfirmedAction() {
             if (!pendingConfirmAction) return;
             const action = pendingConfirmAction;
+            const targetObj = allVouchers.find(item => item.code === action.code);
             const btn = document.getElementById('confirmActionSubmitBtn');
             const origText = btn.innerText;
             btn.disabled = true;
@@ -1327,6 +1778,19 @@
                     }
                     closeConfirmModal();
                     renderDirectory();
+                    populatePosAccountSelect();
+
+                    await persistTransactionRecord({
+                        cardTypeLabel: targetObj && targetObj.type === 'coffee_card' ? 'Coffee Card' : 'Cafe Voucher',
+                        holder: resolveHolderName(targetObj ? targetObj.holder : ''),
+                        actionLabel: action.cancelled ? 'Cancelled / Voided' : 'Reactivated',
+                        kind: 'adjust',
+                        paymentMethod: 'Status Change',
+                        statusLabel: action.cancelled ? 'Cancelled' : 'Active',
+                        amount: Number(targetObj ? targetObj.balance : 0),
+                        balanceAfter: Number(targetObj ? targetObj.balance : 0)
+                    });
+
                     showToast(action.cancelled ? `${action.code} cancelled` : `${action.code} reactivated`);
                 } else if (action.kind === 'delete') {
                     const res = await fetchWithRetry(`${API_BASE}/api/vouchers/delete`, {
@@ -1345,6 +1809,19 @@
                     document.getElementById('directoryCountBadge').innerText = String(allVouchers.length);
                     closeConfirmModal();
                     renderDirectory();
+                    populatePosAccountSelect();
+
+                    await persistTransactionRecord({
+                        cardTypeLabel: targetObj && targetObj.type === 'coffee_card' ? 'Coffee Card' : 'Cafe Voucher',
+                        holder: resolveHolderName(targetObj ? targetObj.holder : ''),
+                        actionLabel: 'Deleted',
+                        kind: 'adjust',
+                        paymentMethod: 'Record Removed',
+                        statusLabel: 'Deleted',
+                        amount: Number(targetObj ? targetObj.balance : 0),
+                        balanceAfter: 0
+                    });
+
                     showToast(`${action.code} permanently deleted`);
                 }
             } catch (err) {
@@ -1368,7 +1845,7 @@
             document.getElementById('detailHolderSub').innerText = activeDetailVoucher.holder;
             document.getElementById('detailBalanceText').innerText = `$${Number(v.balance || 0).toFixed(2)}`;
 
-            renderQrInto(document.getElementById('detailQrBox'), v.code, 92);
+            renderQrInto(document.getElementById('detailQrBox'), v.code, QR_EXPORT_SIZE_PX);
 
             const txs = Array.isArray(v.transactions) ? v.transactions : [];
             const txList = document.getElementById('detailTxList');
@@ -1408,10 +1885,370 @@
             if (!activeDetailVoucher) return;
             const target = activeDetailVoucher;
             closeDetailModal();
-            switchManagerTab('create');
-            setIssueType(target.type);
-            lastGeneratedBatch = [target];
-            renderGeneratedTemplates(lastGeneratedBatch);
+            openCardInCreateTab(target.code);
+        }
+
+        // --- POS System ---
+        function setPosMode(mode) {
+            posMode = mode;
+            const modes = ['issue_voucher', 'issue_card', 'topup', 'redeem'];
+            const btns = {
+                issue_voucher: document.getElementById('posModeVoucher'),
+                issue_card: document.getElementById('posModeCard'),
+                topup: document.getElementById('posModeTopup'),
+                redeem: document.getElementById('posModeRedeem')
+            };
+
+            modes.forEach(m => {
+                if (m === mode) {
+                    btns[m].className = 'p-3 rounded-2xl border-2 border-[#191968] bg-indigo-50 text-left transition';
+                } else {
+                    btns[m].className = 'p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 text-left transition';
+                }
+            });
+
+            const existingWrap = document.getElementById('posExistingAccountWrap');
+            if (mode === 'topup' || mode === 'redeem') {
+                existingWrap.classList.remove('hidden');
+                populatePosAccountSelect();
+                syncPosAccountHolder();
+            } else {
+                existingWrap.classList.add('hidden');
+            }
+        }
+
+        function populatePosAccountSelect() {
+            const sel = document.getElementById('posAccountSelect');
+            if (!sel) return;
+            const candidates = allVouchers.filter(v => {
+                if (isVoucherCancelled(v)) return false;
+                if (posMode === 'topup') return v.type === 'coffee_card';
+                return true;
+            });
+
+            if (candidates.length === 0) {
+                sel.innerHTML = `<option value="">No active accounts available</option>`;
+                return;
+            }
+
+            sel.innerHTML = candidates.map(v => {
+                const typeLbl = v.type === 'coffee_card' ? 'Coffee Card' : 'Cafe Voucher';
+                return `<option value="${escapeHtml(v.code)}">${escapeHtml(typeLbl)} — ${escapeHtml(resolveHolderName(v.holder))} ($${Number(v.balance || 0).toFixed(2)})</option>`;
+            }).join('');
+        }
+
+        function syncPosAccountHolder() {
+            const code = document.getElementById('posAccountSelect').value;
+            const v = allVouchers.find(x => x.code === code);
+            if (v) {
+                document.getElementById('posHolderInput').value = resolveHolderName(v.holder);
+            }
+        }
+
+        function selectPosCodeFromInput() {
+            const raw = String(document.getElementById('posManualCodeInput').value || '').trim();
+            if (!raw) return;
+            const found = allVouchers.find(v => String(v.code).toLowerCase() === raw.toLowerCase());
+            if (!found) {
+                alert('Account not found.');
+                return;
+            }
+            const sel = document.getElementById('posAccountSelect');
+            const existsOpt = Array.from(sel.options).some(o => o.value === found.code);
+            if (!existsOpt) {
+                const opt = document.createElement('option');
+                opt.value = found.code;
+                opt.text = `${found.type === 'coffee_card' ? 'Coffee Card' : 'Cafe Voucher'} — ${resolveHolderName(found.holder)} ($${Number(found.balance || 0).toFixed(2)})`;
+                sel.appendChild(opt);
+            }
+            sel.value = found.code;
+            syncPosAccountHolder();
+        }
+
+        function togglePosCashTender() {
+            const method = document.getElementById('posPaymentMethod').value;
+            const wrap = document.getElementById('posCashTenderWrap');
+            wrap.classList.toggle('hidden', method !== 'Cash');
+            updatePosChangeDisplay();
+        }
+
+        function updatePosChangeDisplay() {
+            const amt = parseFloat(document.getElementById('posAmountInput').value) || 0;
+            const tendered = parseFloat(document.getElementById('posCashTendered').value) || 0;
+            const el = document.getElementById('posChangeText');
+            if (!el) return;
+            if (tendered > 0) {
+                const change = tendered - amt;
+                el.innerText = change >= 0 ? `Change Due: $${change.toFixed(2)}` : `Short by: $${Math.abs(change).toFixed(2)}`;
+            } else {
+                el.innerText = '';
+            }
+        }
+
+        async function handlePosCheckout() {
+            const amount = parseFloat(document.getElementById('posAmountInput').value);
+            const paymentMethod = document.getElementById('posPaymentMethod').value;
+            const note = document.getElementById('posNoteInput').value.trim();
+            const holder = resolveHolderName(document.getElementById('posHolderInput').value);
+
+            if (!Number.isFinite(amount) || amount <= 0) {
+                alert('Enter a valid amount greater than $0.00.');
+                return;
+            }
+
+            const btn = document.getElementById('posSubmitBtn');
+            const orig = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = 'Processing...';
+
+            try {
+                let cardTypeLabel = 'Cafe Voucher';
+                let actionLabel = 'Voucher Sale';
+                let balanceAfter = amount;
+                let statusLabel = 'Active';
+
+                if (posMode === 'issue_voucher' || posMode === 'issue_card') {
+                    const vType = posMode === 'issue_card' ? 'coffee_card' : 'citation';
+                    cardTypeLabel = vType === 'coffee_card' ? 'Coffee Card' : 'Cafe Voucher';
+                    actionLabel = vType === 'coffee_card' ? 'Coffee Card Sale' : 'Voucher Sale';
+
+                    const res = await fetchWithRetry(`${API_BASE}/api/vouchers/create`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            type: vType,
+                            amount: amount,
+                            count: 1,
+                            holder: holder,
+                            note: note || `POS ${paymentMethod}`
+                        })
+                    }, 2);
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+                    allVouchers = Array.isArray(data.vouchers) ? data.vouchers : allVouchers;
+                    const created = (data.created && data.created[0]) || { balance: amount };
+                    balanceAfter = Number(created.balance ?? amount);
+                    document.getElementById('directoryCountBadge').innerText = String(allVouchers.length);
+                } else if (posMode === 'topup') {
+                    const code = document.getElementById('posAccountSelect').value;
+                    if (!code) throw new Error('Select a Coffee Card to top up.');
+                    cardTypeLabel = 'Coffee Card';
+                    actionLabel = 'Coffee Card Top-Up';
+
+                    const res = await fetchWithRetry(`${API_BASE}/api/vouchers/topup`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            code: code,
+                            amount: amount,
+                            note: note || `POS Top-Up (${paymentMethod})`
+                        })
+                    }, 2);
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+                    allVouchers = Array.isArray(data.vouchers) ? data.vouchers : allVouchers;
+                    const vObj = data.voucher || allVouchers.find(x => x.code === code);
+                    balanceAfter = Number(vObj ? vObj.balance : amount);
+                } else if (posMode === 'redeem') {
+                    const code = document.getElementById('posAccountSelect').value;
+                    if (!code) throw new Error('Select a card or voucher to redeem.');
+                    const targetV = allVouchers.find(x => x.code === code);
+                    cardTypeLabel = targetV && targetV.type === 'coffee_card' ? 'Coffee Card' : 'Cafe Voucher';
+                    actionLabel = 'Redemption / Charge';
+
+                    const res = await fetchWithRetry(`${API_BASE}/api/vouchers/redeem`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            code: code,
+                            amount: amount,
+                            note: note || `POS Redemption (${paymentMethod})`
+                        })
+                    }, 2);
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+                    allVouchers = Array.isArray(data.vouchers) ? data.vouchers : allVouchers;
+                    const vObj = data.voucher || allVouchers.find(x => x.code === code);
+                    balanceAfter = Number(vObj ? vObj.balance : Math.max(0, (targetV ? targetV.balance : 0) - amount));
+                }
+
+                renderDirectory();
+                populatePosAccountSelect();
+
+                const savedRecord = await persistTransactionRecord({
+                    cardTypeLabel: cardTypeLabel,
+                    holder: holder,
+                    actionLabel: actionLabel,
+                    kind: posMode,
+                    paymentMethod: paymentMethod,
+                    statusLabel: statusLabel,
+                    amount: amount,
+                    balanceAfter: balanceAfter,
+                    note: note
+                });
+
+                renderPosReceiptBox(savedRecord);
+                showToast('POS transaction complete & receipt generated');
+            } catch (err) {
+                alert(`POS error: ${err.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = orig;
+            }
+        }
+
+        // --- Receipts & Permanent Transaction History (NO QR Codes or ID Numbers) ---
+        function buildReceiptMarkup(rec) {
+            const dt = rec.createdAt ? new Date(rec.createdAt).toLocaleString() : new Date().toLocaleString();
+            return `
+                <div class="space-y-3 text-slate-800">
+                    <div class="text-center border-b border-dashed border-slate-300 pb-3">
+                        <div class="text-sm font-black text-[#191968]">Cafe de Bish — Mount Austin High</div>
+                        <div class="text-[11px] text-slate-500">${escapeHtml(dt)}</div>
+                    </div>
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex justify-between"><span class="text-slate-500">Type:</span><span class="font-bold">${escapeHtml(rec.cardTypeLabel)}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Holder / Recipient:</span><span class="font-bold">${escapeHtml(rec.holder)}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Transaction:</span><span class="font-bold">${escapeHtml(rec.actionLabel)}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Payment Option:</span><span class="font-bold">${escapeHtml(rec.paymentMethod)}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Status:</span><span class="font-bold">${escapeHtml(rec.statusLabel)}</span></div>
+                        ${rec.note ? `<div class="flex justify-between gap-2"><span class="text-slate-500">Note:</span><span class="font-medium text-right">${escapeHtml(rec.note)}</span></div>` : ''}
+                    </div>
+                    <div class="border-t border-dashed border-slate-300 pt-3 space-y-1">
+                        <div class="flex justify-between text-sm font-black text-[#191968]">
+                            <span>Amount</span>
+                            <span>$${Number(rec.amount || 0).toFixed(2)}</span>
+                        </div>
+                        <div class="flex justify-between text-xs font-bold text-slate-600">
+                            <span>Balance After</span>
+                            <span>$${Number(rec.balanceAfter || 0).toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPosReceiptBox(rec) {
+            activeReceiptRecord = rec;
+            document.getElementById('posReceiptActions').classList.remove('hidden');
+            const box = document.getElementById('posReceiptBox');
+            box.className = 'bg-white border border-indigo-200 rounded-2xl p-5 text-left';
+            box.innerHTML = buildReceiptMarkup(rec);
+        }
+
+        function openReceiptModalById(receiptId) {
+            const rec = permanentTransactions.find(t => t.receiptId === receiptId);
+            if (!rec) return;
+            activeReceiptRecord = rec;
+            document.getElementById('receiptModalBody').innerHTML = buildReceiptMarkup(rec);
+            document.getElementById('receiptModal').classList.remove('hidden');
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('receiptModal').classList.add('hidden');
+        }
+
+        function printActiveReceipt() {
+            if (!activeReceiptRecord) return;
+            const printSheet = document.getElementById('printOnlySheet');
+            printSheet.innerHTML = `<div class="max-w-sm mx-auto border border-slate-300 rounded-2xl p-6 bg-white">${buildReceiptMarkup(activeReceiptRecord)}</div>`;
+            window.print();
+        }
+
+        function saveActiveReceiptFile() {
+            if (!activeReceiptRecord) return;
+            const r = activeReceiptRecord;
+            const dt = r.createdAt ? new Date(r.createdAt).toLocaleString() : new Date().toLocaleString();
+            const lines = [
+                'CAFE DE BISH - MOUNT AUSTIN HIGH',
+                '----------------------------------------',
+                `Date & Time: ${dt}`,
+                `Type: ${r.cardTypeLabel}`,
+                `Holder / Recipient: ${r.holder}`,
+                `Transaction: ${r.actionLabel}`,
+                `Payment Option: ${r.paymentMethod}`,
+                `Status: ${r.statusLabel}`,
+                ...(r.note ? [`Note: ${r.note}`] : []),
+                `Amount: $${Number(r.amount || 0).toFixed(2)}`,
+                `Balance After: $${Number(r.balanceAfter || 0).toFixed(2)}`
+            ].join('\n');
+
+            const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Cafe-de-Bish-Receipt-${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Receipt saved');
+        }
+
+        function renderTransactionHistory() {
+            const tbody = document.getElementById('transactionHistoryBody');
+            if (!tbody) return;
+            const kindFilter = document.getElementById('historyKindFilter') ? document.getElementById('historyKindFilter').value : 'all';
+
+            const rows = permanentTransactions.filter(t => kindFilter === 'all' || t.kind === kindFilter);
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">No transactions recorded yet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(t => {
+                const dt = t.createdAt ? new Date(t.createdAt).toLocaleString() : '';
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(dt)}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(t.cardTypeLabel)}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(t.holder)}</td>
+                        <td class="py-3 px-4 text-slate-700 whitespace-nowrap">${escapeHtml(t.actionLabel)}</td>
+                        <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(t.paymentMethod)}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${t.statusLabel === 'Cancelled' || t.statusLabel === 'Deleted' ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-[#191968]'}">
+                                ${escapeHtml(t.statusLabel)}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right font-black text-[#191968] whitespace-nowrap">$${Number(t.amount || 0).toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right font-bold text-slate-700 whitespace-nowrap">$${Number(t.balanceAfter || 0).toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                            <button type="button" onclick="openReceiptModalById('${escapeJs(t.receiptId)}')" class="px-2.5 py-1 bg-indigo-50 hover:bg-[#191968] text-[#191968] hover:text-white border border-indigo-200 rounded-lg text-[11px] font-extrabold transition">
+                                Receipt
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function exportAllTransactionsCsv() {
+            const headers = ['Date & Time', 'Type', 'Holder / Recipient', 'Action', 'Payment Option', 'Status', 'Amount', 'Balance After', 'Note'];
+            const lines = [
+                headers.join(','),
+                ...permanentTransactions.map(t => [
+                    new Date(t.createdAt || Date.now()).toLocaleString(),
+                    t.cardTypeLabel,
+                    t.holder,
+                    t.actionLabel,
+                    t.paymentMethod,
+                    t.statusLabel,
+                    Number(t.amount || 0).toFixed(2),
+                    Number(t.balanceAfter || 0).toFixed(2),
+                    t.note || ''
+                ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','))
+            ];
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Cafe-de-Bish-Transaction-History.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Transaction history exported');
         }
 
         function escapeHtml(str) {

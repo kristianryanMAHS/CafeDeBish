@@ -1075,7 +1075,6 @@
         async function handleUnifiedSubmit() {
             const paymentMethod = document.getElementById('posPaymentMethod').value;
             const btn = document.getElementById('posSubmitBtn');
-            const origText = btn.innerText;
             btn.disabled = true;
             btn.innerText = 'Processing...';
 
@@ -1116,7 +1115,6 @@
                     document.getElementById('directoryCountBadge').innerText = String(allVouchers.length);
                     setSyncIndicator(true);
 
-                    // Only render generated vouchers/cards AFTER confirmed POS sale
                     renderGeneratedTemplates(lastGeneratedBatch);
 
                     const cardTypeLabel = issueType === 'coffee_card' ? 'Coffee Card' : 'Cafe Voucher';
@@ -1620,21 +1618,12 @@
             const holderText = resolveHolderName(card.holder);
             const subject = encodeURIComponent(`Cafe de Bish Acrylic Coffee Card - ${card.code} (${holderText})`);
             const body = encodeURIComponent(
-                `Hi Kristian,
-
-` +
-                `Please find attached the Coffee Card PNG for a new Acrylic Coffee Card:
-
-` +
-                `Card ID: ${card.code}
-` +
-                `Holder: ${holderText}
-` +
-                `Starting Balance: $${Number(card.balance).toFixed(2)}
-
-` +
-                `(Remember to attach the downloaded ${card.code}-Coffee-Card.png file before sending!)
-`
+                `Hi Kristian,\n\n` +
+                `Please find attached the Coffee Card PNG for a new Acrylic Coffee Card:\n\n` +
+                `Card ID: ${card.code}\n` +
+                `Holder: ${holderText}\n` +
+                `Starting Balance: $${Number(card.balance).toFixed(2)}\n\n` +
+                `(Remember to attach the downloaded ${card.code}-Coffee-Card.png file before sending!)\n`
             );
             window.location.href = `mailto:kristian.ryan@det.nsw.edu.au?subject=${subject}&body=${body}`;
         }
@@ -2346,8 +2335,7 @@
                 ...(r.note ? [`Note: ${r.note}`] : []),
                 `Amount: $${Number(r.amount || 0).toFixed(2)}`,
                 `Balance After: $${Number(r.balanceAfter || 0).toFixed(2)}`
-            ].join('
-');
+            ].join('\n');
 
             const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
@@ -2420,8 +2408,7 @@
                     t.note || ''
                 ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','))
             ];
-            const blob = new Blob([lines.join('
-')], { type: 'text/csv;charset=utf-8' });
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -2442,7 +2429,7 @@
         }
 
         function escapeJs(str) {
-            return String(str || '').replace(/\/g, '\\').replace(/'/g, "\'");
+            return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         }
     </script>
 </body>
